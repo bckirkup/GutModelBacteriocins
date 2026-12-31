@@ -453,6 +453,8 @@ STRICT_CPP_ALLOWED_LAYER2_KEYS: frozenset[str] = frozenset(
         "initial_patch_fraction",
         "initial_founder_cells",
         "initial_pool_cells",
+        "live_immigration_rate_per_s",
+        "live_immigration_z_slab_fraction",
         "contraction_rate_per_min",
         "agent_loss_fraction",
         "transit_half_life_s",
@@ -1125,6 +1127,16 @@ def build_f2b_spat_microscopy_configs(
                     "initial_patch_fraction": 1.0,
                     "initial_founder_cells": 20,
                     "initial_pool_cells": 120,
+                    # Continuous luminal inoculation of live audit patches
+                    # (F2B_LIVE_PATCH_COLLAPSE_DIAGNOSIS.md, repair section):
+                    # lattice re-entry is structurally inert against the
+                    # contraction attrition valve, so the mucosal community is
+                    # sustained by continuous luminal seeding — the physical
+                    # picture of the real gut.  0.02 cells/s/patch calibrated
+                    # on healthy_proximal (hardest oxygenated case) sustains a
+                    # balanced quasi-steady community in all four audit
+                    # patches; disclosed Grade-C structural prior.
+                    "live_immigration_rate_per_s": 0.02,
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
                     "audit": {

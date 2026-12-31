@@ -1,0 +1,980 @@
+{
+  "schema": "wave_f2_spd010_l0_v1",
+  "generated_utc": "2026-12-31T13:49:57Z",
+  "execution_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+  "motility": {
+    "motility_id": "SPD010_SURF0",
+    "swim_speed_m_per_s": 7.76e-07,
+    "surface_sensing_enabled": false,
+    "surface_sensing_depth_m": 1e-05,
+    "surface_sensing_floor": 0.3,
+    "energy_taxis_enabled": true,
+    "energy_taxis_floor": 0.1
+  },
+  "selected_coefficients": {
+    "c_site": 17000000000000.0,
+    "theta_arrest": 0.045
+  },
+  "rows": [
+    {
+      "fixture": "f1a_col01_cpu",
+      "comparison": "baseline_omitted_vs_candidate_omitted",
+      "expectation": "both binaries execute; archival pre-fix delivery bitwise parity intentionally not required after the PR #655 delivery numerics correction",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "2a0f04355f4b1f39b54872a4576631125b6d44190833c867f39de66253587267",
+      "candidate_digest": "ea0605996c72325475ef41a33640f80c4ce15efd20ccafbe7f98fa651064df6e",
+      "digest_equal": false,
+      "baseline_cpp_digest": "77098c590f3e1a5f6eea07747dbe67c400e07b205708547cd89846ff7b1e36ba",
+      "candidate_cpp_digest": "f159d8ccc7d779a3889eea4c352bcf5b8c477a52be46ecf0292f669feabaddb4",
+      "cpp_digest_equal": false,
+      "baseline_wall_s": 87.624,
+      "candidate_wall_s": 87.27,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
+      "candidate_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/baseline_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/baseline_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/baseline_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "strict_equality_required": false
+    },
+    {
+      "fixture": "f1a_col01_cpu",
+      "comparison": "candidate_omitted_vs_candidate_explicit_false",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "ea0605996c72325475ef41a33640f80c4ce15efd20ccafbe7f98fa651064df6e",
+      "candidate_digest": "ea0605996c72325475ef41a33640f80c4ce15efd20ccafbe7f98fa651064df6e",
+      "digest_equal": true,
+      "baseline_cpp_digest": "f159d8ccc7d779a3889eea4c352bcf5b8c477a52be46ecf0292f669feabaddb4",
+      "candidate_cpp_digest": "f159d8ccc7d779a3889eea4c352bcf5b8c477a52be46ecf0292f669feabaddb4",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 87.27,
+      "candidate_wall_s": 80.896,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
+      "candidate_input_sha256": "d4532f681f013e8e211133172da56fbc84ff4b0c6fc12dc8821cae3f94155b9c",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_false/restart/step_000300.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_false/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f1a_col01_cpu",
+      "comparison": "candidate_repeat_determinism",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "ea0605996c72325475ef41a33640f80c4ce15efd20ccafbe7f98fa651064df6e",
+      "candidate_digest": "ea0605996c72325475ef41a33640f80c4ce15efd20ccafbe7f98fa651064df6e",
+      "digest_equal": true,
+      "baseline_cpp_digest": "f159d8ccc7d779a3889eea4c352bcf5b8c477a52be46ecf0292f669feabaddb4",
+      "candidate_cpp_digest": "f159d8ccc7d779a3889eea4c352bcf5b8c477a52be46ecf0292f669feabaddb4",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 87.27,
+      "candidate_wall_s": 80.511,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
+      "candidate_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_repeat/restart/step_000300.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_repeat/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f1a_col01_cpu",
+      "comparison": "candidate_continuous_vs_restart_split",
+      "expectation": "exact state equality outside documented non-checkpointed cumulative observability counters, plus exact additive counter continuity",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "da11b1d81a5ec5fc5e91d0706c2491d827e51e4090f44743cbef788bab81d760",
+      "candidate_digest": "da11b1d81a5ec5fc5e91d0706c2491d827e51e4090f44743cbef788bab81d760",
+      "digest_equal": true,
+      "baseline_cpp_digest": "3312b3187bdad74d43de85e6dd92b237c606c1ff86e3240545dbaced5a6f66fa",
+      "candidate_cpp_digest": "3312b3187bdad74d43de85e6dd92b237c606c1ff86e3240545dbaced5a6f66fa",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": null,
+      "restart_counter_continuity": {
+        "events/cumulative_outflow_dilution": true,
+        "mechanics/cumulative_displacement_clamps": true
+      },
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": false,
+      "layer2_summary_included_digest_equal": null,
+      "layer2_summary_scope_note": null,
+      "baseline_wall_s": 87.27,
+      "candidate_wall_s": 50.82,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "8d4efa8d7518277f4ff29b25caf3cae44f5da856fe01ae8e6ae1b811f11155a1",
+      "candidate_input_sha256": "18be241141820abcb83b961ac69d2539b77973c00783390f80f941fb22b77675",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_restart_split/second_half/restart/step_000300.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f1a_col01_cpu/candidate_restart_split/second_half/input.json"
+      ]
+    },
+    {
+      "fixture": "f2a_crypt_healthy_s1_cpu_np1",
+      "comparison": "baseline_omitted_vs_candidate_omitted",
+      "expectation": "both binaries execute; legacy broken-motility bitwise parity intentionally not required",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "30b69430b86b237a4e189da9b1d2397399bbdbbd770391f53c9e9dbda789f643",
+      "candidate_digest": "1995454be4230abfd49a041bd85e059f864c69ae5c8b5804b15d1dc7f194151d",
+      "digest_equal": false,
+      "baseline_cpp_digest": "388940e29c8d3c1f962196274360dd3bcff8e9924b805bb3be381e7e6cc2a3ae",
+      "candidate_cpp_digest": "1fafa56891297d90de6b0a3af2c0a32d647eeadb4c65e499b962c4af6a98c798",
+      "cpp_digest_equal": false,
+      "baseline_wall_s": 4.586,
+      "candidate_wall_s": 4.604,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "49c5360dbd9cdc1e4e53e3ac2381167ad4eeb16fbacb39cec05970db7355c6ac",
+      "candidate_input_sha256": "49c5360dbd9cdc1e4e53e3ac2381167ad4eeb16fbacb39cec05970db7355c6ac",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/baseline_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/baseline_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/baseline_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "strict_equality_required": false
+    },
+    {
+      "fixture": "f2a_crypt_healthy_s1_cpu_np1",
+      "comparison": "candidate_omitted_vs_candidate_explicit_false",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "1995454be4230abfd49a041bd85e059f864c69ae5c8b5804b15d1dc7f194151d",
+      "candidate_digest": "1995454be4230abfd49a041bd85e059f864c69ae5c8b5804b15d1dc7f194151d",
+      "digest_equal": true,
+      "baseline_cpp_digest": "1fafa56891297d90de6b0a3af2c0a32d647eeadb4c65e499b962c4af6a98c798",
+      "candidate_cpp_digest": "1fafa56891297d90de6b0a3af2c0a32d647eeadb4c65e499b962c4af6a98c798",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 4.604,
+      "candidate_wall_s": 5.034,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "49c5360dbd9cdc1e4e53e3ac2381167ad4eeb16fbacb39cec05970db7355c6ac",
+      "candidate_input_sha256": "d89b257c8baafabc6645af88413a8310b5682f7bc56c22cb846c64e7a47a8b19",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_false/restart/step_000100.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_false/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f2a_crypt_healthy_s1_cpu_np1",
+      "comparison": "candidate_repeat_determinism",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "1995454be4230abfd49a041bd85e059f864c69ae5c8b5804b15d1dc7f194151d",
+      "candidate_digest": "1995454be4230abfd49a041bd85e059f864c69ae5c8b5804b15d1dc7f194151d",
+      "digest_equal": true,
+      "baseline_cpp_digest": "1fafa56891297d90de6b0a3af2c0a32d647eeadb4c65e499b962c4af6a98c798",
+      "candidate_cpp_digest": "1fafa56891297d90de6b0a3af2c0a32d647eeadb4c65e499b962c4af6a98c798",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 4.604,
+      "candidate_wall_s": 5.05,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "49c5360dbd9cdc1e4e53e3ac2381167ad4eeb16fbacb39cec05970db7355c6ac",
+      "candidate_input_sha256": "49c5360dbd9cdc1e4e53e3ac2381167ad4eeb16fbacb39cec05970db7355c6ac",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_repeat/restart/step_000100.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_repeat/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f2a_crypt_healthy_s1_cpu_np1",
+      "comparison": "candidate_continuous_vs_restart_split",
+      "expectation": "exact state equality outside documented non-checkpointed cumulative observability counters, plus exact additive counter continuity",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "60155c434c05ba5ebb582948525b2c208c5b1f5453bbb629e5088f9c6b42f63f",
+      "candidate_digest": "60155c434c05ba5ebb582948525b2c208c5b1f5453bbb629e5088f9c6b42f63f",
+      "digest_equal": true,
+      "baseline_cpp_digest": "431eadf18ad2e48638620f7dee45898fd0d6ffee923ca0a32fefe33a105f5107",
+      "candidate_cpp_digest": "431eadf18ad2e48638620f7dee45898fd0d6ffee923ca0a32fefe33a105f5107",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": null,
+      "restart_counter_continuity": {
+        "events/cumulative_outflow_dilution": true,
+        "mechanics/cumulative_displacement_clamps": true
+      },
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": false,
+      "layer2_summary_included_digest_equal": null,
+      "layer2_summary_scope_note": null,
+      "baseline_wall_s": 4.604,
+      "candidate_wall_s": 2.968,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "49c5360dbd9cdc1e4e53e3ac2381167ad4eeb16fbacb39cec05970db7355c6ac",
+      "candidate_input_sha256": "1554161402d4ab8cd0668af07b37534262145ddbbdf973f2722a9d35eff150d7",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/restart/step_000100.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_restart_split/second_half/restart/step_000100.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2a_crypt_healthy_s1_cpu_np1/candidate_restart_split/second_half/input.json"
+      ]
+    },
+    {
+      "fixture": "f2b_live_inherit_representative",
+      "comparison": "baseline_omitted_vs_candidate_omitted",
+      "expectation": "both binaries execute; legacy broken-motility bitwise parity intentionally not required",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "f8c0beae975839ebec6754eb96b0aae7b3c7bfa77e656b8d71c550f96b0f19f6",
+      "candidate_digest": "0ad3ae9b0b641a0cf10e1e35d965c5cdd135a2d47e7589b1ed8ec9863758c91c",
+      "digest_equal": false,
+      "baseline_cpp_digest": "9e061dc7dad5c2f58fb7d45a6c8999dffeb0e69ace06cf33999e2878cbd15abf",
+      "candidate_cpp_digest": "61e14ef89743e8b9b5b10289cb3bbb6d65230f2875322f2243f0793099732a03",
+      "cpp_digest_equal": false,
+      "baseline_wall_s": 31.411,
+      "candidate_wall_s": 31.965,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "a07d0dffb32f38137096696d01a7bfb3a09b2e406326c1d190ae5ff72651411b",
+      "candidate_input_sha256": "a07d0dffb32f38137096696d01a7bfb3a09b2e406326c1d190ae5ff72651411b",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/baseline_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/baseline_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/baseline_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "strict_equality_required": false
+    },
+    {
+      "fixture": "f2b_live_inherit_representative",
+      "comparison": "candidate_omitted_vs_candidate_explicit_false",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "0ad3ae9b0b641a0cf10e1e35d965c5cdd135a2d47e7589b1ed8ec9863758c91c",
+      "candidate_digest": "0ad3ae9b0b641a0cf10e1e35d965c5cdd135a2d47e7589b1ed8ec9863758c91c",
+      "digest_equal": true,
+      "baseline_cpp_digest": "61e14ef89743e8b9b5b10289cb3bbb6d65230f2875322f2243f0793099732a03",
+      "candidate_cpp_digest": "61e14ef89743e8b9b5b10289cb3bbb6d65230f2875322f2243f0793099732a03",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 31.965,
+      "candidate_wall_s": 35.77,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "a07d0dffb32f38137096696d01a7bfb3a09b2e406326c1d190ae5ff72651411b",
+      "candidate_input_sha256": "12787457dd8c9333895043f0359e86e3c43d8c3a92bd567899db4511709634ab",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_false/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_false/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f2b_live_inherit_representative",
+      "comparison": "candidate_repeat_determinism",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "0ad3ae9b0b641a0cf10e1e35d965c5cdd135a2d47e7589b1ed8ec9863758c91c",
+      "candidate_digest": "0ad3ae9b0b641a0cf10e1e35d965c5cdd135a2d47e7589b1ed8ec9863758c91c",
+      "digest_equal": true,
+      "baseline_cpp_digest": "61e14ef89743e8b9b5b10289cb3bbb6d65230f2875322f2243f0793099732a03",
+      "candidate_cpp_digest": "61e14ef89743e8b9b5b10289cb3bbb6d65230f2875322f2243f0793099732a03",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 31.965,
+      "candidate_wall_s": 36.503,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "a07d0dffb32f38137096696d01a7bfb3a09b2e406326c1d190ae5ff72651411b",
+      "candidate_input_sha256": "a07d0dffb32f38137096696d01a7bfb3a09b2e406326c1d190ae5ff72651411b",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_repeat/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_repeat/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f2b_live_inherit_representative",
+      "comparison": "candidate_continuous_vs_restart_split",
+      "expectation": "exact Layer-2 checkpoint physical state equality; nested live-slot derived summary groups are excluded because pre-existing interval/flux accounting is restart-window dependent, and Layer-1 cumulative-counter continuity is not applicable to this checkpoint schema",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "4b139e156fbf2e6f29bcbed66ca1165acff83cb755b09e07c08e739be2e3cd83",
+      "candidate_digest": "4b139e156fbf2e6f29bcbed66ca1165acff83cb755b09e07c08e739be2e3cd83",
+      "digest_equal": true,
+      "baseline_cpp_digest": "e9bdd3f2a8180efc236a32b01e0755a07b1ffcbc1eac00c57d2e1af9ad82e382",
+      "candidate_cpp_digest": "e9bdd3f2a8180efc236a32b01e0755a07b1ffcbc1eac00c57d2e1af9ad82e382",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": false,
+      "restart_counter_continuity": null,
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": true,
+      "layer2_summary_included_digest_equal": false,
+      "layer2_summary_scope_note": "pre-existing restart-window-dependent interval/flux accounting; byte-identical on clean 5cef4d36 and not an implementation regression",
+      "baseline_wall_s": 31.965,
+      "candidate_wall_s": 14.844,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "a07d0dffb32f38137096696d01a7bfb3a09b2e406326c1d190ae5ff72651411b",
+      "candidate_input_sha256": "4b8c0298a79da34b660a7a6af53a2c0923c4c0afc545b2f0781418fd9dc2470c",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_restart_split/second_half/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2b_live_inherit_representative/candidate_restart_split/second_half/input.json"
+      ]
+    },
+    {
+      "fixture": "f2c_pure_tabulated_producer_smoke",
+      "comparison": "baseline_omitted_vs_candidate_omitted",
+      "expectation": "candidate executes aligned PatchTableV2; archival loader parity is not applicable after schema/format alignment",
+      "pass": true,
+      "baseline_returncode": 2,
+      "candidate_returncode": 0,
+      "baseline_digest": null,
+      "candidate_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
+      "digest_equal": false,
+      "baseline_cpp_digest": null,
+      "candidate_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
+      "cpp_digest_equal": false,
+      "baseline_wall_s": 0.818,
+      "candidate_wall_s": 0.822,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "f6061918f71e1dd7ef84cdc59a9e2ebb3d04d9618fb56c23e1443190ec130922",
+      "candidate_input_sha256": "f6061918f71e1dd7ef84cdc59a9e2ebb3d04d9618fb56c23e1443190ec130922",
+      "baseline_artifact": null,
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/baseline_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/baseline_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "strict_equality_required": false
+    },
+    {
+      "fixture": "f2c_pure_tabulated_producer_smoke",
+      "comparison": "candidate_explicit_false_dead_key_rejection",
+      "expectation": "pure-tabulated F2c rejects even explicitly disabled dead mechanism keys; exact-state equality is not applicable",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 2,
+      "baseline_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
+      "candidate_digest": null,
+      "digest_equal": false,
+      "baseline_wall_s": 0.822,
+      "candidate_wall_s": 0.628,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "f6061918f71e1dd7ef84cdc59a9e2ebb3d04d9618fb56c23e1443190ec130922",
+      "candidate_input_sha256": "ec3ab141e3cf1874558e25290c11ae9373342e3aedb538b1e5fcdde2031d21f6",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": null,
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_false/input.json"
+      ]
+    },
+    {
+      "fixture": "f2c_pure_tabulated_producer_smoke",
+      "comparison": "candidate_repeat_determinism",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
+      "candidate_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
+      "digest_equal": true,
+      "baseline_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
+      "candidate_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 0.822,
+      "candidate_wall_s": 0.775,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "f6061918f71e1dd7ef84cdc59a9e2ebb3d04d9618fb56c23e1443190ec130922",
+      "candidate_input_sha256": "f6061918f71e1dd7ef84cdc59a9e2ebb3d04d9618fb56c23e1443190ec130922",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_repeat/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_repeat/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f2c_pure_tabulated_producer_smoke",
+      "comparison": "candidate_continuous_vs_restart_split",
+      "expectation": "exact Layer-2 checkpoint physical state equality; nested live-slot derived summary groups are excluded because pre-existing interval/flux accounting is restart-window dependent, and Layer-1 cumulative-counter continuity is not applicable to this checkpoint schema",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
+      "candidate_digest": "811c4c2cf6fa3006036299ec8ed81d6e74940964e11e1181c27fccd85baf70c6",
+      "digest_equal": true,
+      "baseline_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
+      "candidate_cpp_digest": "feaffc1de68296a545f1d6cd012ccf98b5acc880ff429bd3ed90d7e0b0d7a0e6",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": true,
+      "restart_counter_continuity": null,
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": true,
+      "layer2_summary_included_digest_equal": true,
+      "layer2_summary_scope_note": "pre-existing restart-window-dependent interval/flux accounting; byte-identical on clean 5cef4d36 and not an implementation regression",
+      "baseline_wall_s": 0.822,
+      "candidate_wall_s": 0.641,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "f6061918f71e1dd7ef84cdc59a9e2ebb3d04d9618fb56c23e1443190ec130922",
+      "candidate_input_sha256": "c24dc4f8894206652be6defb53e9677d99641ec9a39d764d1c9e998e2e10c8de",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_restart_split/second_half/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_producer_smoke/candidate_restart_split/second_half/input.json"
+      ]
+    },
+    {
+      "fixture": "f2c_pure_tabulated_kill_null_smoke",
+      "comparison": "baseline_omitted_vs_candidate_omitted",
+      "expectation": "candidate executes aligned PatchTableV2; archival loader parity is not applicable after schema/format alignment",
+      "pass": true,
+      "baseline_returncode": 2,
+      "candidate_returncode": 0,
+      "baseline_digest": null,
+      "candidate_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
+      "digest_equal": false,
+      "baseline_cpp_digest": null,
+      "candidate_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
+      "cpp_digest_equal": false,
+      "baseline_wall_s": 0.788,
+      "candidate_wall_s": 0.828,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "2fce9d8f57f0fecfadc720d83ce08ef8c3163e7deba4f5b53c0dab4fad3b4869",
+      "candidate_input_sha256": "2fce9d8f57f0fecfadc720d83ce08ef8c3163e7deba4f5b53c0dab4fad3b4869",
+      "baseline_artifact": null,
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/baseline_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/baseline_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "strict_equality_required": false
+    },
+    {
+      "fixture": "f2c_pure_tabulated_kill_null_smoke",
+      "comparison": "candidate_explicit_false_dead_key_rejection",
+      "expectation": "pure-tabulated F2c rejects even explicitly disabled dead mechanism keys; exact-state equality is not applicable",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 2,
+      "baseline_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
+      "candidate_digest": null,
+      "digest_equal": false,
+      "baseline_wall_s": 0.828,
+      "candidate_wall_s": 0.773,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "2fce9d8f57f0fecfadc720d83ce08ef8c3163e7deba4f5b53c0dab4fad3b4869",
+      "candidate_input_sha256": "267a3492ad3f4266b6d55eaf40768039a7fef8fea20e4ea8fc776e51cc344350",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": null,
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_false/input.json"
+      ]
+    },
+    {
+      "fixture": "f2c_pure_tabulated_kill_null_smoke",
+      "comparison": "candidate_repeat_determinism",
+      "expectation": "exact state equality",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
+      "candidate_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
+      "digest_equal": true,
+      "baseline_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
+      "candidate_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 0.828,
+      "candidate_wall_s": 0.803,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "2fce9d8f57f0fecfadc720d83ce08ef8c3163e7deba4f5b53c0dab4fad3b4869",
+      "candidate_input_sha256": "2fce9d8f57f0fecfadc720d83ce08ef8c3163e7deba4f5b53c0dab4fad3b4869",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_repeat/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_repeat/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "fixture": "f2c_pure_tabulated_kill_null_smoke",
+      "comparison": "candidate_continuous_vs_restart_split",
+      "expectation": "exact Layer-2 checkpoint physical state equality; nested live-slot derived summary groups are excluded because pre-existing interval/flux accounting is restart-window dependent, and Layer-1 cumulative-counter continuity is not applicable to this checkpoint schema",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
+      "candidate_digest": "466ab2dfd98472bee1ad46c527e0d83eac052840145198434c5d052b4b904f93",
+      "digest_equal": true,
+      "baseline_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
+      "candidate_cpp_digest": "a38c0a5a5cc8c47cd3ff7b1555e81e8f3833a151799e4122880f4b3ba28fee65",
+      "cpp_digest_equal": true,
+      "cpp_layer2_summary_included_digest_equal": true,
+      "restart_counter_continuity": null,
+      "restart_counter_continuity_pass": true,
+      "layer2_derived_summary_excluded": true,
+      "layer2_summary_included_digest_equal": true,
+      "layer2_summary_scope_note": "pre-existing restart-window-dependent interval/flux accounting; byte-identical on clean 5cef4d36 and not an implementation regression",
+      "baseline_wall_s": 0.828,
+      "candidate_wall_s": 0.602,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "2fce9d8f57f0fecfadc720d83ce08ef8c3163e7deba4f5b53c0dab4fad3b4869",
+      "candidate_input_sha256": "16cac074cc6d01016c28f9d74e1851daded269cd27317ba403f6b52c1a143ca4",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/layer2_checkpoint.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_restart_split/second_half/layer2_checkpoint.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_plain/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/exact/f2c_pure_tabulated_kill_null_smoke/candidate_restart_split/second_half/input.json"
+      ]
+    },
+    {
+      "fixture": "f1a_col01_cpu",
+      "comparison": "f1a_uptake_none_delivery_isolation",
+      "expectation": "exact state equality with delivery uptake disabled",
+      "pass": true,
+      "baseline_returncode": 0,
+      "candidate_returncode": 0,
+      "baseline_digest": "d729189dc5d44e63c2cfb62f431f5749870bccdc127dab09ac5e8a64f5087692",
+      "candidate_digest": "d729189dc5d44e63c2cfb62f431f5749870bccdc127dab09ac5e8a64f5087692",
+      "digest_equal": true,
+      "baseline_cpp_digest": "ca8cddfd7ac107166f63ba2a1a306e0344ff78ccf374f7130a9502f6caed1550",
+      "candidate_cpp_digest": "ca8cddfd7ac107166f63ba2a1a306e0344ff78ccf374f7130a9502f6caed1550",
+      "cpp_digest_equal": true,
+      "baseline_wall_s": 13.837,
+      "candidate_wall_s": 13.853,
+      "baseline_runner": "host_mpiexec",
+      "candidate_runner": "host_mpiexec",
+      "baseline_input_sha256": "c1ab13bc188089d8bec21f38bdb23c82c5487ab83333cdd5f770795af3a522e3",
+      "candidate_input_sha256": "c1ab13bc188089d8bec21f38bdb23c82c5487ab83333cdd5f770795af3a522e3",
+      "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/delivery_isolation/baseline_uptake_none/restart/step_000300.h5",
+      "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/delivery_isolation/candidate_uptake_none/restart/step_000300.h5",
+      "baseline_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/baseline_wrap",
+        "/tmp/l0_f648ea04_r2/runs/delivery_isolation/baseline_uptake_none/input.json"
+      ],
+      "candidate_command": [
+        "/usr/bin/mpiexec.hydra",
+        "-n",
+        "1",
+        "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+        "/tmp/l0_f648ea04_r2/runs/delivery_isolation/candidate_uptake_none/input.json"
+      ],
+      "baseline_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      },
+      "candidate_environment": {
+        "HWLOC_XMLFILE": "/home/ubuntu/.config/gutibm/minimal_hwloc.xml"
+      }
+    },
+    {
+      "comparison": "enabled_spd010_repeat_and_restart_parity",
+      "pass": true,
+      "returncode": 0,
+      "ledger": "/tmp/l0_f648ea04_r2/runs/enabled_restart/enabled_restart.json",
+      "subresults": [
+        {
+          "comparison": "enabled_repeat_determinism",
+          "pass": true,
+          "reference_returncode": 0,
+          "candidate_returncode": 0,
+          "reference_digest": "23f58b8fd50338599685aeb4fc5c36070aa16928916d373b385febcb8ae394c6",
+          "candidate_digest": "23f58b8fd50338599685aeb4fc5c36070aa16928916d373b385febcb8ae394c6",
+          "digest_equal": true,
+          "reference_cpp_digest": "ea498a9df3485441e8d29eadfd5734b2b8e1f520ed774732c62ce9e1b49e7634",
+          "candidate_cpp_digest": "ea498a9df3485441e8d29eadfd5734b2b8e1f520ed774732c62ce9e1b49e7634",
+          "cpp_digest_equal": true,
+          "reference_wall_s": 4.794,
+          "candidate_wall_s": 4.206
+        },
+        {
+          "fixture": "f2a_crypt_healthy_s1_cpu_np1_100_steps_enabled",
+          "comparison": "enabled_continuous_vs_restart_split",
+          "expectation": "exact state equality outside documented non-checkpointed cumulative observability counters, plus exact additive counter continuity",
+          "pass": true,
+          "baseline_returncode": 0,
+          "candidate_returncode": 0,
+          "baseline_digest": "b10587eb7a59348a3d9166c9d74a355e1291dd08080deb82dc64e05002af9044",
+          "candidate_digest": "b10587eb7a59348a3d9166c9d74a355e1291dd08080deb82dc64e05002af9044",
+          "digest_equal": true,
+          "baseline_cpp_digest": "161382675d0a0fd5280060bba47d5688494ad3080fcded081d5f15f64b6d8856",
+          "candidate_cpp_digest": "161382675d0a0fd5280060bba47d5688494ad3080fcded081d5f15f64b6d8856",
+          "cpp_digest_equal": true,
+          "cpp_layer2_summary_included_digest_equal": null,
+          "restart_counter_continuity": {
+            "events/cumulative_outflow_dilution": true,
+            "mechanics/cumulative_displacement_clamps": true
+          },
+          "restart_counter_continuity_pass": true,
+          "layer2_derived_summary_excluded": false,
+          "layer2_summary_included_digest_equal": null,
+          "layer2_summary_scope_note": null,
+          "baseline_wall_s": 4.794,
+          "candidate_wall_s": 2.483,
+          "baseline_runner": "host_mpiexec",
+          "candidate_runner": "host_mpiexec",
+          "baseline_input_sha256": "c2e793405480dbef42c02a73efa69c06a2ed98c4692cd3f0823148fc4c8745f7",
+          "candidate_input_sha256": "9ba8b3da3adc2f68c454be4684d2929e447892206d6927c6359cf80c3a5d3d2f",
+          "baseline_artifact": "/tmp/l0_f648ea04_r2/runs/enabled_restart/runs/continuous/restart/step_000100.h5",
+          "candidate_artifact": "/tmp/l0_f648ea04_r2/runs/enabled_restart/runs/restart_split/second_half/restart/step_000100.h5",
+          "baseline_command": [
+            "/usr/bin/mpiexec.hydra",
+            "-n",
+            "1",
+            "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+            "/tmp/l0_f648ea04_r2/runs/enabled_restart/runs/continuous/input.json"
+          ],
+          "candidate_command": [
+            "/usr/bin/mpiexec.hydra",
+            "-n",
+            "1",
+            "/tmp/l0_f648ea04_r2/bin/candidate_wrap",
+            "/tmp/l0_f648ea04_r2/runs/enabled_restart/runs/restart_split/second_half/input.json"
+          ]
+        }
+      ],
+      "stderr_tail": ""
+    },
+    {
+      "comparison": "crypt_carrying_capacity_cpp_regression",
+      "pass": true,
+      "returncode": 0,
+      "stdout_tail": "tal)\n  MPI ranks: 1\n  Slab [0, 5e-05) m\n  Local agents: 2  Global agents: 2\n  Global density: 2.66667e+07 cells/mL\n  Chemical species: 11\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 60 s\n  GPU: OFF (gpu_enabled=false, device_id=-1)\n  capacity_division_is_deterministic: PASSED\nGutIBM initialized:\n  Domain: 10x10x6 cells (600 total)\n  MPI ranks: 1\n  Slab [0, 5e-05) m\n  Local agents: 2  Global agents: 2\n  Global density: 2.66667e+07 cells/mL\n  Chemical species: 11\n  Chemistry species subset: full\n  Bio dt: 60 s\n  Adaptive dt: OFF\n  Total time: 120 s\n  GPU: OFF (gpu_enabled=false, device_id=-1)\nGutIBM restored from checkpoint:\n  File: /tmp/crypt_capacity_restart_artifacts/step_000001.h5\n  Step group: step_000001\n  Restored time: 60 s\n  Restored step: 1\n  Global agents: 4\n  Local agents: 4\n  Global density: 5.33333e+07 cells/mL\n  GPU: OFF (gpu_enabled=false, device_id=-1)\n  capacity_checkpoint_restart_parity: PASSED\nPASS: crypt capacity regression tests\n",
+      "stderr_tail": ""
+    },
+    {
+      "comparison": "f2b_live_inherit_spd010_smoke",
+      "pass": true,
+      "failures": [],
+      "returncode": 0,
+      "live_patch_count": 4,
+      "input_sha256": "6cdf2821fc293439cb1aa4cd8a23093d00bf3bf1269537191d103006bd1df7c4"
+    }
+  ],
+  "failures": [],
+  "overall_pass": true
+}

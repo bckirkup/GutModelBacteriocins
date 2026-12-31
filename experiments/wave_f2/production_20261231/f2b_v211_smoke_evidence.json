@@ -1,0 +1,7 @@
+{
+  "schema": "wavef2-f2b-v211-smoke-v1",
+  "image": "gutibm-candidate-successor-wrapper:f648ea04 (identical digest to release-v2.1.1-f648ea04 sha256:8199e2a0e66b7c8c6bf8c6a918116880d42bf92875c2c698923794ec094d0257)",
+  "config": "f2b_spat08_09_healthy_proximal_seed20262501 truncated to 50 steps",
+  "result": "rc=0 horizon_reached; lean snapshots: 80 live agents at step 0, 91 live agents at step 50 across audit patches with z-structure; pre-repair production shape yielded 0 agents at every step",
+  "verdict": "pass"
+}

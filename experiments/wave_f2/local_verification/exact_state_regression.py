@@ -195,6 +195,26 @@ def fixture_f2b(reference_table: Path) -> dict[str, Any]:
         if a.seed == 20262501 and a.arm_id.startswith("f2b_spat08_09_healthy_proximal")
     )
     cfg = copy.deepcopy(arm.config)
+    # Exact-state parity covers legacy shared behavior only: the live-patch
+    # immigration keys are a candidate-only divergence surface (the baseline
+    # binary rejects unknown keys fail-closed, and inoculation intentionally
+    # changes the trajectory).  The new path is verified by the calibration
+    # evidence in experiments/wave_f2/F2B_LIVE_PATCH_COLLAPSE_DIAGNOSIS.md and
+    # the production F2b readout, not by legacy bitwise parity.
+    cfg["layer2"].pop("live_immigration_rate_per_s", None)
+    cfg["layer2"].pop("live_immigration_z_slab_fraction", None)
+    # Same legacy-parity stripping as fixture_f2a: the production F2b builder
+    # now carries the enabled successor mechanisms, which the pre-successor
+    # baseline binary rejects fail-closed and whose explicit-false form is a
+    # real physics divergence rather than a no-op.  Exact-state parity covers
+    # only the plain pre-successor shape; the successor surface is verified by
+    # the campaign evidence, not bitwise parity.
+    for key in MECHANISM_FALSE_KEYS:
+        cfg.pop(key, None)
+    for key in list(cfg):
+        if key.startswith("motility."):
+            cfg.pop(key, None)
+    cfg.pop("closure.enforce_reaction_clip", None)
     cfg["total_time"] = 100.0 * float(cfg.get("bio_dt", 60.0))
     cfg["hdf5.enabled"] = False
     cfg["layer2.checkpoint_file"] = "layer2_checkpoint.h5"

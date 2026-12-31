@@ -1264,6 +1264,16 @@ std::vector<Probe> build_probes() {
                 [](const SimulationConfig& c) {
                   return c.layer2.live_align_patch_table_delivery;
                 }));
+  v.push_back(R("layer2.live_immigration_rate_per_s",
+                [](const SimulationConfig& c) {
+                  return c.layer2.live_immigration_rate_per_s;
+                },
+                0.02));
+  v.push_back(R("layer2.live_immigration_z_slab_fraction",
+                [](const SimulationConfig& c) {
+                  return c.layer2.live_immigration_z_slab_fraction;
+                },
+                0.5));
   v.push_back(S("layer2.lean_snapshot_file",
                 [](const SimulationConfig& c) {
                   return c.layer2.lean_snapshot_file;

@@ -228,6 +228,7 @@ gutibm_add_test(layer2_lattice_colicin test_layer2_lattice_colicin.cpp LABELS "u
 gutibm_add_test(segment_microscopy_io test_segment_microscopy_io.cpp LABELS "unit")
 gutibm_add_test(layer2_reentry test_layer2_reentry.cpp LABELS "unit"
   SHARDS eligibility boundary_witness rejected_boundary)
+gutibm_add_test(layer2_live_immigration test_layer2_live_immigration.cpp LABELS "unit")
 gutibm_add_test(layer3_chain test_layer3_chain.cpp
   LABELS "unit"
   COMPILE_DEFINITIONS GUTIBM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")

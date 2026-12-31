@@ -16,11 +16,23 @@ set -euo pipefail
 FULL_SHA="${1:?usage: promote_release_image.sh <full-40-hex-candidate-sha> <candidate-receipt.json> <receipt-out.json>}"
 CANDIDATE_RECEIPT="${2:?usage: promote_release_image.sh <full-40-hex-candidate-sha> <candidate-receipt.json> <receipt-out.json>}"
 RECEIPT_OUT="${3:?usage: promote_release_image.sh <full-40-hex-candidate-sha> <candidate-receipt.json> <receipt-out.json>}"
+RELEASE_VERSION="${4:-2.1.0}"
+# Verification provenance written into the receipt.  For release 2.1.0 the
+# historical SPD010_SURF0 campaign text is the correct default; any later
+# release must pass its own references explicitly or the receipt would cite
+# evidence for a different artifact.
+if [[ "${RELEASE_VERSION}" == "2.1.0" ]]; then
+  RECEIPT_EXECUTION_SHA_SOURCE="${RECEIPT_EXECUTION_SHA_SOURCE:-40da7e096649084341a703ed917a0b04020e4e3e is tree-identical to the PR #657 merge commit in all C++/Docker/entry content; the verified candidate artifact bit-identically represents main physics}"
+  RECEIPT_VERIFICATION_REF="${RECEIPT_VERIFICATION_REF:-https://github.com/bckirkup/GutModelBacteriocins/pull/657}"
+else
+  : "${RECEIPT_EXECUTION_SHA_SOURCE:?non-2.1.0 release must set RECEIPT_EXECUTION_SHA_SOURCE describing this candidate's own verification evidence}"
+  : "${RECEIPT_VERIFICATION_REF:?non-2.1.0 release must set RECEIPT_VERIFICATION_REF describing this candidate's own verification evidence}"
+fi
 SHA8="${FULL_SHA:0:8}"
 REGION=us-east-1
 ACCOUNT=994254241749
 REPO="${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com/gutibm"
-RELEASE_TAG="release-v2.1.0-${SHA8}"
+RELEASE_TAG="release-v${RELEASE_VERSION}-${SHA8}"
 JOBDEF_NAME="gutibm-release-cpu-${SHA8}"
 ARCHIVAL_DIGEST="sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
 
@@ -120,17 +132,17 @@ JOBDEF_REV="$(echo "${REGISTER_OUT}" | python3 -c 'import json,sys; print(json.l
 echo "    jobdef: ${JOBDEF_NAME}:${JOBDEF_REV}"
 
 echo "==> writing release receipt ${RECEIPT_OUT}"
-python3 - "${RECEIPT_OUT}" <<EOF
+python3 - "${RECEIPT_OUT}" "${RECEIPT_EXECUTION_SHA_SOURCE}" "${RECEIPT_VERIFICATION_REF}" <<EOF
 import json, sys, time
 receipt = {
     "schema": "wave_f2_release_image_receipt_v1",
     "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     "release_tag": "${RELEASE_TAG}",
-    "release_version": "2.1.0",
+    "release_version": "${RELEASE_VERSION}",
     "promoted_from_candidate_receipt": "${CANDIDATE_RECEIPT}",
     "candidate_git_sha": "${FULL_SHA}",
-    "execution_sha_source": "40da7e096649084341a703ed917a0b04020e4e3e is tree-identical to the PR #657 merge commit in all C++/Docker/entry content; the verified candidate artifact bit-identically represents main physics",
-    "verification_campaign_pr": "https://github.com/bckirkup/GutModelBacteriocins/pull/657",
+    "execution_sha_source": sys.argv[2],
+    "verification_campaign_pr": sys.argv[3],
     "binary_sha256": "${BINARY_SHA256}",
     "entry_sh_sha256": "${ENTRY_SHA256}",
     "base_image": {"tag": "${REPO}:${RELEASE_TAG}-base", "digest": "${BASE_DIGEST}"},

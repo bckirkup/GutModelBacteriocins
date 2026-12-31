@@ -235,6 +235,7 @@ struct LivePatchState {
   Int last_live_sos_lysis_count = 0;      // cumulative SOS/bacteriocin lysis seen
   Int last_live_toxin_kill_count = 0;     // cumulative colicin/CDI kills seen
   Int last_live_prophage_lytic_count = 0; // cumulative Spec 14 prophage kills seen
+  Int last_live_immigration_count = 0;    // cumulative luminal inoculation arrivals seen
   TagID live_seed = 0;                // resolved Simulation seed (provenance)
   // Cumulative cells exported patch->pool per founder lineage
   // (single-channel cells + fragment-channel cells).
