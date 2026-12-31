@@ -1455,6 +1455,16 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
     if getattr(args, "expected_base_image", None):
         overrides["expected_base_image"] = str(args.expected_base_image)
     if overrides:
+        # Layer-1 output.h5 execution metadata carries no binary_sha256 or
+        # base_image fields, so an override requested for a non-Layer-2
+        # sub-wave would be silently unverifiable; refuse it fail-closed.
+        for sub in launch.get("sub_waves", []):
+            if not is_layer2_sub_wave(str(launch.get("wave") or wave), str(sub.get("sub_wave"))):
+                raise ValueError(
+                    "collect-time provenance overrides require the Layer-2 artifact contract; "
+                    f"sub-wave {sub.get('sub_wave')!r} is Layer-1 and its output.h5 metadata "
+                    "cannot be checked against the requested pins"
+                )
         # Collect-time provenance intent repair: the overrides are applied to
         # in-memory copies only and disclosed in the collection JSON; the
         # launch record on disk is never rewritten.
@@ -1539,6 +1549,15 @@ def collect_command(args: argparse.Namespace) -> dict[str, Any]:
         "sub_wave_summaries": context["sub_wave_summaries"],
         "records": records,
     }
+    override_blocks = [
+        dict(sub["collect_provenance_overrides"])
+        for sub in context["launch"].get("sub_waves", [])
+        if sub.get("collect_provenance_overrides")
+    ]
+    if override_blocks:
+        # Disclosure: the exact collect-time provenance pins that replaced the
+        # launch record's expectations, so reviewers can tell what was checked.
+        collection["collect_provenance_overrides"] = override_blocks[0]
     output_path = Path(args.output_dir) / "CYCLE8_COLLECTION.json"
     write_json(output_path, collection)
     return {
