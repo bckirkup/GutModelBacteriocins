@@ -1,0 +1,1271 @@
+{
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "condition_summaries": {
+    "spat03_lattice_local_seeded": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "sd": 0.0
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "sd": 0.0
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 4.898024829123533,
+          "ci95_low": 3.289532157531919,
+          "mean": 4.093778493327726,
+          "median": 4.29747329464689,
+          "sd": 1.1242588546825147
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 40.00945407092434,
+          "ci95_low": 6.527371325901072,
+          "mean": 23.268412698412707,
+          "median": 19.66666666666668,
+          "sd": 23.40236213949146
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 5.440070018291462,
+          "ci95_low": 3.2102831652878594,
+          "mean": 4.325176591789661,
+          "median": 4.407706294864592,
+          "sd": 1.5585135436541393
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 75.7260323354268,
+          "ci95_low": -1.737341070951274,
+          "mean": 36.99434563223776,
+          "median": 21.54897717011324,
+          "sd": 54.143164593671145
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 0.9657581228816112,
+          "ci95_low": 0.8835991505605965,
+          "mean": 0.9246786367211038,
+          "median": 0.933300395256917,
+          "sd": 0.0574251619263629
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 36.082789115059924,
+          "ci95_low": -0.6682099619990076,
+          "mean": 17.707289576530457,
+          "median": 6.722360610961914,
+          "sd": 25.687177107203333
+        }
+      },
+      "n": 10
+    },
+    "spat03_lattice_well_mixed_null": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "sd": 0.0
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "sd": 0.0
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 4.898024829123533,
+          "ci95_low": 3.289532157531919,
+          "mean": 4.093778493327726,
+          "median": 4.29747329464689,
+          "sd": 1.1242588546825147
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 40.00945407092434,
+          "ci95_low": 6.527371325901072,
+          "mean": 23.268412698412707,
+          "median": 19.66666666666668,
+          "sd": 23.40236213949146
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 5.440070018291462,
+          "ci95_low": 3.2102831652878594,
+          "mean": 4.325176591789661,
+          "median": 4.407706294864592,
+          "sd": 1.5585135436541393
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 75.7260323354268,
+          "ci95_low": -1.737341070951274,
+          "mean": 36.99434563223776,
+          "median": 21.54897717011324,
+          "sd": 54.143164593671145
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 0.9657581228816112,
+          "ci95_low": 0.8835991505605965,
+          "mean": 0.9246786367211038,
+          "median": 0.933300395256917,
+          "sd": 0.0574251619263629
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 36.082789115059924,
+          "ci95_low": -0.6682099619990076,
+          "mean": 17.707289576530457,
+          "median": 6.722360610961914,
+          "sd": 25.687177107203333
+        }
+      },
+      "n": 10
+    },
+    "spat08_09_antibiotic_distal": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "sd": 0.0
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "sd": 0.0
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 3.6247082845166467,
+          "ci95_low": 2.6200005905900134,
+          "mean": 3.12235443755333,
+          "median": 2.844649580267946,
+          "sd": 0.7022422552581287
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 13.379885922280875,
+          "ci95_low": 6.09835583596089,
+          "mean": 9.739120879120883,
+          "median": 7.2076923076923105,
+          "sd": 5.089438590405239
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 3.4432771710891688,
+          "ci95_low": 2.529777254027037,
+          "mean": 2.986527212558103,
+          "median": 2.7812836897617967,
+          "sd": 0.6384924150711931
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 11.337184117307585,
+          "ci95_low": 5.95779882687418,
+          "mean": 8.647491472090882,
+          "median": 6.875479462707892,
+          "sd": 3.7599310536704325
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 0.8970489602964777,
+          "ci95_low": 0.7894450441018395,
+          "mean": 0.8432470021991586,
+          "median": 0.8378246753246753,
+          "sd": 0.07520995135192758
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 16.49156413270545,
+          "ci95_low": 0.8764421920626182,
+          "mean": 8.684003162384034,
+          "median": 3.597162038087845,
+          "sd": 10.914217651575434
+        }
+      },
+      "n": 10
+    },
+    "spat08_09_healthy_distal": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "sd": 0.0
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "sd": 0.0
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 3.633768231536238,
+          "ci95_low": 2.585749405764239,
+          "mean": 3.1097588186502385,
+          "median": 2.9198881998749915,
+          "sd": 0.7325146489988424
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 13.746421842556217,
+          "ci95_low": 5.796096194961827,
+          "mean": 9.771259018759022,
+          "median": 7.568181818181822,
+          "sd": 5.556894454528699
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 3.9537472419565125,
+          "ci95_low": 2.637357884874768,
+          "mean": 3.29555256341564,
+          "median": 2.953304311256505,
+          "sd": 0.9200927160237181
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 19.99405001579384,
+          "ci95_low": 4.57358080502779,
+          "mean": 12.283815410410813,
+          "median": 7.784435485977658,
+          "sd": 10.778164774856043
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 0.8951111294107665,
+          "ci95_low": 0.7980827929464822,
+          "mean": 0.8465969611786244,
+          "median": 0.8476052249637156,
+          "sd": 0.06781813082004644
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 13.687591898091231,
+          "ci95_low": -0.3940098390207618,
+          "mean": 6.646791029535234,
+          "median": 2.523334503173828,
+          "sd": 9.84236093870145
+        }
+      },
+      "n": 10
+    },
+    "spat08_09_healthy_proximal": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "sd": 0.0
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "sd": 0.0
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 3.6963510028363356,
+          "ci95_low": 2.526310504764399,
+          "mean": 3.111330753800367,
+          "median": 2.8349256991538354,
+          "sd": 0.817801916991571
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 15.34224391661623,
+          "ci95_low": 5.081182656810351,
+          "mean": 10.211713286713291,
+          "median": 7.151515151515155,
+          "sd": 7.171987279470442
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 3.886743175114984,
+          "ci95_low": 2.4751843538873937,
+          "mean": 3.180963764501189,
+          "median": 2.770712260740858,
+          "sd": 0.9866115846832096
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 19.47732440689255,
+          "ci95_low": 4.008801632532574,
+          "mean": 11.743063019712562,
+          "median": 6.835153630878188,
+          "sd": 10.81175189982321
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 0.897780776052708,
+          "ci95_low": 0.7889905098406186,
+          "mean": 0.8433856429466633,
+          "median": 0.8379898403483309,
+          "sd": 0.07603915283691322
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 16.127899134179064,
+          "ci95_low": -0.8787469148835632,
+          "mean": 7.624576109647751,
+          "median": 2.332342565059662,
+          "sd": 11.886825937597111
+        }
+      },
+      "n": 10
+    },
+    "spat08_09_inflamed_distal": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 1.0,
+          "ci95_low": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "sd": 0.0
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "sd": 0.0
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 4.648165447576901,
+          "ci95_low": 3.1848527747924784,
+          "mean": 3.91650911118469,
+          "median": 3.8620132692293545,
+          "sd": 1.0227850325977217
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 28.588804113016266,
+          "ci95_low": 9.252148267936128,
+          "mean": 18.920476190476197,
+          "median": 15.285714285714292,
+          "sd": 13.515390488082527
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 4.717838715416741,
+          "ci95_low": 3.4164626048875983,
+          "mean": 4.06715066015217,
+          "median": 4.2021458476633935,
+          "sd": 0.9095991802604545
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 27.723628898440104,
+          "ci95_low": 11.68488532610597,
+          "mean": 19.704257112273037,
+          "median": 18.41229227075118,
+          "sd": 11.210308755299728
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 0.9484864460918995,
+          "ci95_low": 0.8364560334144099,
+          "mean": 0.8924712397531547,
+          "median": 0.9131818181818181,
+          "sd": 0.07830385905443664
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 31.708412080318293,
+          "ci95_low": 5.524657816379705,
+          "mean": 18.616534948349,
+          "median": 19.79181933403015,
+          "sd": 18.301182280759537
+        }
+      },
+      "n": 10
+    }
+  },
+  "failures": [
+    "SPAT-03 failed: local-seeded Moran's I (0.0000) not exceeding well-mixed null (0.0000) and floor (0.05)"
+  ],
+  "holm_adjusted_pvalues": {
+    "SPAT-03_seeded_vs_null_morans_i": 1.0,
+    "SPAT-08_outer_enrichment": 1.4282279837666534e-13
+  },
+  "lean_snapshot_record_bytes": {
+    "agent_record_bytes": 30,
+    "lattice_patch_record_bytes": 18
+  },
+  "n_arms": 60,
+  "off_sandbox_czi_psf_scope": {
+    "czi_psf_calibration_executed": false,
+    "off_sandbox_czi_archive_gb": 54.81,
+    "optical_sectioning_model": "DUNCAN_2021_150UM_CONFIG_nominal_psf",
+    "protocol_capped_targets": [
+      "SPAT-DS-01",
+      "SPAT-DS-02"
+    ],
+    "scope_note": "Off-sandbox 54.81 GB raw .czi confocal PSF calibration is outside sandbox scope; SPAT-08/09/03 evaluate packed 30 B LeanAgentRecord and 18 B LeanLatticePatchRecord snapshots via nominal optical sectioning while SPAT-DS-01/02 remain protocol-capped."
+  },
+  "passed": false,
+  "per_arm_scores": [
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262501",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 48,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.1154772174199366,
+      "spat08_gt_outer_inner_ratio": 8.666666666666671,
+      "spat08_optical_outer_vs_inner_log2fc": 2.631429349434476,
+      "spat08_optical_superficial_to_deep_ratio": 6.196396010468521,
+      "spat09_frac_outside_inner_50um": 0.9166666666666666,
+      "spat09_sterile_inner_mucus_depth_um": 37.07041931152344
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262502",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 54,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.3785116232537304,
+      "spat08_gt_outer_inner_ratio": 5.200000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 2.8515128325637336,
+      "spat08_optical_superficial_to_deep_ratio": 7.217568188859423,
+      "spat09_frac_outside_inner_50um": 0.7592592592592593,
+      "spat09_sterile_inner_mucus_depth_um": 0.6078991889953613
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262503",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 52,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.736965594166207,
+      "spat08_gt_outer_inner_ratio": 6.66666666666667,
+      "spat08_optical_outer_vs_inner_log2fc": 2.689911688917982,
+      "spat08_optical_superficial_to_deep_ratio": 6.452739072896953,
+      "spat09_frac_outside_inner_50um": 0.8269230769230769,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262504",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 53,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.932885804141464,
+      "spat08_gt_outer_inner_ratio": 7.63636363636364,
+      "spat08_optical_outer_vs_inner_log2fc": 2.593135606550398,
+      "spat08_optical_superficial_to_deep_ratio": 6.034087455940243,
+      "spat09_frac_outside_inner_50um": 0.8490566037735849,
+      "spat09_sterile_inner_mucus_depth_um": 3.477771043777466
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262505",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 51,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.4262647547020983,
+      "spat08_gt_outer_inner_ratio": 10.750000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 2.5203330218647566,
+      "spat08_optical_superficial_to_deep_ratio": 5.737145162611439,
+      "spat09_frac_outside_inner_50um": 0.8627450980392157,
+      "spat09_sterile_inner_mucus_depth_um": 13.828431129455566
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262506",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 54,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.292781749227847,
+      "spat08_gt_outer_inner_ratio": 19.60000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 4.575413796442213,
+      "spat08_optical_superficial_to_deep_ratio": 23.841676742894578,
+      "spat09_frac_outside_inner_50um": 0.9444444444444444,
+      "spat09_sterile_inner_mucus_depth_um": 16.139324188232422
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262507",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 47,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.387023123109248,
+      "spat08_gt_outer_inner_ratio": 5.230769230769233,
+      "spat08_optical_outer_vs_inner_log2fc": 3.0228699273698583,
+      "spat08_optical_superficial_to_deep_ratio": 8.127828310165778,
+      "spat09_frac_outside_inner_50um": 0.723404255319149,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262508",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 52,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.736965594166207,
+      "spat08_gt_outer_inner_ratio": 6.66666666666667,
+      "spat08_optical_outer_vs_inner_log2fc": 2.1897085173415336,
+      "spat08_optical_superficial_to_deep_ratio": 4.5621330352482925,
+      "spat09_frac_outside_inner_50um": 0.8076923076923077,
+      "spat09_sterile_inner_mucus_depth_um": 3.6222951412200928
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262509",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 57,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.7279204545632,
+      "spat08_gt_outer_inner_ratio": 26.50000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 5.250388589274288,
+      "spat08_optical_superficial_to_deep_ratio": 38.06487905784375,
+      "spat09_frac_outside_inner_50um": 0.9473684210526315,
+      "spat09_sterile_inner_mucus_depth_um": 1.186914086341858
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262510",
+      "condition_id": "spat08_09_healthy_proximal",
+      "n_agents": 54,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.3785116232537304,
+      "spat08_gt_outer_inner_ratio": 5.200000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 3.4849343152526466,
+      "spat08_optical_superficial_to_deep_ratio": 11.19617716019664,
+      "spat09_frac_outside_inner_50um": 0.7962962962962963,
+      "spat09_sterile_inner_mucus_depth_um": 0.31270700693130493
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262501",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 44,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.765534746362978,
+      "spat08_gt_outer_inner_ratio": 6.8000000000000025,
+      "spat08_optical_outer_vs_inner_log2fc": 2.808168253265065,
+      "spat08_optical_superficial_to_deep_ratio": 7.0039474202239695,
+      "spat09_frac_outside_inner_50um": 0.8863636363636364,
+      "spat09_sterile_inner_mucus_depth_um": 31.06094741821289
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262502",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 53,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.20945336562895,
+      "spat08_gt_outer_inner_ratio": 4.625000000000002,
+      "spat08_optical_outer_vs_inner_log2fc": 2.350064379181301,
+      "spat08_optical_superficial_to_deep_ratio": 5.098470019591376,
+      "spat09_frac_outside_inner_50um": 0.7358490566037735,
+      "spat09_sterile_inner_mucus_depth_um": 0.022226756438612938
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262503",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 57,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.906890595608519,
+      "spat08_gt_outer_inner_ratio": 7.5000000000000036,
+      "spat08_optical_outer_vs_inner_log2fc": 2.8030057174269563,
+      "spat08_optical_superficial_to_deep_ratio": 6.978929303736332,
+      "spat09_frac_outside_inner_50um": 0.8421052631578947,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262504",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 53,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.932885804141464,
+      "spat08_gt_outer_inner_ratio": 7.63636363636364,
+      "spat08_optical_outer_vs_inner_log2fc": 2.593135606550398,
+      "spat08_optical_superficial_to_deep_ratio": 6.034087455940243,
+      "spat09_frac_outside_inner_50um": 0.8490566037735849,
+      "spat09_sterile_inner_mucus_depth_um": 3.477771043777466
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262505",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 52,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.4594316186372978,
+      "spat08_gt_outer_inner_ratio": 11.000000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 3.5616730662130855,
+      "spat08_optical_superficial_to_deep_ratio": 11.80783912965695,
+      "spat09_frac_outside_inner_50um": 0.8653846153846154,
+      "spat09_sterile_inner_mucus_depth_um": 6.796385765075684
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262506",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 58,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.1154772174199366,
+      "spat08_gt_outer_inner_ratio": 17.333333333333343,
+      "spat08_optical_outer_vs_inner_log2fc": 4.247969982185461,
+      "spat08_optical_superficial_to_deep_ratio": 19.000559312917403,
+      "spat09_frac_outside_inner_50um": 0.9310344827586207,
+      "spat09_sterile_inner_mucus_depth_um": 8.595681190490723
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262507",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 50,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.825970600224952,
+      "spat08_gt_outer_inner_ratio": 7.090909090909094,
+      "spat08_optical_outer_vs_inner_log2fc": 3.098440369247945,
+      "spat08_optical_superficial_to_deep_ratio": 8.564923551731347,
+      "spat09_frac_outside_inner_50um": 0.8,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262508",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 52,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.256339753259786,
+      "spat08_gt_outer_inner_ratio": 9.555555555555559,
+      "spat08_optical_outer_vs_inner_log2fc": 2.602512214554058,
+      "spat08_optical_superficial_to_deep_ratio": 6.073432941233725,
+      "spat09_frac_outside_inner_50um": 0.8461538461538461,
+      "spat09_sterile_inner_mucus_depth_um": 14.633293151855469
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262509",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 59,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.4329594072761065,
+      "spat08_gt_outer_inner_ratio": 21.60000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 5.342729313378537,
+      "spat08_optical_superficial_to_deep_ratio": 40.580910043715654,
+      "spat09_frac_outside_inner_50um": 0.9491525423728814,
+      "spat09_sterile_inner_mucus_depth_um": 1.5688979625701904
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262510",
+      "condition_id": "spat08_09_healthy_distal",
+      "n_agents": 46,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.1926450779423963,
+      "spat08_gt_outer_inner_ratio": 4.571428571428573,
+      "spat08_optical_outer_vs_inner_log2fc": 3.5478267321535952,
+      "spat08_optical_superficial_to_deep_ratio": 11.69505492536114,
+      "spat09_frac_outside_inner_50um": 0.7608695652173914,
+      "spat09_sterile_inner_mucus_depth_um": 0.31270700693130493
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262501",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 53,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.478047296804645,
+      "spat08_gt_outer_inner_ratio": 5.571428571428574,
+      "spat08_optical_outer_vs_inner_log2fc": 2.8038597469924924,
+      "spat08_optical_superficial_to_deep_ratio": 6.983061830894384,
+      "spat09_frac_outside_inner_50um": 0.7924528301886793,
+      "spat09_sterile_inner_mucus_depth_um": 0.9029274582862854
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262502",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 55,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.691877704637669,
+      "spat08_gt_outer_inner_ratio": 6.461538461538464,
+      "spat08_optical_outer_vs_inner_log2fc": 2.0868007003339697,
+      "spat08_optical_superficial_to_deep_ratio": 4.248049862838201,
+      "spat09_frac_outside_inner_50um": 0.8363636363636363,
+      "spat09_sterile_inner_mucus_depth_um": 0.10088157653808594
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262503",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 56,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.725825036561006,
+      "spat08_gt_outer_inner_ratio": 6.615384615384618,
+      "spat08_optical_outer_vs_inner_log2fc": 2.6982509584069163,
+      "spat08_optical_superficial_to_deep_ratio": 6.490146114564321,
+      "spat09_frac_outside_inner_50um": 0.8392857142857143,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262504",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 54,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.5235619560570135,
+      "spat08_gt_outer_inner_ratio": 11.500000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 3.74409510624215,
+      "spat08_optical_superficial_to_deep_ratio": 13.39938709377184,
+      "spat09_frac_outside_inner_50um": 0.9074074074074074,
+      "spat09_sterile_inner_mucus_depth_um": 29.949230194091797
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262505",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 52,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.684498174272071,
+      "spat08_gt_outer_inner_ratio": 12.857142857142861,
+      "spat08_optical_outer_vs_inner_log2fc": 3.4840004694401943,
+      "spat08_optical_superficial_to_deep_ratio": 11.188932302686615,
+      "spat09_frac_outside_inner_50um": 0.8846153846153846,
+      "spat09_sterile_inner_mucus_depth_um": 6.291396617889404
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262506",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 54,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.292781749227847,
+      "spat08_gt_outer_inner_ratio": 19.60000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 3.6711213204881705,
+      "spat08_optical_superficial_to_deep_ratio": 12.738480751900829,
+      "spat09_frac_outside_inner_50um": 0.9444444444444444,
+      "spat09_sterile_inner_mucus_depth_um": 18.988767623901367
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262507",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 45,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.4594316186372978,
+      "spat08_gt_outer_inner_ratio": 5.500000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 2.758707632531101,
+      "spat08_optical_superficial_to_deep_ratio": 6.767897094521401,
+      "spat09_frac_outside_inner_50um": 0.7333333333333333,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262508",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 49,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.9634741239748865,
+      "spat08_gt_outer_inner_ratio": 7.800000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 2.575617295009861,
+      "spat08_optical_superficial_to_deep_ratio": 5.961259988721913,
+      "spat09_frac_outside_inner_50um": 0.8163265306122449,
+      "spat09_sterile_inner_mucus_depth_um": 8.463129043579102
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262509",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 64,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.0255350921071384,
+      "spat08_gt_outer_inner_ratio": 16.285714285714292,
+      "spat08_optical_outer_vs_inner_log2fc": 3.8055760658511124,
+      "spat08_optical_superficial_to_deep_ratio": 13.982748509510454,
+      "spat09_frac_outside_inner_50um": 0.9375,
+      "spat09_sterile_inner_mucus_depth_um": 21.354537963867188
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262510",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "n_agents": 54,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.3785116232537304,
+      "spat08_gt_outer_inner_ratio": 5.200000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 2.2372428302850595,
+      "spat08_optical_superficial_to_deep_ratio": 4.714951171498871,
+      "spat09_frac_outside_inner_50um": 0.7407407407407407,
+      "spat09_sterile_inner_mucus_depth_um": 0.7891611456871033
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262501",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 42,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.08746284125034,
+      "spat08_gt_outer_inner_ratio": 8.500000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 2.853965850564234,
+      "spat08_optical_superficial_to_deep_ratio": 7.229850677187388,
+      "spat09_frac_outside_inner_50um": 0.8333333333333334,
+      "spat09_sterile_inner_mucus_depth_um": 32.05596923828125
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262502",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 44,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.402098443571346,
+      "spat08_gt_outer_inner_ratio": 10.571428571428575,
+      "spat08_optical_outer_vs_inner_log2fc": 3.773872428368043,
+      "spat08_optical_superficial_to_deep_ratio": 13.678825230127046,
+      "spat09_frac_outside_inner_50um": 0.8863636363636364,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262503",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 44,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.3219280948873635,
+      "spat08_gt_outer_inner_ratio": 20.00000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 5.0526936947415315,
+      "spat08_optical_superficial_to_deep_ratio": 33.1903904166387,
+      "spat09_frac_outside_inner_50um": 0.9545454545454546,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262504",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 44,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.772589503896929,
+      "spat08_gt_outer_inner_ratio": 27.333333333333346,
+      "spat08_optical_outer_vs_inner_log2fc": 4.166050448380317,
+      "spat08_optical_superficial_to_deep_ratio": 17.951723416115954,
+      "spat09_frac_outside_inner_50um": 0.9545454545454546,
+      "spat09_sterile_inner_mucus_depth_um": 34.45521545410156
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262505",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 50,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.523561956057013,
+      "spat08_gt_outer_inner_ratio": 23.000000000000007,
+      "spat08_optical_outer_vs_inner_log2fc": 4.238241246946469,
+      "spat08_optical_superficial_to_deep_ratio": 18.87286112538641,
+      "spat09_frac_outside_inner_50um": 0.94,
+      "spat09_sterile_inner_mucus_depth_um": 35.06927490234375
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262506",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 50,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 5.584962500721157,
+      "spat08_gt_outer_inner_ratio": 48.00000000000002,
+      "spat08_optical_outer_vs_inner_log2fc": 5.39161677906461,
+      "spat08_optical_superficial_to_deep_ratio": 41.97960768512497,
+      "spat09_frac_outside_inner_50um": 0.98,
+      "spat09_sterile_inner_mucus_depth_um": 36.294925689697266
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262507",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 45,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.0000000000000004,
+      "spat08_gt_outer_inner_ratio": 8.000000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 4.594227956996101,
+      "spat08_optical_superficial_to_deep_ratio": 24.154631813821272,
+      "spat09_frac_outside_inner_50um": 0.8,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262508",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 47,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.887525270741588,
+      "spat08_gt_outer_inner_ratio": 7.400000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 2.4240202338575623,
+      "spat08_optical_superficial_to_deep_ratio": 5.366644166407424,
+      "spat09_frac_outside_inner_50um": 0.7872340425531915,
+      "spat09_sterile_inner_mucus_depth_um": 7.527669429779053
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262509",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 48,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.90689059560852,
+      "spat08_gt_outer_inner_ratio": 30.000000000000014,
+      "spat08_optical_outer_vs_inner_log2fc": 4.357997443448558,
+      "spat08_optical_superficial_to_deep_ratio": 20.50633044795123,
+      "spat09_frac_outside_inner_50um": 0.9791666666666666,
+      "spat09_sterile_inner_mucus_depth_um": 40.76229476928711
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262510",
+      "condition_id": "spat08_09_inflamed_distal",
+      "n_agents": 42,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.6780719051126383,
+      "spat08_gt_outer_inner_ratio": 6.400000000000002,
+      "spat08_optical_outer_vs_inner_log2fc": 3.8188205191542735,
+      "spat08_optical_superficial_to_deep_ratio": 14.111706143969966,
+      "spat09_frac_outside_inner_50um": 0.8095238095238095,
+      "spat09_sterile_inner_mucus_depth_um": 0.0
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262501",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 64,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.273018494406417,
+      "spat08_gt_outer_inner_ratio": 19.333333333333343,
+      "spat08_optical_outer_vs_inner_log2fc": 4.1560338334403655,
+      "spat08_optical_superficial_to_deep_ratio": 17.827516491169085,
+      "spat09_frac_outside_inner_50um": 0.96875,
+      "spat09_sterile_inner_mucus_depth_um": 40.50868225097656
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262502",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 46,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.392317422778761,
+      "spat08_gt_outer_inner_ratio": 21.00000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 4.913157268881761,
+      "spat08_optical_superficial_to_deep_ratio": 30.13059523700909,
+      "spat09_frac_outside_inner_50um": 0.9347826086956522,
+      "spat09_sterile_inner_mucus_depth_um": 9.656594276428223
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262503",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 63,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.08746284125034,
+      "spat08_gt_outer_inner_ratio": 8.500000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 2.7909238757152037,
+      "spat08_optical_superficial_to_deep_ratio": 6.920728340507347,
+      "spat09_frac_outside_inner_50um": 0.8888888888888888,
+      "spat09_sterile_inner_mucus_depth_um": 0.9250296354293823
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262504",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 44,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 6.426264754702099,
+      "spat08_gt_outer_inner_ratio": 86.00000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 7.531261820932374,
+      "spat08_optical_superficial_to_deep_ratio": 184.9846589856537,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 81.86966705322266
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262505",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 48,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.90689059560852,
+      "spat08_gt_outer_inner_ratio": 30.000000000000014,
+      "spat08_optical_outer_vs_inner_log2fc": 5.772990802595269,
+      "spat08_optical_superficial_to_deep_ratio": 54.68187481039549,
+      "spat09_frac_outside_inner_50um": 0.9791666666666666,
+      "spat09_sterile_inner_mucus_depth_um": 22.737686157226562
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262506",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 64,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.56071495447448,
+      "spat08_gt_outer_inner_ratio": 23.600000000000012,
+      "spat08_optical_outer_vs_inner_log2fc": 4.659378756288819,
+      "spat08_optical_superficial_to_deep_ratio": 25.270437849057398,
+      "spat09_frac_outside_inner_50um": 0.96875,
+      "spat09_sterile_inner_mucus_depth_um": 0.8592420816421509
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262507",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 33,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.8930847960834885,
+      "spat08_gt_outer_inner_ratio": 7.4285714285714315,
+      "spat08_optical_outer_vs_inner_log2fc": 3.1277015664424077,
+      "spat08_optical_superficial_to_deep_ratio": 8.740413697982262,
+      "spat09_frac_outside_inner_50um": 0.8181818181818182,
+      "spat09_sterile_inner_mucus_depth_um": 4.787520408630371
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262508",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 55,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.3536369546147013,
+      "spat08_gt_outer_inner_ratio": 10.222222222222227,
+      "spat08_optical_outer_vs_inner_log2fc": 2.80973807093284,
+      "spat08_optical_superficial_to_deep_ratio": 7.0115726661214675,
+      "spat09_frac_outside_inner_50um": 0.8727272727272727,
+      "spat09_sterile_inner_mucus_depth_um": 6.758596420288086
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262509",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 43,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.7224660244710917,
+      "spat08_gt_outer_inner_ratio": 6.600000000000002,
+      "spat08_optical_outer_vs_inner_log2fc": 2.6863892770911173,
+      "spat08_optical_superficial_to_deep_ratio": 6.437003606212456,
+      "spat09_frac_outside_inner_50um": 0.8837209302325582,
+      "spat09_sterile_inner_mucus_depth_um": 6.686124801635742
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262510",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 44,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.3219280948873635,
+      "spat08_gt_outer_inner_ratio": 20.00000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 4.804190645576447,
+      "spat08_optical_superficial_to_deep_ratio": 27.938654638269284,
+      "spat09_frac_outside_inner_50um": 0.9318181818181818,
+      "spat09_sterile_inner_mucus_depth_um": 2.283752679824829
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262501",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 64,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.273018494406417,
+      "spat08_gt_outer_inner_ratio": 19.333333333333343,
+      "spat08_optical_outer_vs_inner_log2fc": 4.1560338334403655,
+      "spat08_optical_superficial_to_deep_ratio": 17.827516491169085,
+      "spat09_frac_outside_inner_50um": 0.96875,
+      "spat09_sterile_inner_mucus_depth_um": 40.50868225097656
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262502",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 46,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.392317422778761,
+      "spat08_gt_outer_inner_ratio": 21.00000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 4.913157268881761,
+      "spat08_optical_superficial_to_deep_ratio": 30.13059523700909,
+      "spat09_frac_outside_inner_50um": 0.9347826086956522,
+      "spat09_sterile_inner_mucus_depth_um": 9.656594276428223
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262503",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 63,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.08746284125034,
+      "spat08_gt_outer_inner_ratio": 8.500000000000004,
+      "spat08_optical_outer_vs_inner_log2fc": 2.7909238757152037,
+      "spat08_optical_superficial_to_deep_ratio": 6.920728340507347,
+      "spat09_frac_outside_inner_50um": 0.8888888888888888,
+      "spat09_sterile_inner_mucus_depth_um": 0.9250296354293823
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262504",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 44,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 6.426264754702099,
+      "spat08_gt_outer_inner_ratio": 86.00000000000003,
+      "spat08_optical_outer_vs_inner_log2fc": 7.531261820932374,
+      "spat08_optical_superficial_to_deep_ratio": 184.9846589856537,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 81.86966705322266
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262505",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 48,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.90689059560852,
+      "spat08_gt_outer_inner_ratio": 30.000000000000014,
+      "spat08_optical_outer_vs_inner_log2fc": 5.772990802595269,
+      "spat08_optical_superficial_to_deep_ratio": 54.68187481039549,
+      "spat09_frac_outside_inner_50um": 0.9791666666666666,
+      "spat09_sterile_inner_mucus_depth_um": 22.737686157226562
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262506",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 64,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.56071495447448,
+      "spat08_gt_outer_inner_ratio": 23.600000000000012,
+      "spat08_optical_outer_vs_inner_log2fc": 4.659378756288819,
+      "spat08_optical_superficial_to_deep_ratio": 25.270437849057398,
+      "spat09_frac_outside_inner_50um": 0.96875,
+      "spat09_sterile_inner_mucus_depth_um": 0.8592420816421509
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262507",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 33,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.8930847960834885,
+      "spat08_gt_outer_inner_ratio": 7.4285714285714315,
+      "spat08_optical_outer_vs_inner_log2fc": 3.1277015664424077,
+      "spat08_optical_superficial_to_deep_ratio": 8.740413697982262,
+      "spat09_frac_outside_inner_50um": 0.8181818181818182,
+      "spat09_sterile_inner_mucus_depth_um": 4.787520408630371
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262508",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 55,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 3.3536369546147013,
+      "spat08_gt_outer_inner_ratio": 10.222222222222227,
+      "spat08_optical_outer_vs_inner_log2fc": 2.80973807093284,
+      "spat08_optical_superficial_to_deep_ratio": 7.0115726661214675,
+      "spat09_frac_outside_inner_50um": 0.8727272727272727,
+      "spat09_sterile_inner_mucus_depth_um": 6.758596420288086
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262509",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 43,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 2.7224660244710917,
+      "spat08_gt_outer_inner_ratio": 6.600000000000002,
+      "spat08_optical_outer_vs_inner_log2fc": 2.6863892770911173,
+      "spat08_optical_superficial_to_deep_ratio": 6.437003606212456,
+      "spat09_frac_outside_inner_50um": 0.8837209302325582,
+      "spat09_sterile_inner_mucus_depth_um": 6.686124801635742
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262510",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 44,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 1.0,
+      "spat03_morans_i": 0.0,
+      "spat08_gt_log2fc": 4.3219280948873635,
+      "spat08_gt_outer_inner_ratio": 20.00000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 4.804190645576447,
+      "spat08_optical_superficial_to_deep_ratio": 27.938654638269284,
+      "spat09_frac_outside_inner_50um": 0.9318181818181818,
+      "spat09_sterile_inner_mucus_depth_um": 2.283752679824829
+    }
+  ],
+  "require_all_targets": true,
+  "target_gates": {
+    "SPAT-03": {
+      "evaluated": true,
+      "mean_seeded_morans_i": 0.0,
+      "mean_well_mixed_null_morans_i": 0.0,
+      "p_holm": 1.0,
+      "p_raw": 1.0,
+      "passed": false
+    },
+    "SPAT-08": {
+      "conditions": [
+        "spat08_09_healthy_distal",
+        "spat08_09_healthy_proximal"
+      ],
+      "evaluated": true,
+      "mean_gt_log2fc": 3.110544786225302,
+      "mean_gt_outer_inner_ratio": 9.991486152736154,
+      "p_holm": 1.4282279837666534e-13,
+      "p_raw": 7.141139918833267e-14,
+      "passed": true
+    },
+    "SPAT-09": {
+      "condition": "spat08_09_healthy_distal",
+      "evaluated": true,
+      "mean_frac_outside_inner_50um": 0.8465969611786244,
+      "mean_sterile_inner_mucus_depth_um": 6.646791029535234,
+      "passed": true
+    }
+  },
+  "wave": "F2b"
+}

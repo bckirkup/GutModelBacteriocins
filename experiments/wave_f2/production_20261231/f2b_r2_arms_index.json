@@ -1,0 +1,425 @@
+{
+  "arms": [
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262501",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262501,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/000/attempt_1/f2b_spat08_09_healthy_proximal_seed20262501_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262502",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262502,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/001/attempt_1/f2b_spat08_09_healthy_proximal_seed20262502_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262503",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262503,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/002/attempt_1/f2b_spat08_09_healthy_proximal_seed20262503_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262504",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262504,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/003/attempt_1/f2b_spat08_09_healthy_proximal_seed20262504_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262505",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262505,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/004/attempt_1/f2b_spat08_09_healthy_proximal_seed20262505_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262506",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262506,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/005/attempt_1/f2b_spat08_09_healthy_proximal_seed20262506_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262507",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262507,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/006/attempt_1/f2b_spat08_09_healthy_proximal_seed20262507_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262508",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262508,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/007/attempt_1/f2b_spat08_09_healthy_proximal_seed20262508_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262509",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262509,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/008/attempt_1/f2b_spat08_09_healthy_proximal_seed20262509_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_proximal_seed20262510",
+      "condition_id": "spat08_09_healthy_proximal",
+      "seed": 20262510,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/009/attempt_1/f2b_spat08_09_healthy_proximal_seed20262510_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262501",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262501,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/010/attempt_1/f2b_spat08_09_healthy_distal_seed20262501_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262502",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262502,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/011/attempt_1/f2b_spat08_09_healthy_distal_seed20262502_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262503",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262503,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/012/attempt_1/f2b_spat08_09_healthy_distal_seed20262503_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262504",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262504,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/013/attempt_1/f2b_spat08_09_healthy_distal_seed20262504_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262505",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262505,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/014/attempt_1/f2b_spat08_09_healthy_distal_seed20262505_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262506",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262506,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/015/attempt_1/f2b_spat08_09_healthy_distal_seed20262506_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262507",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262507,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/016/attempt_1/f2b_spat08_09_healthy_distal_seed20262507_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262508",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262508,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/017/attempt_1/f2b_spat08_09_healthy_distal_seed20262508_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262509",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262509,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/018/attempt_1/f2b_spat08_09_healthy_distal_seed20262509_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_healthy_distal_seed20262510",
+      "condition_id": "spat08_09_healthy_distal",
+      "seed": 20262510,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/019/attempt_1/f2b_spat08_09_healthy_distal_seed20262510_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262501",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262501,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/020/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262501_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262502",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262502,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/021/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262502_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262503",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262503,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/022/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262503_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262504",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262504,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/023/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262504_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262505",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262505,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/024/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262505_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262506",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262506,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/025/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262506_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262507",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262507,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/026/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262507_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262508",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262508,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/027/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262508_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262509",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262509,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/028/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262509_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_antibiotic_distal_seed20262510",
+      "condition_id": "spat08_09_antibiotic_distal",
+      "seed": 20262510,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/029/attempt_1/f2b_spat08_09_antibiotic_distal_seed20262510_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262501",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262501,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/030/attempt_1/f2b_spat08_09_inflamed_distal_seed20262501_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262502",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262502,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/031/attempt_1/f2b_spat08_09_inflamed_distal_seed20262502_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262503",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262503,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/032/attempt_1/f2b_spat08_09_inflamed_distal_seed20262503_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262504",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262504,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/033/attempt_1/f2b_spat08_09_inflamed_distal_seed20262504_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262505",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262505,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/034/attempt_1/f2b_spat08_09_inflamed_distal_seed20262505_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262506",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262506,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/035/attempt_1/f2b_spat08_09_inflamed_distal_seed20262506_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262507",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262507,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/036/attempt_1/f2b_spat08_09_inflamed_distal_seed20262507_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262508",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262508,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/037/attempt_1/f2b_spat08_09_inflamed_distal_seed20262508_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262509",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262509,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/038/attempt_1/f2b_spat08_09_inflamed_distal_seed20262509_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat08_09_inflamed_distal_seed20262510",
+      "condition_id": "spat08_09_inflamed_distal",
+      "seed": 20262510,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/039/attempt_1/f2b_spat08_09_inflamed_distal_seed20262510_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262501",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262501,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/040/attempt_1/f2b_spat03_lattice_local_seeded_seed20262501_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262502",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262502,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/041/attempt_1/f2b_spat03_lattice_local_seeded_seed20262502_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262503",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262503,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/042/attempt_1/f2b_spat03_lattice_local_seeded_seed20262503_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262504",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262504,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/043/attempt_1/f2b_spat03_lattice_local_seeded_seed20262504_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262505",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262505,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/044/attempt_1/f2b_spat03_lattice_local_seeded_seed20262505_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262506",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262506,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/045/attempt_1/f2b_spat03_lattice_local_seeded_seed20262506_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262507",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262507,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/046/attempt_1/f2b_spat03_lattice_local_seeded_seed20262507_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262508",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262508,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/047/attempt_1/f2b_spat03_lattice_local_seeded_seed20262508_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262509",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262509,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/048/attempt_1/f2b_spat03_lattice_local_seeded_seed20262509_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262510",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262510,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/049/attempt_1/f2b_spat03_lattice_local_seeded_seed20262510_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262501",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262501,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/050/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262501_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262502",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262502,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/051/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262502_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262503",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262503,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/052/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262503_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262504",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262504,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/053/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262504_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262505",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262505,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/054/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262505_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262506",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262506,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/055/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262506_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262507",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262507,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/056/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262507_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262508",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262508,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/057/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262508_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262509",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262509,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/058/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262509_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262510",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262510,
+      "snapshot_path": "/home/ubuntu/repos/GutModelBacteriocins/batch_results/wavef2_production/f2b_r2/layer2/f2b_spat_microscopy/059/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262510_lean_snapshot.h5",
+      "termination_cause": "horizon_reached"
+    }
+  ],
+  "schema": "wave_f2b_arms_index_v1"
+}
