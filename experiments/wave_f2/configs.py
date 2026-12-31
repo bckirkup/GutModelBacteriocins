@@ -264,7 +264,18 @@ def load_post_wave_f1_t_unit_patch(
         raise TypeError("Post-Wave-F1 t_unit_patch artifact must be a JSON object")
 
     status = str(payload.get("t_unit_recalibration_status", ""))
-    if status != POST_WAVE_F1_CALIBRATED_STATUS:
+    if status == SCHEMA_V2_CALIBRATED_STATUS:
+        # Locked-table injection form: the artifact already carries the
+        # Schema v2 status; the Wave-F1 lineage must be disclosed in the
+        # separate provenance key or the recalibration chain is unverifiable.
+        source_status = str(payload.get("t_unit_wave_f1_source_status", ""))
+        if source_status != POST_WAVE_F1_CALIBRATED_STATUS:
+            raise ValueError(
+                f"t_unit_patch artifact carrying {SCHEMA_V2_CALIBRATED_STATUS!r} "
+                f"must disclose t_unit_wave_f1_source_status="
+                f"{POST_WAVE_F1_CALIBRATED_STATUS!r}, got {source_status!r}"
+            )
+    elif status != POST_WAVE_F1_CALIBRATED_STATUS:
         raise ValueError(
             f"t_unit_patch artifact must carry t_unit_recalibration_status="
             f"{POST_WAVE_F1_CALIBRATED_STATUS!r}, got {status!r}"
@@ -305,7 +316,12 @@ def load_post_wave_f1_t_unit_patch(
 
     return TUnitPatchInjection(
         value_mol_m3=value,
-        source_status=status,
+        # Both accepted input forms certify the Wave-F1 calibration lineage
+        # (directly, or via the disclosed t_unit_wave_f1_source_status key for
+        # the schema-status form), so source_status is uniform regardless of
+        # which file shape was loaded; the schema form's own enum value is
+        # already carried in schema_v2_status.
+        source_status=POST_WAVE_F1_CALIBRATED_STATUS,
         schema_v2_status=SCHEMA_V2_CALIBRATED_STATUS,
         source_path=str(trusted),
         source_sha256=sha256,
@@ -747,8 +763,8 @@ def _normalize_ptv2_job_config(
             f"Wave F2 {raw_job['arm_id']}: total_time and the hourly output interval "
             "must be integral multiples of bio_dt"
         )
-    summary_steps = max(1, int(round(summary_steps_f)))
-    final_grid_step = max(1, int(round(final_steps_f)))
+    summary_steps = max(1, round(summary_steps_f))
+    final_grid_step = max(1, round(final_steps_f))
 
     cfg: dict[str, Any] = {
         "seed": int(raw_job["seed"]),
@@ -1099,6 +1115,16 @@ def build_f2b_spat_microscopy_configs(
                     "patch_spacing_um": 60.0,
                     "lattice_p_local": float(cond["lattice_p_local"]),
                     "lattice_periodic_bc": True,
+                    # Established-community seeding mirroring the locked
+                    # Layer-2 segment contract: live audit patches are seeded
+                    # once at t=0 from their host lattice patch's colonists,
+                    # so sparse initial occupancy leaves them empty forever
+                    # (the ADV-015 landmine the first production launch
+                    # reproduced).  Full initial occupancy is the locked
+                    # contract for colonized mucosal segments.
+                    "initial_patch_fraction": 1.0,
+                    "initial_founder_cells": 20,
+                    "initial_pool_cells": 120,
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
                     "audit": {

@@ -1,0 +1,96 @@
+{
+  "ceilings": {
+    "lumen_log10_cfu_ml": 7.5,
+    "mucosa_frac_of_1e8": 0.05
+  },
+  "collected_utc": "2026-12-31T11:28:04Z",
+  "execution_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+  "failures": [],
+  "n_failures": 0,
+  "n_succeeded": 10,
+  "overall_pass": true,
+  "parent_job_id": "6ab26d68-2c25-482a-823c-b41460604741",
+  "records": [
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264001",
+      "lumen_log10_cfu_ml": 5.946731108809742,
+      "mucosa_frac_of_1e8": 7.121746877904418e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264001,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264002",
+      "lumen_log10_cfu_ml": 5.947124249005778,
+      "mucosa_frac_of_1e8": 6.681855485539431e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264002,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264003",
+      "lumen_log10_cfu_ml": 5.946773209878858,
+      "mucosa_frac_of_1e8": 7.347697660032667e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264003,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264004",
+      "lumen_log10_cfu_ml": 5.947479172025848,
+      "mucosa_frac_of_1e8": 6.3676721071540556e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264004,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264005",
+      "lumen_log10_cfu_ml": 5.946880789904954,
+      "mucosa_frac_of_1e8": 7.0660307766706845e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264005,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264006",
+      "lumen_log10_cfu_ml": 5.946905696449884,
+      "mucosa_frac_of_1e8": 6.698438276620043e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264006,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264007",
+      "lumen_log10_cfu_ml": 5.946833045493379,
+      "mucosa_frac_of_1e8": 7.237243171275995e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264007,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264008",
+      "lumen_log10_cfu_ml": 5.947126793509839,
+      "mucosa_frac_of_1e8": 6.878796814775426e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264008,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264009",
+      "lumen_log10_cfu_ml": 5.94664027872162,
+      "mucosa_frac_of_1e8": 6.9114493398664e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264009,
+      "supercritical_takeover": false
+    },
+    {
+      "arm_id": "f2a_coupled_takeover_seed20264010",
+      "lumen_log10_cfu_ml": 5.946851666756605,
+      "mucosa_frac_of_1e8": 7.309590987902063e-06,
+      "n_timeseries_rows": 288,
+      "seed": 20264010,
+      "supercritical_takeover": false
+    }
+  ],
+  "schema": "wave_f2_coupled_takeover_v1_collection"
+}

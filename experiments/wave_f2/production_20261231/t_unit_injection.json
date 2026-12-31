@@ -1,9 +1,11 @@
 {
  "schema": "wave_f2_t_unit_injection_v1",
  "t_unit_patch_mol_m3": 1.4370106621732902e-08,
- "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1",
+ "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D",
+ "t_unit_wave_f1_source_status": "CALIBRATED_POST_WAVE_F1",
  "source_artifact": "experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
  "statistic": "median",
  "ci95_low": 1.3378151071340742e-08,
- "ci95_high": 1.5498380677702686e-08
+ "ci95_high": 1.5498380677702686e-08,
+ "note": "Schema-v2 status CALIBRATED_POST_TRACK_D per experiments/wave_f2/__init__.py SCHEMA_V2_CALIBRATED_STATUS: the Wave-F1 btub/B12 refit IS the post-Track-D recalibration event; exact lineage carried in the wave_f1 provenance keys."
 }
