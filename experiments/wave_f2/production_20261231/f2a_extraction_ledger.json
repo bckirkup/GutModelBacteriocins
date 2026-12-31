@@ -1,0 +1,3008 @@
+{
+  "failures": [],
+  "n_failures": 0,
+  "n_written": 600,
+  "rows": [
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_anoxic_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_anoxic_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_anoxic_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_antibiotic_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_healthy_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_healthy_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_healthy_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "seed": 20262010
+    }
+  ],
+  "schema": "wave_f2a_seed_record_extraction_v1"
+}

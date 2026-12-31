@@ -1,0 +1,208 @@
+{
+  "failures": [],
+  "n_failures": 0,
+  "n_written": 40,
+  "rows": [
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262001",
+      "block": "heldout_validation",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262002",
+      "block": "heldout_validation",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262003",
+      "block": "heldout_validation",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262004",
+      "block": "heldout_validation",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262005",
+      "block": "heldout_validation",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262006",
+      "block": "heldout_validation",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262007",
+      "block": "heldout_validation",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262008",
+      "block": "heldout_validation",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262009",
+      "block": "heldout_validation",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p35_seed20262010",
+      "block": "heldout_validation",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262001",
+      "block": "heldout_validation",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262002",
+      "block": "heldout_validation",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262003",
+      "block": "heldout_validation",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262004",
+      "block": "heldout_validation",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262005",
+      "block": "heldout_validation",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262006",
+      "block": "heldout_validation",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262007",
+      "block": "heldout_validation",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262008",
+      "block": "heldout_validation",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262009",
+      "block": "heldout_validation",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s0p71_seed20262010",
+      "block": "heldout_validation",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262001",
+      "block": "heldout_validation",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262002",
+      "block": "heldout_validation",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262003",
+      "block": "heldout_validation",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262004",
+      "block": "heldout_validation",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262005",
+      "block": "heldout_validation",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262006",
+      "block": "heldout_validation",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262007",
+      "block": "heldout_validation",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262008",
+      "block": "heldout_validation",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262009",
+      "block": "heldout_validation",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s1p41_seed20262010",
+      "block": "heldout_validation",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262001",
+      "block": "heldout_validation",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262002",
+      "block": "heldout_validation",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262003",
+      "block": "heldout_validation",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262004",
+      "block": "heldout_validation",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262005",
+      "block": "heldout_validation",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262006",
+      "block": "heldout_validation",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262007",
+      "block": "heldout_validation",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262008",
+      "block": "heldout_validation",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262009",
+      "block": "heldout_validation",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "val_ExposedProximal_tissue_robin_healthy_dtn_s2p83_seed20262010",
+      "block": "heldout_validation",
+      "seed": 20262010
+    }
+  ],
+  "schema": "wave_f2a_seed_record_extraction_v1"
+}

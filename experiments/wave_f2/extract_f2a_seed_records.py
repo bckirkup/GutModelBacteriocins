@@ -132,38 +132,43 @@ def cmd_extract(args: argparse.Namespace) -> int:
     rows: list[dict[str, Any]] = []
     failures: list[str] = []
     written = 0
-    for sub_wave, sub in sorted(collection.get("sub_waves", {}).items()):
-        for row in sub.get("rows", []):
-            arm_id = str(row.get("arm_id") or "")
-            if not arm_id:
-                failures.append(f"{sub_wave}/{row.get('index')}: missing arm_id")
-                continue
-            arm = arms.get(arm_id)
-            if arm is None:
-                failures.append(f"{arm_id}: not present in production manifests")
-                continue
-            arm = dict(arm)
-            arm["arm_id"] = arm_id
-            if row.get("batch_status") != "SUCCEEDED":
-                failures.append(f"{arm_id}: batch status {row.get('batch_status')}")
-                continue
-            h5_path = Path(str(row.get("h5_path", "")))
-            if not h5_path.is_file():
-                failures.append(f"{arm_id}: collected h5 missing at {h5_path}")
-                continue
-            cfg = load_arm_config(config_root, arm["relative_config_path"])
-            try:
-                record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
-            except Exception as exc:  # noqa: BLE001 - extraction must report every arm
-                failures.append(f"{arm_id}: extraction failed: {exc}")
-                continue
-            write_text_file(
-                out_dir / f"{arm_id}.json",
-                json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
-                allow_external=True,
-            )
-            written += 1
-            rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
+    # batch_ops collections carry a flat records list keyed by sub_wave/index;
+    # tolerate the older nested sub_waves/rows layout as well.
+    flat_records = list(collection.get("records") or [])
+    if not flat_records:
+        for sub in (collection.get("sub_waves") or {}).values():
+            flat_records.extend(sub.get("rows") or [])
+    for row in sorted(flat_records, key=lambda r: (str(r.get("sub_wave")), int(r.get("index", 0)))):
+        arm_id = str(row.get("arm_id") or "")
+        if not arm_id:
+            failures.append(f"{row.get('sub_wave')}/{row.get('index')}: missing arm_id")
+            continue
+        arm = arms.get(arm_id)
+        if arm is None:
+            failures.append(f"{arm_id}: not present in production manifests")
+            continue
+        arm = dict(arm)
+        arm["arm_id"] = arm_id
+        if row.get("batch_status") != "SUCCEEDED":
+            failures.append(f"{arm_id}: batch status {row.get('batch_status')}")
+            continue
+        h5_path = Path(str(row.get("h5_path", "")))
+        if not h5_path.is_file():
+            failures.append(f"{arm_id}: collected h5 missing at {h5_path}")
+            continue
+        cfg = load_arm_config(config_root, arm["relative_config_path"])
+        try:
+            record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
+        except Exception as exc:  # noqa: BLE001 - extraction must report every arm
+            failures.append(f"{arm_id}: extraction failed: {exc}")
+            continue
+        write_text_file(
+            out_dir / f"{arm_id}.json",
+            json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
+            allow_external=True,
+        )
+        written += 1
+        rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
 
     ledger = {
         "schema": "wave_f2a_seed_record_extraction_v1",
