@@ -16,27 +16,11 @@ from typing import Any
 
 import h5py
 import numpy as np
+from build_f2b_arms_index import final_attempt_dir, load_conservation_fields
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 PRODUCER_ROLE = 1
 SENSITIVE_ROLE = 2
-
-
-def completion_fields(attempt_dir: Path, arm_id: str) -> dict[str, Any]:
-    prov = attempt_dir / f"{arm_id}_prov.json"
-    if not prov.is_file():
-        raise ValueError(f"missing provenance artifact {prov}")
-    payload = json.loads(prov.read_text(encoding="utf-8"))
-    cause = str(payload.get("termination_cause", ""))
-    if cause != "horizon_reached":
-        raise ValueError(f"termination_cause={cause!r} != 'horizon_reached'")
-    if payload.get("ledger_closed") is not True:
-        raise ValueError("provenance ledger_closed is not true")
-    out: dict[str, Any] = {"termination_cause": cause}
-    for key in ("termination_reason_code", "negative_o2_excursions", "all_species_clip_to_flux_max"):
-        if key in payload:
-            out[key] = payload[key]
-    return out
 
 
 def genotype_census(checkpoint: Path) -> dict[str, Any]:
@@ -87,27 +71,6 @@ def parse_arm_id(arm_id: str) -> tuple[int, str]:
     return int(seed_part[1]), seed_part[0]
 
 
-def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
-    """Resolve the one attempt directory the final layer2 manifest certifies.
-
-    Never glob across attempts: retries restart from step 0 and earlier attempt
-    directories (or files left by a different launch reusing the output
-    directory) are stale evidence, not fallbacks.
-    """
-    manifest_path = row.get("layer2_manifest_path")
-    if not manifest_path:
-        return None
-    try:
-        manifest = json.loads(Path(str(manifest_path)).read_text(encoding="utf-8"))
-        attempt = int(manifest["attempt"])
-    except (OSError, ValueError, KeyError, json.JSONDecodeError):
-        return None
-    if attempt < 1:
-        return None
-    candidate = arm_root / f"attempt_{attempt}"
-    return candidate if candidate.is_dir() else None
-
-
 def build_arms_index(collection: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
     records: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -126,7 +89,7 @@ def build_arms_index(collection: dict[str, Any]) -> tuple[list[dict[str, Any]], 
             continue
         try:
             seed, treatment = parse_arm_id(arm_id)
-            conservation = completion_fields(attempt_dir, arm_id)
+            conservation = load_conservation_fields(attempt_dir, arm_id)
             census = genotype_census(attempt_dir / f"{arm_id}_checkpoint.h5")
         except ValueError as exc:
             failures.append(f"{arm_id}: {exc}")
