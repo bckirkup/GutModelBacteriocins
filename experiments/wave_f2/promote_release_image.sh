@@ -132,7 +132,7 @@ JOBDEF_REV="$(echo "${REGISTER_OUT}" | python3 -c 'import json,sys; print(json.l
 echo "    jobdef: ${JOBDEF_NAME}:${JOBDEF_REV}"
 
 echo "==> writing release receipt ${RECEIPT_OUT}"
-python3 - "${RECEIPT_OUT}" <<EOF
+python3 - "${RECEIPT_OUT}" "${RECEIPT_EXECUTION_SHA_SOURCE}" "${RECEIPT_VERIFICATION_REF}" <<EOF
 import json, sys, time
 receipt = {
     "schema": "wave_f2_release_image_receipt_v1",
@@ -141,8 +141,8 @@ receipt = {
     "release_version": "${RELEASE_VERSION}",
     "promoted_from_candidate_receipt": "${CANDIDATE_RECEIPT}",
     "candidate_git_sha": "${FULL_SHA}",
-    "execution_sha_source": "${RECEIPT_EXECUTION_SHA_SOURCE}",
-    "verification_campaign_pr": "${RECEIPT_VERIFICATION_REF}",
+    "execution_sha_source": sys.argv[2],
+    "verification_campaign_pr": sys.argv[3],
     "binary_sha256": "${BINARY_SHA256}",
     "entry_sh_sha256": "${ENTRY_SHA256}",
     "base_image": {"tag": "${REPO}:${RELEASE_TAG}-base", "digest": "${BASE_DIGEST}"},
