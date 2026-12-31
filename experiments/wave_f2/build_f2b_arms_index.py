@@ -170,7 +170,11 @@ def _build_arm_record(
     except ValueError:
         snapshot_ref = str(snapshot)
     step_fields: dict[str, Any] = {}
-    if spat03_occupancy_matched_step:
+    # The occupancy-matched transient protocol is a SPAT-03 clustering
+    # measurement only: a per-arm step_idx feeds every gate that reads the
+    # snapshot, so applying it to pure SPAT-08/09 arms would silently move
+    # those gates off their designed final-step window.
+    if spat03_occupancy_matched_step and condition.startswith("spat03"):
         try:
             step_idx, step_occ = select_occupancy_matched_step(snapshot)
         except ValueError as exc:
