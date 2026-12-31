@@ -452,6 +452,52 @@ def test_layer2_wrapper_override_and_patch_table_fail_closed_gating():
         validate_submission_image_contract(args, [tabulated_manifest])
 
 
+def test_layer1_release_image_contract_accepts_explicit_digest_pinned_pair():
+    """Layer-1-contract waves may launch on a promoted release wrapper image."""
+    release_image = (
+        "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@"
+        "sha256:" + "ab" * 32
+    )
+    release_jobdef = "gutibm-release-cpu-40da7e09:1"
+    manifest = {
+        "sub_wave": "F2a_knots_anoxic",
+        "ecr_image": {"image": release_image},
+    }
+
+    def ns(image=None, jobdef=None):
+        return argparse.Namespace(
+            wave="f2",
+            image=image,
+            job_definition=jobdef,
+            patch_table_v2_s3_uri=None,
+            patch_table_v2_sha256=None,
+            expected_binary_sha256=None,
+            dry_run=True,
+        )
+
+    # Both overrides together, manifest pinning the same digest: accepted.
+    assert validate_submission_image_contract(ns(release_image, release_jobdef), [manifest]) == release_image
+
+    # Only one override: rejected.
+    with pytest.raises(ValueError, match="given together"):
+        validate_submission_image_contract(ns(release_image, None), [manifest])
+    with pytest.raises(ValueError, match="given together"):
+        validate_submission_image_contract(ns(None, release_jobdef), [manifest])
+
+    # Manifest pinning a different digest: rejected.
+    mismatched = {"sub_wave": "F2a_knots_anoxic", "ecr_image": {"image": ARCHIVAL_IMAGE}}
+    with pytest.raises(ValueError, match="explicit release digest"):
+        validate_submission_image_contract(ns(release_image, release_jobdef), [mismatched])
+
+    # Base entry.sh job definitions remain forbidden even for the release path.
+    with pytest.raises(ValueError, match="base entry.sh job definitions"):
+        validate_submission_image_contract(ns(release_image, CPU_JOB_DEFINITION), [manifest])
+
+    # Without overrides, a non-archival manifest image is still rejected.
+    with pytest.raises(ValueError, match="archival digest"):
+        validate_submission_image_contract(ns(None, None), [manifest])
+
+
 def test_layer2_submission_rejects_checkpoint_transport_before_prelaunch(tmp_path):
     manifest = {
         "sub_wave": "F2c_b4_v2_paired",

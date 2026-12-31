@@ -528,13 +528,24 @@ def validate_submission_image_contract(
 ) -> str:
     uses_layer2 = manifests_use_layer2_contract(manifests, args.wave)
     if not uses_layer2:
-        if args.image:
-            raise ValueError("--image is only accepted for explicit Layer-2/3 wrapper launches")
         if args.patch_table_v2_s3_uri or args.patch_table_v2_sha256:
             raise ValueError("PATCH_TABLE_V2_* arguments are only accepted for tabulated Layer-2/3 launches")
+        images = {manifest_ecr_image(manifest) for manifest in manifests}
+        if args.image or args.job_definition:
+            # Release-image production path: Layer-1-contract waves may launch on a
+            # promoted digest-pinned release wrapper image (e.g. the post-PR #657
+            # SPD010_SURF0 release-v2.1.0 chain) when both overrides are explicit,
+            # the image is canonical digest-only, and every manifest pins it.
+            if not (args.image and args.job_definition):
+                raise ValueError("--image and --job-definition must be given together")
+            image = validate_wrapper_image(args.image, args.job_definition)
+            if images != {image}:
+                raise ValueError(
+                    f"manifest image set is not exactly the explicit release digest: {sorted(images)}"
+                )
+            return image
         if args.expected_binary_sha256:
             raise ValueError("--expected-binary-sha256 is only accepted for Layer-2/3 wrapper launches")
-        images = {manifest_ecr_image(manifest) for manifest in manifests}
         if images != {ARCHIVAL_IMAGE}:
             raise ValueError(f"manifest image set is not exactly the archival digest: {sorted(images)}")
         return ARCHIVAL_IMAGE
