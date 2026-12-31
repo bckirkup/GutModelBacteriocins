@@ -60,7 +60,7 @@ from wave_f2.extract_f2a_seed_records import (
     build_extraction_parser,
     finalize_extraction,
     iter_validated_collection_arms,
-    load_arm_config,
+    load_arm_config_verified,
     load_manifest_arms,
 )
 
@@ -267,7 +267,7 @@ def _extract_one_row(
     out_dir: Path,
 ) -> dict[str, Any]:
     """Extract and write one colicin-arm reducer record; raises on failure."""
-    cfg = load_arm_config(config_root, arm["relative_config_path"])
+    cfg = load_arm_config_verified(config_root, arm)
     record = extract_colicin_record(h5_path=h5_path, arm=arm, cfg=cfg)
     write_text_file(
         out_dir / f"{arm_id}.json",

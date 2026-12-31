@@ -91,12 +91,39 @@ def load_manifest_arms(manifest_paths: list[str]) -> dict[str, dict[str, Any]]:
                 identity_keys = ("seed", "block", "stratum", "oxygen_regime", "supply_mult")
                 if any(existing[k] != candidate[k] for k in identity_keys):
                     raise ValueError(f"duplicate arm_id across manifests: {arm_id}")
+                merged_paths = list(existing.get("config_paths_all") or [existing["relative_config_path"]])
+                if candidate["relative_config_path"] not in merged_paths:
+                    merged_paths.append(candidate["relative_config_path"])
+                candidate["config_paths_all"] = merged_paths
             arms[arm_id] = candidate
     return arms
 
 
 def load_arm_config(config_root: Path, rel_path: str) -> dict[str, Any]:
     return json.loads(validate_input_path(config_root / rel_path).read_text(encoding="utf-8"))
+
+
+def load_arm_config_verified(config_root: Path, arm: dict[str, Any]) -> dict[str, Any]:
+    """Load the arm config, enforcing config identity for recovery re-runs.
+
+    A recovery launch re-runs a failed arm under its original arm_id. When
+    manifests carried that arm more than once, every declared config must be
+    the identical experiment; otherwise the arm_id is ambiguous and extraction
+    would mislabel run provenance, so this fails closed.
+    """
+    primary = load_arm_config(config_root, arm["relative_config_path"])
+    extra_paths = [
+        p for p in (arm.get("config_paths_all") or []) if p != arm["relative_config_path"]
+    ]
+    canonical = json.dumps(primary, sort_keys=True)
+    for rel in extra_paths:
+        other = load_arm_config(config_root, rel)
+        if json.dumps(other, sort_keys=True) != canonical:
+            raise ValueError(
+                f"recovery arm {arm.get('arm_id', '?')} declares differing configs "
+                f"({arm['relative_config_path']} vs {rel}) — arm_id provenance is ambiguous"
+            )
+    return primary
 
 
 def extract_record(
@@ -237,7 +264,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
     rows: list[dict[str, Any]] = []
     valid_rows, failures = iter_validated_collection_arms(collection, arms)
     for arm_id, arm, h5_path in valid_rows:
-        cfg = load_arm_config(config_root, arm["relative_config_path"])
+        cfg = load_arm_config_verified(config_root, arm)
         try:
             record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
         except Exception as exc:  # noqa: BLE001 - extraction must report every arm
