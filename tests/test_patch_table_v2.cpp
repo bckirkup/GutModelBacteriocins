@@ -755,6 +755,46 @@ void test_heldout_zero_mean_and_inv_a2_recompute() {
 
 }  // namespace
 
+void test_measured_colicin_t_unit_survives_override() {
+  constexpr double kMeasuredTUnit = 7.5e-9;
+  constexpr double kInjectedTUnit = 3.0e-8;
+  std::string json = PatchTableV2::make_reference_json_for_tests(kInjectedTUnit);
+  // Inject a validated measured colicin_t_unit knotStat into the very first
+  // knot (strata iteration order: anoxic x Crypt, supply 0.25).
+  static_assert(kMeasuredTUnit == 7.5e-9);
+  const std::string measured_stat =
+      R"(          "colicin_t_unit_mol_m3": {"mean": 7.5e-9, "sd": 1.0e-9, "n": 10},)"
+      "\n"
+      R"(          "negative_o2_excursions": 0)";
+  json = replace_once(json, R"(          "negative_o2_excursions": 0)",
+                      measured_stat);
+  PatchTableV2 table = PatchTableV2::load_from_json_string(
+      json, PatchTableV2::kReferenceYieldCarbon,
+      PatchTableV2::kReferenceAcidInhibition,
+      PatchTableV2::kReferenceOxygenPresetHash);
+
+  // At load, the measured knot initializes T_unit from its measured stat.
+  const PatchTableEntryV2 measured_before = table.lookup(
+      0.25, OxygenRegime::Anoxic, GeometryStratum::Crypt);
+  assert(std::abs(measured_before.T_unit_patch_mol_m3 - kMeasuredTUnit) <
+         1e-12 * kMeasuredTUnit);
+
+  // The mandatory config injection must not clobber the measured knot,
+  // while unmeasured knots still receive the injected global fallback.
+  table.override_t_unit_patch(kInjectedTUnit,
+                              TUnitRecalibrationStatus::CalibratedPostTrackD);
+  const PatchTableEntryV2 measured_after = table.lookup(
+      0.25, OxygenRegime::Anoxic, GeometryStratum::Crypt);
+  assert(std::abs(measured_after.T_unit_patch_mol_m3 - kMeasuredTUnit) <
+         1e-12 * kMeasuredTUnit);
+  const PatchTableEntryV2 unmeasured_after = table.lookup(
+      1.0, OxygenRegime::Anoxic, GeometryStratum::Crypt);
+  assert(std::abs(unmeasured_after.T_unit_patch_mol_m3 - kInjectedTUnit) <
+         1e-12 * kInjectedTUnit);
+  assert(table.colicin_defaults().T_unit_patch_mol_m3 == kInjectedTUnit);
+  std::cout << "[PASS] MeasuredColicinTUnitSurvivesOverride\n";
+}
+
 int main(int argc, char** argv) {
   if (argc == 3 && std::string_view(argv[1]) == "--write-reference-json") {
     std::ofstream out(argv[2], std::ios::out | std::ios::binary);
@@ -772,6 +812,7 @@ int main(int argc, char** argv) {
   test_log_linear_interpolation_and_bounds();
   test_ws2a_v2_receptor_kernel_and_unified_w_wash();
   test_heldout_zero_mean_and_inv_a2_recompute();
+  test_measured_colicin_t_unit_survives_override();
   std::cout << "All PatchTableV2 tests passed.\n";
   return 0;
 }

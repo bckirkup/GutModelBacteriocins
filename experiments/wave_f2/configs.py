@@ -833,47 +833,49 @@ def _normalize_ptv2_job_config(
         "fail_on_negative_o2_excursion": False,
     }
 
-    if raw_job["block"] != mod.BLOCK_COLICIN:
-        adhesion = raw_cfg.get("mucosal_adhesion")
-        growth = raw_cfg.get("space_limited_growth")
-        motility = raw_cfg.get("motility")
-        if (
-            not isinstance(adhesion, dict)
-            or not isinstance(growth, dict)
-            or not isinstance(motility, dict)
-        ):
-            raise ValueError(
-                f"Wave F2 {raw_job['arm_id']}: amended PatchTableV2 demographic jobs "
-                "require mucosal_adhesion, motility, and space_limited_growth blocks"
-            )
-        cfg.update(
-            {
-                "mucosal_adhesion.enabled": bool(adhesion.get("enabled")),
-                "mucosal_adhesion.site_density_per_m3": float(adhesion["site_density_per_m3"]),
-                "mucosal_adhesion.k_on_per_s": float(adhesion["k_on_per_s"]),
-                "mucosal_adhesion.k_off_per_s": float(adhesion["k_off_per_s"]),
-                "mucosal_adhesion.binding_zone_mode": str(adhesion["binding_zone_mode"]),
-                "mucosal_adhesion.binding_zone_depth_m": float(adhesion["binding_zone_depth_m"]),
-                "motility.enabled": bool(motility.get("enabled")),
-                "motility.swim_speed": float(motility["swim_speed"]),
-                "motility.energy_taxis_enabled": bool(motility["energy_taxis_enabled"]),
-                "motility.energy_taxis_floor": float(motility["energy_taxis_floor"]),
-                "motility.surface_sensing_enabled": bool(motility["surface_sensing_enabled"]),
-                "motility.surface_sensing_depth": float(motility["surface_sensing_depth"]),
-                "motility.surface_sensing_floor": float(motility["surface_sensing_floor"]),
-                "space_limited_growth.enabled": bool(growth.get("enabled")),
-                "space_limited_growth.mode": str(growth["mode"]),
-                "space_limited_growth.probe_radius_m": float(growth["probe_radius_m"]),
-                "space_limited_growth.arrest_areal_fraction": float(growth["arrest_areal_fraction"]),
-                "space_limited_growth.slab_height_m": float(growth["slab_height_m"]),
-            }
+    # SPD010_SURF0 successor physics applies to every amended PatchTableV2 job,
+    # colicin-kernel arms included (user-approved resolution of the physics fork:
+    # the kernel joins the same Schema v2 world as the demographic knots).
+    adhesion = raw_cfg.get("mucosal_adhesion")
+    growth = raw_cfg.get("space_limited_growth")
+    motility = raw_cfg.get("motility")
+    if (
+        not isinstance(adhesion, dict)
+        or not isinstance(growth, dict)
+        or not isinstance(motility, dict)
+    ):
+        raise ValueError(
+            f"Wave F2 {raw_job['arm_id']}: amended PatchTableV2 jobs "
+            "require mucosal_adhesion, motility, and space_limited_growth blocks"
         )
-        validate_successor_physics_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
-        validate_spd010_motility_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
-        wave_f2_meta["c_site"] = cfg["mucosal_adhesion.site_density_per_m3"]
-        wave_f2_meta["theta_arrest"] = cfg["space_limited_growth.arrest_areal_fraction"]
-        wave_f2_meta["motility_swim_speed_m_per_s"] = cfg["motility.swim_speed"]
-        wave_f2_meta["motility_surface_sensing_enabled"] = cfg["motility.surface_sensing_enabled"]
+    cfg.update(
+        {
+            "mucosal_adhesion.enabled": bool(adhesion.get("enabled")),
+            "mucosal_adhesion.site_density_per_m3": float(adhesion["site_density_per_m3"]),
+            "mucosal_adhesion.k_on_per_s": float(adhesion["k_on_per_s"]),
+            "mucosal_adhesion.k_off_per_s": float(adhesion["k_off_per_s"]),
+            "mucosal_adhesion.binding_zone_mode": str(adhesion["binding_zone_mode"]),
+            "mucosal_adhesion.binding_zone_depth_m": float(adhesion["binding_zone_depth_m"]),
+            "motility.enabled": bool(motility.get("enabled")),
+            "motility.swim_speed": float(motility["swim_speed"]),
+            "motility.energy_taxis_enabled": bool(motility["energy_taxis_enabled"]),
+            "motility.energy_taxis_floor": float(motility["energy_taxis_floor"]),
+            "motility.surface_sensing_enabled": bool(motility["surface_sensing_enabled"]),
+            "motility.surface_sensing_depth": float(motility["surface_sensing_depth"]),
+            "motility.surface_sensing_floor": float(motility["surface_sensing_floor"]),
+            "space_limited_growth.enabled": bool(growth.get("enabled")),
+            "space_limited_growth.mode": str(growth["mode"]),
+            "space_limited_growth.probe_radius_m": float(growth["probe_radius_m"]),
+            "space_limited_growth.arrest_areal_fraction": float(growth["arrest_areal_fraction"]),
+            "space_limited_growth.slab_height_m": float(growth["slab_height_m"]),
+        }
+    )
+    validate_successor_physics_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
+    validate_spd010_motility_config(cfg, context=f"Wave F2 {raw_job['arm_id']}")
+    wave_f2_meta["c_site"] = cfg["mucosal_adhesion.site_density_per_m3"]
+    wave_f2_meta["theta_arrest"] = cfg["space_limited_growth.arrest_areal_fraction"]
+    wave_f2_meta["motility_swim_speed_m_per_s"] = cfg["motility.swim_speed"]
+    wave_f2_meta["motility_surface_sensing_enabled"] = cfg["motility.surface_sensing_enabled"]
 
     if raw_job["block"] == mod.BLOCK_COLICIN:
         if t_unit_injection is None:
@@ -970,6 +972,9 @@ def build_f2a_adaptive_escalation_batches(
     *,
     existing_n_by_knot: dict[tuple[str, str, float], int] | None = None,
     existing_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+    colicin_cv_map: dict[tuple[str, str, float], float] | None = None,
+    colicin_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+    t_unit_injection: TUnitPatchInjection | None = None,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
     max_arms_per_batch: int = MAX_ARMS_PER_SUB_WAVE,
@@ -1003,6 +1008,10 @@ def build_f2a_adaptive_escalation_batches(
         existing_n_by_knot=existing_n_by_knot,
         existing_seeds_by_knot=existing_seeds_by_knot,
     )
+    if colicin_cv_map:
+        raw_jobs = raw_jobs + mod.build_colicin_escalation_jobs(
+            colicin_cv_map, existing_seeds_by_knot=colicin_seeds_by_knot
+        )
     if not raw_jobs:
         return {}
 
@@ -1012,7 +1021,9 @@ def build_f2a_adaptive_escalation_batches(
         chunk = raw_jobs[offset : offset + max_arms_per_batch]
         batch_arms: list[WaveF2ArmSpec] = []
         for raw in chunk:
-            cfg = _normalize_ptv2_job_config(raw, bio_dt_s=dt_s)
+            cfg = _normalize_ptv2_job_config(
+                raw, bio_dt_s=dt_s, t_unit_injection=t_unit_injection
+            )
             key = (str(raw["stratum"]), str(raw["oxygen_regime"]), float(raw["supply_mult"]))
             batch_arms.append(
                 WaveF2ArmSpec(

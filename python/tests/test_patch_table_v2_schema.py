@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -551,7 +552,7 @@ def test_missing_and_nonfinite_diagnostics_fail_closed(tmp_path: Path) -> None:
         terminal_o2_negative_cells=None,
         o2_delivery_infeasible_cumulative=None,
     )
-    demo_groups, val_groups, _max_neg_o2, _max_clip = mod._load_calibration_records(anoxic_dir)
+    demo_groups, val_groups, _col_groups, _max_neg_o2, _max_clip = mod._load_calibration_records(anoxic_dir)
     assert ("Crypt", "anoxic", 1.0) in demo_groups
     assert val_groups == {}
 
@@ -597,3 +598,110 @@ def test_cli_emit_escalation_uses_measured_cvs(tmp_path: Path) -> None:
     assert seeds <= {20262011, 20262012, 20262013, 20262014, 20262015}
     assert all(job["stratum"] == "Crypt" for job in jobs)
     assert all(job["supply_mult"] == pytest.approx(1.0) for job in jobs)
+
+
+
+def _write_colicin_seed_summary(
+    path: Path,
+    *,
+    seed: int = 0,
+    stratum: str = "ExposedProximal",
+    supply_mult: float = 1.0,
+    implied_t_unit: float = 2.4e-9,
+    kills_per_sos: float = 0.8,
+) -> None:
+    """Minimal closure-valid colicin-kernel per-seed record fixture."""
+    rec = {
+        "seed": seed,
+        "block": "colicin_kernel",
+        "stratum": stratum,
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "supply_mult": supply_mult,
+        "arm_id": f"colicin_{stratum}_s{supply_mult}_seed{seed}",
+        "motility_swim_speed_m_per_s": 0.776e-6,
+        "motility_surface_sensing_enabled": False,
+        "bio_dt_s": 60.0,
+        "gate_window_h": [86.0, 92.0],
+        "negative_o2_excursions": 0,
+        "oxygen_species_present": True,
+        "oxygen_grid_present": True,
+        "terminal_o2_negative_cells": 0,
+        "o2_delivery_infeasible_cumulative": 0,
+        "strict_zero_clip_violation": False,
+        "species_table_present": True,
+        "max_reaction_clip_ratio": 0.0,
+        "termination_cause": "horizon_reached",
+        "termination_time_h": 96.0,
+        "implied_t_unit_mol_m3": implied_t_unit,
+        "kills_per_sos": kills_per_sos,
+        "window_delta_colicin_kills": 12.0,
+        "window_delta_sos_inductions": 15.0,
+        "producer_fraction": 0.45,
+    }
+    path.write_text(json.dumps(rec), encoding="utf-8")
+
+
+def test_colicin_records_group_and_reduce(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    recs_dir = tmp_path / "colicin"
+    recs_dir.mkdir()
+    for seed in range(10):
+        _write_colicin_seed_summary(
+            recs_dir / f"colicin_seed{seed}.json",
+            seed=seed,
+            implied_t_unit=2.4e-9 * (1.0 + 0.01 * seed),
+            kills_per_sos=0.8 + 0.005 * seed,
+        )
+    _, _, col_groups, _, _ = mod._load_calibration_records(recs_dir)
+    key = ("ExposedProximal", "tissue_robin_healthy_dtn", 1.0)
+    assert key in col_groups
+    assert len(col_groups[key]) == 10
+    knot = mod._reduce_colicin_knot("ExposedProximal", "tissue_robin_healthy_dtn", 1.0, col_groups[key])
+    assert knot["colicin_t_unit_mol_m3"]["mean"] == pytest.approx(2.4e-9 * 1.045, rel=1e-2)
+    assert knot["colicin_kills_per_sos"]["mean"] == pytest.approx(0.8225, rel=1e-2)
+    assert knot["colicin_t_unit_mol_m3"]["n"] == 10
+
+
+def test_colicin_measurement_gate_fails_closed_on_nan(tmp_path: Path) -> None:
+    mod = _load_campaign_module()
+    recs_dir = tmp_path / "bad_colicin"
+    recs_dir.mkdir()
+    for seed in range(10):
+        _write_colicin_seed_summary(recs_dir / f"colicin_seed{seed}.json", seed=seed)
+    bad = json.loads((recs_dir / "colicin_seed3.json").read_text(encoding="utf-8"))
+    bad["implied_t_unit_mol_m3"] = None
+    (recs_dir / "colicin_seed3.json").write_text(json.dumps(bad), encoding="utf-8")
+    with pytest.raises(ValueError, match="colicin-kernel measurement gate"):
+        mod._load_calibration_records(recs_dir)
+
+
+def test_colicin_knot_rejects_nonpositive_t_unit() -> None:
+    mod = _load_campaign_module()
+    recs = [
+        {
+            "arm_id": f"arm{i}",
+            "implied_t_unit_mol_m3": 2.4e-9 if i else 0.0,
+            "kills_per_sos": 0.8,
+            "window_delta_colicin_kills": 1.0,
+            "window_delta_sos_inductions": 1.0,
+        }
+        for i in range(10)
+    ]
+    with pytest.raises(ValueError, match="non-positive implied t_unit"):
+        mod._reduce_colicin_knot("ExposedProximal", "tissue_robin_healthy_dtn", 1.0, recs)
+
+
+def test_implied_t_unit_inversion_roundtrip(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "experiments"))
+    from wave_f2.extract_f2a_colicin_records import invert_implied_t_unit
+
+    kmax_h = 3600.0 * 1.0e-3
+    t_ratio = 0.5 * 2.45e-9 / 5.0e-7
+    b12r = 1.0e-9 / 1.0e-6
+    theta = t_ratio / (1.0 + t_ratio + b12r)
+    inv = invert_implied_t_unit(kmax_h * theta, 0.5)
+    assert inv == pytest.approx(2.45e-9, rel=1e-9)
+    # saturating or zero kill rates cannot determine t_unit
+    assert math.isnan(invert_implied_t_unit(0.0, 0.5))
+    assert math.isnan(invert_implied_t_unit(kmax_h, 0.5))
+    assert math.isnan(invert_implied_t_unit(kmax_h * 0.5, 0.0))

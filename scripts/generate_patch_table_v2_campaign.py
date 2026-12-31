@@ -34,7 +34,7 @@ import math
 import re
 import statistics
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +42,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT / "python") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "python"))
 
-from gut_ibm_tools.path_utils import (  # noqa: E402
+from gut_ibm_tools.path_utils import (
     validate_input_path,
     validate_input_path_within,
     validate_path_syntax,
@@ -461,6 +461,29 @@ def _compute_knot_stat(values: list[float]) -> dict[str, Any]:
     }
 
 
+def _round_sig(value: float, digits: int = 10) -> float:
+    if not math.isfinite(value) or abs(value) < 1e-300:
+        return value
+    return round(value, digits - 1 - math.floor(math.log10(abs(value))))
+
+
+def _compute_kernel_knot_stat(values: list[float]) -> dict[str, Any]:
+    """KnotStat with significant-digit rounding.
+
+    ``_compute_knot_stat`` rounds to 8 decimal places, which destroys the
+    tiny colicin-kernel magnitudes (t_unit ~ 1e-9 mol/m3 rounds to exactly
+    0.0); the kernel stats keep 10 significant digits instead.  Demographic
+    knots intentionally keep the original decimal-place rounding so the
+    locked table's numeric provenance is unchanged on regeneration.
+    """
+    stat = _compute_knot_stat(values)
+    raw_mean = statistics.mean(values)
+    raw_sd = statistics.stdev(values) if len(values) > 1 else 0.0
+    stat["mean"] = _round_sig(raw_mean)
+    stat["sd"] = _round_sig(raw_sd)
+    return stat
+
+
 def _log_linear_interp(
     supply_mult: float, knots: list[dict[str, Any]], stat_key: str
 ) -> float:
@@ -608,6 +631,37 @@ def _build_colicin_job(
             "b12_conc_mol_m3": 1.0e-9,
             "colicin_mucus_retardation": g["colicin_mucus_retardation"],
             "supply_mult": sm,
+            # SPD010_SURF0 successor contract, identical to the demographic
+            # jobs: the kernel these arms measure joins the same Schema v2
+            # world as the demographic knots, and adhesion/crowding/motility
+            # strongly modulate spatial kill efficacy.  Their earlier absence
+            # traced to a mechanical gap in this builder (never a documented
+            # scientific decision); injecting the full contract was the
+            # user-approved resolution of the colicin-kernel physics fork.
+            "mucosal_adhesion": {
+                "enabled": True,
+                "site_density_per_m3": SUCCESSOR_C_SITE_PER_M3,
+                "k_on_per_s": SUCCESSOR_K_ON_PER_S,
+                "k_off_per_s": SUCCESSOR_K_OFF_PER_S,
+                "binding_zone_mode": SUCCESSOR_BINDING_ZONE_MODE,
+                "binding_zone_depth_m": 0.0,
+            },
+            "motility": {
+                "enabled": True,
+                "swim_speed": SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+                "energy_taxis_enabled": SUCCESSOR_MOTILITY_ENERGY_TAXIS_ENABLED,
+                "energy_taxis_floor": SUCCESSOR_MOTILITY_ENERGY_TAXIS_FLOOR,
+                "surface_sensing_enabled": SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED,
+                "surface_sensing_depth": 10.0e-6,
+                "surface_sensing_floor": 0.3,
+            },
+            "space_limited_growth": {
+                "enabled": True,
+                "mode": "projected_2d",
+                "probe_radius_m": SUCCESSOR_PROBE_RADIUS_M,
+                "arrest_areal_fraction": SUCCESSOR_THETA_ARREST,
+                "slab_height_m": SUCCESSOR_SLAB_HEIGHT_M,
+            },
         },
     }
 
@@ -660,6 +714,23 @@ def build_calibration_manifest(
     return demo_jobs + val_jobs + col_jobs
 
 
+def _escalation_extra_seeds(
+    cv: float,
+    present_seeds: set[int],
+    current_n: int,
+) -> list[int]:
+    """Extra adaptive-escalation seeds for one knot, or [] when not triggered."""
+    if cv <= CV_ESCALATION_THRESHOLD:
+        return []
+    target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
+    needed = max(0, target_n - current_n)
+    if needed == 0:
+        return []
+    return [
+        seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
+    ][:needed]
+
+
 def build_adaptive_escalation_jobs(
     knot_cv_map: dict[tuple[str, str, float], float],
     existing_n_by_knot: dict[tuple[str, str, float], int] | None = None,
@@ -668,10 +739,9 @@ def build_adaptive_escalation_jobs(
     """Emit 4-5 adaptive escalation seed jobs for any knot with CV > 0.21."""
     jobs: list[dict[str, Any]] = []
     for (stratum, o2_name, sm), cv in sorted(knot_cv_map.items()):
-        if cv <= CV_ESCALATION_THRESHOLD:
-            continue
+        knot_key = (stratum, o2_name, sm)
         present_seeds = (
-            set(existing_seeds_by_knot.get((stratum, o2_name, sm), set()))
+            set(existing_seeds_by_knot.get(knot_key, set()))
             if existing_seeds_by_knot is not None
             else set()
         )
@@ -679,18 +749,14 @@ def build_adaptive_escalation_jobs(
             len(present_seeds)
             if existing_seeds_by_knot is not None
             else (
-                existing_n_by_knot.get((stratum, o2_name, sm), MIN_SEEDS_PER_KNOT)
+                existing_n_by_knot.get(knot_key, MIN_SEEDS_PER_KNOT)
                 if existing_n_by_knot is not None
                 else MIN_SEEDS_PER_KNOT
             )
         )
-        target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
-        needed = max(0, target_n - current_n)
-        if needed == 0:
+        extra_seeds = _escalation_extra_seeds(cv, present_seeds, current_n)
+        if not extra_seeds:
             continue
-        extra_seeds = [
-            seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
-        ][:needed]
         g = GEOMETRY_STRATA[stratum]
         o2 = OXYGEN_REGIMES[o2_name]
         block = BLOCK_VALIDATION if sm in VALIDATION_SUPPLY_MULTS else BLOCK_DEMOGRAPHIC
@@ -839,7 +905,7 @@ def _build_schema_v2_envelope(
         "contract_id": CONTRACT_ID,
         "provenance": {
             "gutibm_git_sha": git_sha,
-            "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "generated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "binary_platform": "linux_x86_64_cpu",
             "ecr_archival_tag": ecr_archival_tag,
             "oxygen_preset_name": O2_HEALTHY,
@@ -982,6 +1048,7 @@ def _load_calibration_records(
 ) -> tuple[
     dict[tuple[str, str, float], list[dict[str, Any]]],
     dict[tuple[str, str, float], list[dict[str, Any]]],
+    dict[tuple[str, str, float], list[dict[str, Any]]],
     int,
     float,
 ]:
@@ -992,6 +1059,7 @@ def _load_calibration_records(
 
     demo_groups: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
     val_groups: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
+    col_groups: dict[tuple[str, str, float], list[dict[str, Any]]] = {}
     seen_seeds: dict[tuple[str, str, str, float], set[int]] = {}
     max_neg_o2 = 0
     max_clip = 0.0
@@ -1147,8 +1215,29 @@ def _load_calibration_records(
             demo_groups.setdefault(key, []).append(rec)
         elif block == BLOCK_VALIDATION:
             val_groups.setdefault(key, []).append(rec)
+        elif block == BLOCK_COLICIN:
+            # Colicin-kernel records pass through the identical uniform closure
+            # gates above (SPD010 pins, oxygen/clip/termination evidence,
+            # amended horizon and gate window) before grouping: the arms now
+            # execute the same locked successor physics as the demographic
+            # knots whose kernel they parameterize.
+            for required in (
+                "implied_t_unit_mol_m3",
+                "kills_per_sos",
+                "window_delta_colicin_kills",
+                "window_delta_sos_inductions",
+                "producer_fraction",
+            ):
+                val = rec.get(required)
+                if not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+                    raise ValueError(
+                        f"Fail-closed colicin-kernel measurement gate failed in {filename}: "
+                        f"{required}={val!r} is not finite — the arm did not produce a "
+                        "measurable kernel observable in the evaluation window"
+                    )
+            col_groups.setdefault(key, []).append(rec)
 
-    return demo_groups, val_groups, max_neg_o2, max_clip
+    return demo_groups, val_groups, col_groups, max_neg_o2, max_clip
 
 
 def _reduce_knot(
@@ -1202,6 +1291,63 @@ def _reduce_knot(
     }
 
 
+def _reduce_colicin_knot(
+    stratum_name: str,
+    o2_name: str,
+    sm: float,
+    recs: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Reduce per-seed colicin-kernel probe records into measured knotStats.
+
+    Fail-closed measurement gate: every seed must carry finite positive
+    ``implied_t_unit_mol_m3`` (the receptor-competition inversion is only finite
+    when the observed windowed kill rate is consistent with the pinned
+    biophysical binding constants — a kill rate at or above ``k_kill_max``
+    cannot be represented by the pinned kernel and rejects the knot) and
+    finite non-negative ``kills_per_sos``.
+    """
+    n = len(recs)
+    if n < MIN_SEEDS_PER_KNOT:
+        raise ValueError(
+            f"Insufficient verified colicin-kernel seeds ({n} < {MIN_SEEDS_PER_KNOT}) "
+            f"for ({stratum_name}, {o2_name}, {sm})"
+        )
+    t_unit_vals = [float(r["implied_t_unit_mol_m3"]) for r in recs]
+    kps_vals = [float(r["kills_per_sos"]) for r in recs]
+    if any(v <= 0.0 for v in t_unit_vals):
+        raise ValueError(
+            f"Fail-closed colicin-kernel measurement gate failed at "
+            f"({stratum_name}, {o2_name}, {sm}): non-positive implied t_unit in "
+            f"{[r['arm_id'] for r, v in zip(recs, t_unit_vals) if v <= 0.0]}"
+        )
+    if any(v < 0.0 for v in kps_vals):
+        raise ValueError(
+            f"Fail-closed colicin-kernel measurement gate failed at "
+            f"({stratum_name}, {o2_name}, {sm}): negative kills_per_sos"
+        )
+    t_stat = _compute_kernel_knot_stat(t_unit_vals)
+    kps_stat = _compute_kernel_knot_stat(kps_vals)
+    max_cv = max(float(t_stat["cv"]), float(kps_stat["cv"]))
+    if max_cv > CV_ESCALATION_THRESHOLD and n < ESCALATED_SEEDS_MIN:
+        raise ValueError(
+            f"Adaptive escalation required for colicin knot "
+            f"({stratum_name}, {o2_name}, {sm}): CV={max_cv:.4f} > "
+            f"{CV_ESCALATION_THRESHOLD} with n={n} < {ESCALATED_SEEDS_MIN}"
+        )
+    return {
+        "supply_mult": sm,
+        "n_seeds": n,
+        "colicin_t_unit_mol_m3": t_stat,
+        "colicin_kills_per_sos": kps_stat,
+        "window_delta_colicin_kills_total": sum(
+            float(r["window_delta_colicin_kills"]) for r in recs
+        ),
+        "window_delta_sos_inductions_total": sum(
+            float(r["window_delta_sos_inductions"]) for r in recs
+        ),
+    }
+
+
 def reduce_calibration_results(
     results_dir: Path,
     git_sha: str,
@@ -1213,7 +1359,7 @@ def reduce_calibration_results(
     """Fail-closed reducer aggregating per-seed JSON summaries into Schema v2."""
     signoff = load_wave_f0_signoff(wave_f0_signoff)
     t_unit_val, t_unit_status = load_t_unit_patch_injection(t_unit_patch_json)
-    demo_groups, val_groups, max_neg_o2, max_clip = _load_calibration_records(
+    demo_groups, val_groups, col_groups, max_neg_o2, max_clip = _load_calibration_records(
         results_dir
     )
 
@@ -1305,6 +1451,31 @@ def reduce_calibration_results(
                 }
             )
 
+    # Measured colicin-kernel knotStats: reduce the 90 probe arms grouped by
+    # (stratum, O2_HEALTHY, supply) and attach the optional schema fields onto
+    # the matching demographic knots.  Colicin supplies {0.5, 1.0, 2.0} are a
+    # subset of the demographic supply axis, so every measured knot lands on an
+    # existing entry; knots without measurement keep the injected global t_unit.
+    n_colicin_measured_knots = 0
+    if col_groups:
+        col_knots: dict[tuple[str, str, float], dict[str, Any]] = {}
+        for key, recs in sorted(col_groups.items()):
+            stratum_name, o2_name, sm = key
+            col_knots[key] = _reduce_colicin_knot(stratum_name, o2_name, sm, recs)
+        for entry in strata_entries:
+            for knot in entry["knots"]:
+                key = (
+                    entry["stratum"],
+                    entry["oxygen_regime"],
+                    float(knot["supply_mult"]),
+                )
+                measured = col_knots.get(key)
+                if measured is None:
+                    continue
+                knot["colicin_t_unit_mol_m3"] = measured["colicin_t_unit_mol_m3"]
+                knot["colicin_kills_per_sos"] = measured["colicin_kills_per_sos"]
+                n_colicin_measured_knots += 1
+
     min_seeds = min(
         [int(k["n_seeds"]) for s in strata_entries for k in s["knots"]]
         + [int(v["n_seeds"]) for v in val_knots]
@@ -1323,6 +1494,11 @@ def reduce_calibration_results(
         wave_f0_signed_pass=bool(signoff["wave_f0_signed_pass"]),
     )
     validate_against_schema(table, schema_path=schema_path)
+    print(
+        "colicin-kernel measurement: "
+        f"{n_colicin_measured_knots} knots measured from "
+        f"{sum(len(v) for v in col_groups.values())} probe seeds"
+    )
     return table
 
 
@@ -1561,16 +1737,84 @@ def _knot_cv_and_seeds(
     return cv_map, seeds_map
 
 
+def _cv_of(values: list[float]) -> float:
+    """Coefficient of variation without the knot-acceptance min-seed gate."""
+    mean = statistics.mean(values)
+    if mean <= 0.0 or len(values) < 2:
+        return 0.0
+    return statistics.stdev(values) / mean
+
+
+def _colicin_knot_cv_and_seeds(
+    col_groups: dict[tuple[str, str, float], list[dict[str, Any]]],
+) -> tuple[
+    dict[tuple[str, str, float], float],
+    dict[tuple[str, str, float], set[int]],
+]:
+    """CV/seeds per colicin knot from the measured kernel statistics."""
+    cv_map: dict[tuple[str, str, float], float] = {}
+    seeds_map: dict[tuple[str, str, float], set[int]] = {}
+    for key, recs in col_groups.items():
+        seeds_map[key] = {int(r["seed"]) for r in recs}
+        if len(recs) < 2:
+            cv_map[key] = 0.0
+            continue
+        # CV estimation for escalation planning must tolerate partial knots
+        # (2-9 verified seeds): the min-seed gate in _compute_kernel_knot_stat
+        # is a knot-acceptance contract, not a property of the CV estimator.
+        t_vals = [float(r["implied_t_unit_mol_m3"]) for r in recs]
+        kps_vals = [float(r["kills_per_sos"]) for r in recs]
+        cv_map[key] = max(_cv_of(t_vals), _cv_of(kps_vals))
+    return cv_map, seeds_map
+
+
+def build_colicin_escalation_jobs(
+    colicin_cv_map: dict[tuple[str, str, float], float],
+    existing_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+) -> list[dict[str, Any]]:
+    """Emit adaptive-escalation colicin-kernel probe jobs for high-CV knots.
+
+    Colicin knots share (stratum, oxygen_regime, supply_mult) keys with the
+    demographic knots, so they are escalated through this separate map —
+    merging them into the demographic map would silently emit demographic
+    jobs for a kernel-measurement deficiency.
+    """
+    jobs: list[dict[str, Any]] = []
+    for (stratum, o2_name, sm), cv in sorted(colicin_cv_map.items()):
+        knot_key = (stratum, o2_name, sm)
+        present_seeds = (
+            set(existing_seeds_by_knot.get(knot_key, set()))
+            if existing_seeds_by_knot is not None
+            else set()
+        )
+        current_n = len(present_seeds) if present_seeds else MIN_SEEDS_PER_KNOT
+        extra = _escalation_extra_seeds(cv, present_seeds, current_n)
+        # Failure recovery first: seeds never successfully measured (missing
+        # base seeds) are valid replicates and take precedence over the
+        # escalation pool, so a partial knot can always recover to the
+        # reducer's minimum rather than capping at len(ADAPTIVE_ESCALATION_SEEDS).
+        if len(present_seeds) < MIN_SEEDS_PER_KNOT:
+            missing_base = [s for s in DEFAULT_SEEDS if s not in present_seeds]
+            recovery_needed = MIN_SEEDS_PER_KNOT - len(present_seeds)
+            extra = missing_base[:recovery_needed] + [
+                s for s in extra if s not in missing_base[:recovery_needed]
+            ]
+        for seed in extra:
+            jobs.append(_build_colicin_job(stratum, GEOMETRY_STRATA[stratum], sm, seed))
+    return jobs
+
+
 def build_escalation_jobs_from_results(results_dir: Path) -> list[dict[str, Any]]:
     """Emit missing adaptive-escalation jobs from completed per-seed summaries."""
-    demo_groups, val_groups, _, _ = _load_calibration_records(results_dir)
+    demo_groups, val_groups, col_groups, _, _ = _load_calibration_records(results_dir)
     demo_cv, demo_seeds = _knot_cv_and_seeds(demo_groups)
     val_cv, val_seeds = _knot_cv_and_seeds(val_groups)
     cv_map = {**demo_cv, **val_cv}
     seeds_map = {**demo_seeds, **val_seeds}
+    col_cv, col_seeds = _colicin_knot_cv_and_seeds(col_groups)
     return build_adaptive_escalation_jobs(
         cv_map, existing_seeds_by_knot=seeds_map
-    )
+    ) + build_colicin_escalation_jobs(col_cv, existing_seeds_by_knot=col_seeds)
 
 
 def _run_self_test(manifest: list[dict[str, Any]]) -> dict[str, Any]:

@@ -3180,9 +3180,20 @@ void PatchTableV2::override_t_unit_patch(
   colicin_defaults_.T_unit_patch_mol_m3 = t_unit_patch_mol_m3;
   colicin_defaults_.t_unit_recalibration_status = status;
   for (std::size_t i = 0; i < entries_.size(); ++i) {
-    if (populated_[i]) {
-      entries_[i].T_unit_patch_mol_m3 = t_unit_patch_mol_m3;
+    if (!populated_[i]) {
+      continue;
     }
+    // Measured per-knot colicin_t_unit_mol_m3 knotStats take precedence over
+    // the injected global at their own knots: a validated measurement is
+    // strictly more specific than the fallback injection. parse_knot_stat
+    // already enforces n >= kMinSeedsPerKnotV2 at load, so any present stat
+    // is a validated measurement. Unmeasured knots and the defaults (which
+    // seed interpolation endpoints) still receive the injected value.
+    if (entries_[i].colicin_t_unit_stat.has_value() &&
+        entries_[i].colicin_t_unit_stat->mean > 0.0) {
+      continue;
+    }
+    entries_[i].T_unit_patch_mol_m3 = t_unit_patch_mol_m3;
   }
 }
 

@@ -69,10 +69,8 @@ def load_manifest_arms(manifest_paths: list[str]) -> dict[str, dict[str, Any]]:
         sub_wave = str(manifest.get("sub_wave"))
         for entry in manifest.get("arms", []):
             arm_id = str(entry["arm_id"])
-            if arm_id in arms:
-                raise ValueError(f"duplicate arm_id across manifests: {arm_id}")
             meta = dict(entry.get("metadata") or {})
-            arms[arm_id] = {
+            candidate = {
                 "sub_wave": sub_wave,
                 "index": int(entry["index"]),
                 "block": str(entry.get("block") or meta.get("block") or ""),
@@ -83,11 +81,49 @@ def load_manifest_arms(manifest_paths: list[str]) -> dict[str, dict[str, Any]]:
                 "relative_config_path": str(entry.get("relative_config_path", "")),
                 "metadata": meta,
             }
+            existing = arms.get(arm_id)
+            if existing is not None:
+                # A recovery launch re-runs a failed arm under its original
+                # arm_id: same measurement identity (seed/block/stratum/
+                # regime/supply), new output. Tolerate exact semantic
+                # duplicates with the later manifest winning; anything else
+                # is a genuine ambiguity and stays fail-closed.
+                identity_keys = ("seed", "block", "stratum", "oxygen_regime", "supply_mult")
+                if any(existing[k] != candidate[k] for k in identity_keys):
+                    raise ValueError(f"duplicate arm_id across manifests: {arm_id}")
+                merged_paths = list(existing.get("config_paths_all") or [existing["relative_config_path"]])
+                if candidate["relative_config_path"] not in merged_paths:
+                    merged_paths.append(candidate["relative_config_path"])
+                candidate["config_paths_all"] = merged_paths
+            arms[arm_id] = candidate
     return arms
 
 
 def load_arm_config(config_root: Path, rel_path: str) -> dict[str, Any]:
     return json.loads(validate_input_path(config_root / rel_path).read_text(encoding="utf-8"))
+
+
+def load_arm_config_verified(config_root: Path, arm: dict[str, Any]) -> dict[str, Any]:
+    """Load the arm config, enforcing config identity for recovery re-runs.
+
+    A recovery launch re-runs a failed arm under its original arm_id. When
+    manifests carried that arm more than once, every declared config must be
+    the identical experiment; otherwise the arm_id is ambiguous and extraction
+    would mislabel run provenance, so this fails closed.
+    """
+    primary = load_arm_config(config_root, arm["relative_config_path"])
+    extra_paths = [
+        p for p in (arm.get("config_paths_all") or []) if p != arm["relative_config_path"]
+    ]
+    canonical = json.dumps(primary, sort_keys=True)
+    for rel in extra_paths:
+        other = load_arm_config(config_root, rel)
+        if json.dumps(other, sort_keys=True) != canonical:
+            raise ValueError(
+                f"recovery arm {arm.get('arm_id', '?')} declares differing configs "
+                f"({arm['relative_config_path']} vs {rel}) — arm_id provenance is ambiguous"
+            )
+    return primary
 
 
 def extract_record(
@@ -123,15 +159,20 @@ def extract_record(
     return record
 
 
-def cmd_extract(args: argparse.Namespace) -> int:
-    collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
-    arms = load_manifest_arms(list(args.manifest))
-    config_root = Path(args.config_root)
-    out_dir = Path(args.output_dir)
+def iter_validated_collection_arms(
+    collection: dict[str, Any],
+    arms: dict[str, dict[str, Any]],
+) -> tuple[list[tuple[str, dict[str, Any], Path]], list[str]]:
+    """Validate batch_ops collection rows against production manifests.
 
-    rows: list[dict[str, Any]] = []
+    Returns ``(valid, failures)`` where each valid entry is
+    ``(arm_id, arm, h5_path)`` with the collection's batch status,
+    execution-metadata, scientific-integrity, and artifact-presence gates
+    already applied fail-closed.  Shared by the demographic and colicin-kernel
+    extraction paths so the closure contract is enforced in exactly one place.
+    """
+    valid: list[tuple[str, dict[str, Any], Path]] = []
     failures: list[str] = []
-    written = 0
     # batch_ops collections carry a flat records list keyed by sub_wave/index;
     # tolerate the older nested sub_waves/rows layout as well.
     flat_records = list(collection.get("records") or [])
@@ -168,47 +209,88 @@ def cmd_extract(args: argparse.Namespace) -> int:
         if not h5_path.is_file():
             failures.append(f"{arm_id}: collected h5 missing at {h5_path}")
             continue
-        cfg = load_arm_config(config_root, arm["relative_config_path"])
-        try:
-            record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
-        except Exception as exc:  # noqa: BLE001 - extraction must report every arm
-            failures.append(f"{arm_id}: extraction failed: {exc}")
-            continue
-        write_text_file(
-            out_dir / f"{arm_id}.json",
-            json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
-            allow_external=True,
-        )
-        written += 1
-        rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
+        valid.append((arm_id, arm, h5_path))
+    return valid, failures
 
+
+def finalize_extraction(
+    *,
+    schema: str,
+    rows: list[dict[str, Any]],
+    failures: list[str],
+    ledger_path: Path,
+) -> int:
+    """Write the extraction ledger and return the process exit code.
+
+    Shared by the demographic and colicin-kernel extraction paths so the
+    ledger contract stays identical across both.
+    """
     ledger = {
-        "schema": "wave_f2a_seed_record_extraction_v1",
-        "n_written": written,
+        "schema": schema,
+        "n_written": len(rows),
         "n_failures": len(failures),
         "failures": failures,
         "rows": rows,
     }
     write_text_file(
-        Path(args.ledger),
+        ledger_path,
         json.dumps(ledger, indent=2, sort_keys=True, allow_nan=False) + "\n",
         allow_external=True,
     )
-    print(json.dumps({"written": written, "failures": len(failures)}))
+    print(json.dumps({"written": len(rows), "failures": len(failures)}))
     return 0 if not failures else 1
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+def build_extraction_parser(description: str, extract_help: str, func: Any) -> argparse.ArgumentParser:
+    """Shared CLI shape for the per-seed extraction entrypoints."""
+    parser = argparse.ArgumentParser(description=description)
     sub = parser.add_subparsers(dest="command", required=True)
-    ex = sub.add_parser("extract", help="Extract per-seed reducer records from collected h5 artifacts")
+    ex = sub.add_parser("extract", help=extract_help)
     ex.add_argument("--collection", required=True, help="batch_ops collection JSON")
     ex.add_argument("--manifest", action="append", required=True, help="Production sub-wave manifest (repeatable)")
     ex.add_argument("--config-root", required=True, help="Directory containing manifest-relative arm configs")
     ex.add_argument("--output-dir", required=True, help="Directory for per-seed reducer record JSONs")
     ex.add_argument("--ledger", required=True, help="Extraction ledger output path")
-    ex.set_defaults(func=cmd_extract)
-    return parser.parse_args(argv)
+    ex.set_defaults(func=func)
+    return parser
+
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
+    arms = load_manifest_arms(list(args.manifest))
+    config_root = Path(args.config_root)
+    out_dir = Path(args.output_dir)
+
+    rows: list[dict[str, Any]] = []
+    valid_rows, failures = iter_validated_collection_arms(collection, arms)
+    for arm_id, arm, h5_path in valid_rows:
+        try:
+            cfg = load_arm_config_verified(config_root, arm)
+            record = extract_record(h5_path=h5_path, arm=arm, cfg=cfg)
+            write_text_file(
+                out_dir / f"{arm_id}.json",
+                json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n",
+                allow_external=True,
+            )
+        except Exception as exc:  # noqa: BLE001 - extraction must report every arm
+            failures.append(f"{arm_id}: extraction failed: {exc}")
+            continue
+        rows.append({"arm_id": arm_id, "seed": record["seed"], "block": record["block"]})
+
+    return finalize_extraction(
+        schema="wave_f2a_seed_record_extraction_v1",
+        rows=rows,
+        failures=failures,
+        ledger_path=Path(args.ledger),
+    )
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    return build_extraction_parser(
+        __doc__,
+        "Extract per-seed reducer records from collected h5 artifacts",
+        cmd_extract,
+    ).parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
