@@ -390,13 +390,8 @@ def cmd_collect(args: argparse.Namespace) -> int:
     if not parent:
         raise ValueError("launch record carries no parent_job_id (dry-run?)")
 
-    children = {str(j["jobId"]): j for j in list_array_children(batch, parent)}
-    # Refresh statuses in batch groups.
-    ids = sorted(children)
-    fresh: dict[str, dict[str, Any]] = {}
-    for i in range(0, len(ids), 100):
-        for j in describe_jobs(batch, ids[i:i + 100]):
-            fresh[str(j["jobId"])] = j
+    ids = list_array_children(batch, parent)
+    described = describe_jobs(batch, ids)
 
     out_root = Path(args.output_dir)
     records: list[dict[str, Any]] = []
@@ -404,12 +399,24 @@ def cmd_collect(args: argparse.Namespace) -> int:
     for index, arm_id in enumerate(record["arm_ids"]):
         seed = int(record["seeds"][index])
         job_id = f"{parent}:{index}"
-        job = fresh.get(job_id, children.get(job_id, {"status": "MISSING"}))
+        job = described.get(job_id, {"status": "MISSING"})
         status = str(job.get("status"))
         if status != "SUCCEEDED":
             failures.append(f"{arm_id}: batch status {status}")
             continue
-        stem = f"{record['output_prefix']}/{index}/out/{arm_id}_ts.csv"
+        # Layer-2/3 artifact contract layout: the final layer2 manifest is written
+        # only on success and carries the attempt holding the complete artifact set.
+        stem_base = f"{record['output_prefix']}/{index}/output"
+        manifest_local = out_root / arm_id / "output.layer2_manifest.json"
+        if not _download_s3(s3, f"{stem_base}.layer2_manifest.json", manifest_local):
+            failures.append(f"{arm_id}: missing final layer2 manifest at {stem_base}.layer2_manifest.json")
+            continue
+        try:
+            attempt = int(json.loads(manifest_local.read_text(encoding="utf-8"))["attempt"])
+        except (ValueError, KeyError, json.JSONDecodeError) as exc:
+            failures.append(f"{arm_id}: unreadable layer2 manifest attempt: {exc}")
+            continue
+        stem = f"{stem_base}.layer2/attempt_{attempt}/{arm_id}_ts.csv"
         local = out_root / arm_id / "timeseries.csv"
         if not _download_s3(s3, stem, local):
             failures.append(f"{arm_id}: missing timeseries at {stem}")

@@ -49,8 +49,8 @@ BINARY_SHA256="$(echo "${RECEIPT_VARS}" | python3 -c 'import json,sys; print(jso
 ENTRY_SHA256="$(echo "${RECEIPT_VARS}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["entry_sh_sha256"])')"
 echo "    wrapper digest: ${WRAPPER_DIGEST}"
 echo "    base digest:    ${BASE_DIGEST}"
-[ "${WRAPPER_DIGEST}" != "${ARCHIVAL_DIGEST}" ] || { echo "ERROR: wrapper digest collides with archival digest"; exit 1; }
-[ "${BASE_DIGEST}" != "${ARCHIVAL_DIGEST}" ] || { echo "ERROR: base digest collides with archival digest"; exit 1; }
+[[ "${WRAPPER_DIGEST}" != "${ARCHIVAL_DIGEST}" ]] || { echo "ERROR: wrapper digest collides with archival digest"; exit 1; }
+[[ "${BASE_DIGEST}" != "${ARCHIVAL_DIGEST}" ]] || { echo "ERROR: base digest collides with archival digest"; exit 1; }
 
 retag() {
   local src_tag="$1" expected_digest="$2" kind="$3" new_tag="$4"
@@ -58,7 +58,7 @@ retag() {
   local live_digest
   live_digest="$(aws ecr describe-images --region "${REGION}" --repository-name gutibm \
     --image-ids imageTag="${src_tag}" --query 'imageDetails[0].imageDigest' --output text)"
-  [ "${live_digest}" = "${expected_digest}" ] || {
+  [[ "${live_digest}" = "${expected_digest}" ]] || {
     echo "ERROR: live ${kind} digest ${live_digest} != receipt ${expected_digest}"; exit 1; }
 
   echo "==> tagging ${kind} digest as ${new_tag}"
@@ -66,7 +66,7 @@ retag() {
   manifest="$(aws ecr batch-get-image --region "${REGION}" --repository-name gutibm \
     --image-ids imageDigest="${expected_digest}" \
     --query 'images[0].imageManifest' --output text)"
-  [ -n "${manifest}" ] && [ "${manifest}" != "None" ] || { echo "ERROR: empty manifest for ${expected_digest}"; exit 1; }
+  [[ -n "${manifest}" && "${manifest}" != "None" ]] || { echo "ERROR: empty manifest for ${expected_digest}"; exit 1; }
   aws ecr put-image --region "${REGION}" --repository-name gutibm \
     --image-tag "${new_tag}" \
     --image-manifest "${manifest}" >/dev/null
@@ -75,7 +75,7 @@ retag() {
   local tagged_digest
   tagged_digest="$(aws ecr describe-images --region "${REGION}" --repository-name gutibm \
     --image-ids "imageTag=${new_tag}" --query 'imageDetails[0].imageDigest' --output text)"
-  [ "${tagged_digest}" = "${expected_digest}" ] || {
+  [[ "${tagged_digest}" = "${expected_digest}" ]] || {
     echo "ERROR: post-tag digest ${tagged_digest} != receipt ${expected_digest}"; exit 1; }
   echo "    parity confirmed: ${tagged_digest}"
 }
