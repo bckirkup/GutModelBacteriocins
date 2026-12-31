@@ -1,0 +1,2750 @@
+{
+  "arms": [
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "37f1955fcad10cafcc43e2e2961f38543c926dcca2cbf58d6256d27e611ddb22",
+      "index": 0,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "a848b97dac5ceacc27de27b9430d8820bec816b8e4108a86757aa4bdbe451796",
+      "index": 1,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "4d8b6acde086c0cc1a6578432e48d13eee436f35d9b909b667e1c80df88eb33e",
+      "index": 2,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "8c7e9467a5176535988ac12f8ff25de8bd191f1657c7605c8f279f299b4864bb",
+      "index": 3,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "028527f2af63f8d319d1d65f582509f648fdde5df2ce34fb78c82f4dd153a472",
+      "index": 4,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "af9f09e0de989e88331b35a861cef2755bc23ef620d52e96ad7f9d946cbcece7",
+      "index": 5,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "a70a724e4a4eb7aa09e75f2db1c0c6529d2b50b9374106aeea6993dfe34e3e9e",
+      "index": 6,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "f239b0a52e72c55f6617cfcafca03caa9c70ec90718741c4652b439ad741dd2a",
+      "index": 7,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "85e16f0c9a0106240b10448831ff735c9ad709e684aaf039d35fa4198e3d463c",
+      "index": 8,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "cac70cbc70cc087b200ee91be8ca583de81b9e49a3e19701ddc215671d65959b",
+      "index": 9,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "5d609d6bde4808ee321b2c4a29a59ec781e730ba6fd6d0929f83dff681028aed",
+      "index": 10,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "974295e90815975e3580861e508c6e16c01a6696bcff8f41c81dc2eb0fa1e0d2",
+      "index": 11,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "c90beb00fef9f838bc79f27434568d284a9d412bdd50b84c60665f41b33786db",
+      "index": 12,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "6e43a73d8229678ef115214a79843ecf1c07cac19e4280c393252428958dfd00",
+      "index": 13,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "9266a529972f90fe9a6bdf880659b91abf0097c86d811805ba3a8fefe232dee9",
+      "index": 14,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "f9c24c792a42505e57bd848cb98e51be5a7d66fff0fda43aeef0af8270e33fde",
+      "index": 15,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "a75d8cdc690f2589af731c71c86b100cf68dd2101e78549637c43010e2eeef3b",
+      "index": 16,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "6c535e8b5cfbddcc103b17c41ecc070978963793778c7eea0171e2a54caa5f91",
+      "index": 17,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "51209b660ce2b4c4f2e65bb6a9896f186aaa9d051c11b266887cede16cfe4a04",
+      "index": 18,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "558c7e4bf19ea3268c3f591da6b8d05dcb09a0e7a426ce14dc61341c8499a73c",
+      "index": 19,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "0fcfd107fbae85cd4bb6866d99802769c4d99c423d49ee720f97b27d2314df20",
+      "index": 20,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "b0922c82f28c50bf56f5f4ce8eba52fc98524748ddc2b18b5e9aaa1fd560efd8",
+      "index": 21,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "85f659eb31b374b2b54d512dbd172017a11aa05ada35ceec0a218b86240b2f82",
+      "index": 22,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "3fc2142b339c7d2e717ca4c64ca179584598bf49351db629f4c6ead216536afc",
+      "index": 23,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "d6f4820b8cd2d5a52c0fee713f9763abb5b144d3db76a198a8b05d3fcee737bc",
+      "index": 24,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "d6af8a2865e0a04ebece1091c35574b37107d2b16009ab11e7ab38105cb8d091",
+      "index": 25,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "d8c1c7c1c50dc41a64e5898719a234565678a59d2cb228cf3df2835e0517f354",
+      "index": 26,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "7be7f604d25f468f718ab3a0e7ca9fe54692afa885207dc321e3726cee15883c",
+      "index": 27,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "a2463def0b4e7371b4e26474ba41faf407beb7b987b410b2ee9ba2b932e2f1ce",
+      "index": 28,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "e9b50d4b1f074a5f5b61613d49a75a1c7f76ab679ca828e0310f7db45aeb499e",
+      "index": 29,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "1e2394e23dead89cca4f0803cb8fe67486547c2de1e15eb9864e7535a9c3c0d8",
+      "index": 30,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "49af933ef34bb119a303d2243e4398b7398be42a9bace42b6079db7af274d023",
+      "index": 31,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "c4d4f2bf4627d57213ad71626126c121d0aa421ccfd24228a281a7d7ad955079",
+      "index": 32,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "85e98e8ee945899aa5093034b97141a2e6a8adde148772d66df252dda643fb0f",
+      "index": 33,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "5ec4b28e164bf02c97fa233aeb5732c35924762ed0973902bbbba97200696518",
+      "index": 34,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "cff2b5c14a6e9a983c83f26a4e268832ea42bf259e1405d42a24f89f3cbced29",
+      "index": 35,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "5f906916b8ca72e122839d6b71b6c3a7e3978653f08220e13432193554b04c8a",
+      "index": 36,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "5e897f4da89d5e9ad141dcbdb0e4434de4d450bf3273386923b62374a0140a99",
+      "index": 37,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "878a2c3aeae3da5fbb18073ec04c2457646142b46639b6d456748b645ddd708d",
+      "index": 38,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "dfa7c8d508ff073875e87ff309d4f7dcdbcfb21582d656ccecb08c7695cafd4a",
+      "index": 39,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "ec5e65f7414a81630c9ccf64cd2bcc750993acdba1b5d5c7d9e73fdcc332e92d",
+      "index": 40,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "0078e1fb30bd79e437e58d3504243be6d0343df71995d8c153be64b4cc782c41",
+      "index": 41,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "30cb8d8aa9c8f565b748a31450f1e91ee3e473aaef0b54d79d3db08648e793d9",
+      "index": 42,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "0f0c44218409c993443883cc83d61780a0807cfe82bac39e8739042861a360b2",
+      "index": 43,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "66531ae421b3ac1776b94a6f93ce80160c5cda40bd2e55bc0f0f4e435060d7f7",
+      "index": 44,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "cf196fa28dd829f714914c8d404301f6c087ec6b47ed9acb22c900b9bfa3774d",
+      "index": 45,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "03e9328abbfeda1d51978ceab8be273e95391cc39b612c61cce877e72de66e0c",
+      "index": 46,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "be2ff1e90102c7fed58d36ca80b136c37520e86ebf8f6738b35f6ac6bf0ffaf2",
+      "index": 47,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "6fa00d736538193347d024a8f650a77cbce02e8bafbfde684d794c3b69c57f31",
+      "index": 48,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "22181c75c6fb931e1e1a24e873d376d3417b1f56c86cef317bfff4571ea7b210",
+      "index": 49,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "Crypt",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_Crypt_tissue_robin_inflamed_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "Crypt:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "65802a9f63d136dc416598c821c89b62bc93baa10d2e2cf3f5b2f82ef2ceaad8",
+      "index": 50,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "a959979c643efbdba05edbbfaa5ced46818069644a169424238bf7959a2ea065",
+      "index": 51,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "d1f35a87195ee3fdaff20d2a3ddb53fe89e9f4f0adf817be4d6111d45ef43713",
+      "index": 52,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "d8d5627afb70e89676c9d5cfa3804bef63b9e736b16d37673baca919db8c918f",
+      "index": 53,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "edab7363c926c5426a437bf154e3b31fed6966e66a85fc1869ff3513212f03f8",
+      "index": 54,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "40f5bf05673b4f7c873a8707568e88098c50784dc3067d35fd7efcb6328c4f90",
+      "index": 55,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "a8af4aed5e5593659957d1edeb464471a30854480491d0b6042c51a69da8082c",
+      "index": 56,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "4f1befc2d37566e671eb7c616737020bca11f6a8c666f72759370f61eaca8619",
+      "index": 57,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "72ed1acb7cbce2aad9479cb8f32a708ec57f62feed3c5f2ded9ccfb27865ad55",
+      "index": 58,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "5a92a11cf6fcbf51cf73df0bbae6c5e0e64e85dd3c03228b7cb578d49023f922",
+      "index": 59,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "2154de310e661365a6204f5578e7efa5bf11edfb8e8e3a06ee184d6bc9ff5980",
+      "index": 60,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "e0af3bbc228e59224c78f0f1626e06631fd4fa6e91c22bd07c8ea548c5d0767c",
+      "index": 61,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "fa7ccb40f82b9e3629d728d8004ba868eadbb3bdc0b370eee046207a6146a873",
+      "index": 62,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "4adb330db08324925121b18d4129a923ecc69c06d1e79e40542555b625d3d10b",
+      "index": 63,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "74424a5cb62671d18c5a9c2b6352c4e1d033125b3f28bcbba071a9ef88d7dd82",
+      "index": 64,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "d079bc8449ff6c617dea11142b0b4b68524c5508276e795d1978dc4693996e2a",
+      "index": 65,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "674c91798274feb7cac35c99275bde3b6eb708c78994f8e7b72c4c6dd0d0cc33",
+      "index": 66,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "fd4a72e6f339faba49280a3b66c35b812a9b93e8cb40d74aa2649d2d3105c7e8",
+      "index": 67,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "38965ed545be02065df2da7ef940306878adfc51877f808e1cd2656ee19a8f42",
+      "index": 68,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "5e91b2ebafe3cd5b9ee5d7fb66d5ec52bae7e2d3ed36820ce72996d3aa9a0324",
+      "index": 69,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "2d440871f0c6b060bc8c37406751282bab1ea3413b8ae80f90e4152344cd4b4f",
+      "index": 70,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "e725c96ecc32701c1da623b1e6a73993530097376eaa071a92580e4c06101f3b",
+      "index": 71,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "c0853019ed7f02d803c63e6b5da2ba06e2f57d6777e63b790b32205f92774456",
+      "index": 72,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "e7f26d82b1e4ab54f168b8ca19222c0fb488814dd218174518acc074d949bddb",
+      "index": 73,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "a649236d7ddc7be264b8d9d9840eea85fd868e08072940ce6786373143e68fe4",
+      "index": 74,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "8e50f5b4aac4f38dd36a85b61b628ebef2d4dbf6b28bfc413d76e1f086e7de1e",
+      "index": 75,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "dc8ee2951d7cfcb3621f63fbefe1cf81ac30c6600c8efbc39a14e02bcd5e2599",
+      "index": 76,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "79c1b845484a76f60c64d9c2005301d860141bc0d9ac571f5e4e90a7e0db7ec8",
+      "index": 77,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "65ebdf98c5c5a08a94f7fc5182e44957eb02a66460fd1f7ac6818c6c8c066fd0",
+      "index": 78,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "f66a951f784ee041fe0858120f93d4f8c38ba972ef4da8e54da864d6bd248f6e",
+      "index": 79,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "51e6eecd71350b2930ca1e53da3b59189eb27f85d8d0640e29dc3516bced23bd",
+      "index": 80,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "557f837d702fb8638fd19a78f45ed8c3e3e5c773d6ff88194bf5cc28f938253a",
+      "index": 81,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "e759886a3b25aadfa4604d0d5300e54a2419e036afc727788f9c8b9b5785a827",
+      "index": 82,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "c9b036726c64258e4f8571048babf2d6d5a4459af88329d9af704017932573d2",
+      "index": 83,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "e66a6ca63dbc9831cacf16d8cc9f6f1a880db05e3905ca1156548c64b8a37432",
+      "index": 84,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "cee1f9f88f2667be2a193824427a3e6a08b92cba4fd0e5b755304ff8cc743a41",
+      "index": 85,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "39eb7e06a9d04b6c7b1eed2608db010270cc0539c178962bd7fe4a3b9c3c91ba",
+      "index": 86,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "6143f459391485d2d97f2acc992b03d384b90ab8041ee0b66cefc59aa33a90f1",
+      "index": 87,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "c9324edd993e57d87375d3a5a406a01a97bc0e590ff485ebb3d41204596742e1",
+      "index": 88,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "308c1248e97c4819d5f59a46090cd6669830cbab47369e3dfdb1f647bb2f6f20",
+      "index": 89,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "3942c4d04ce7812d040997da26fbb6f6de77978befd34d29af793c088754efca",
+      "index": 90,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "ff8a48853be3c4045da375f13285e878a6ae4b28848d4b2f48dbb86aa64ba0fb",
+      "index": 91,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "ce6a3fd7949e040ab6c85110575974058ff27289a4faa39423e6fb11c73dbfa1",
+      "index": 92,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "b9747f308b4e29d4516fd845c1f6c814314318fd832707ed2f4596062cf4b968",
+      "index": 93,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "6f897240ee9bb8c5c3d467044e54afcb22e72ceb9d0939de3418ae412cba7b9c",
+      "index": 94,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "1bed9b15d71946279f7dc02c1b240e36d20fda34f3bc31973e4462699faf1099",
+      "index": 95,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "83d77ce59ed3e65f09ae63f5b93f2a97678327595b383a3bbb7679f2b0f41d19",
+      "index": 96,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "28e120002b38514269aa3d366783a308943169825dc3d7ac210953c9623076fa",
+      "index": 97,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "a347178107bb4137b84947bd4b50491a514d380bd62541b7e50a4f6b89792b07",
+      "index": 98,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "d29f679f122109466013307db0025bb12354ce8f96fd6e8672adfe43e874f3a4",
+      "index": 99,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedProximal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedProximal_tissue_robin_inflamed_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedProximal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "e26a1bf11a5c06508613b633ebe5dd3f7840ded50738f9cffe21827ff21ebc84",
+      "index": 100,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "b5e525d0f77c8ba1360e39182120ac0bd174bff98bc120c5edf59a170d9ea180",
+      "index": 101,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "44e15c757fdc75db2b9338783dbf9bd6802841699f685f94a08d16f9bb60d47e",
+      "index": 102,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "609ee6880eca96ab689b94302254a2c48fdb455654741dad25a29db7dc7112c4",
+      "index": 103,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "92c024b5fa46477078dfefccd8f1d6d9ed665a008c3570a6578bd9d9ed1bb3db",
+      "index": 104,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "57daf7392c59c5fe33f6d5a3e6bbf3e70b627b947b549916d73bd4eacfbb8219",
+      "index": 105,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "9f1d556decd394a4bf4c036a31d00788dceb231f9967e7e77e61531b97237484",
+      "index": 106,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "3445c89cbc4cef7fcac795cc54c04ef191ba1c0d4b5be6c530c0a35a2e9fee1d",
+      "index": 107,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "9b2d6bc478ef036febdd5fc2012059e12c9c1b2a98aa959ea19e7168b6852844",
+      "index": 108,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "2ae3c00983d4de95c659c1cc339f4b4cb38a66ea38b9929d92ad9d43d7eb48fd",
+      "index": 109,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.25
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p25_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.25"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "26066e5a3663395d9f8fbe8a58bee63c96ad787d298f4f55b51a0304053b8a05",
+      "index": 110,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "9a9a037420a33049112a61411d7e663f6ce572d8c6ec7f41a01b0c8175ef4af7",
+      "index": 111,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "38224f733255a59314efa8f08cfb25e8085ece7503572762f26a83f7805c8eb2",
+      "index": 112,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "029a0deb8aa0083c7ca419d1ae43ac06ead0dfc7cf24e09ff3be9c95e7931891",
+      "index": 113,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "bda804d9f11bb6fb5eae9045ac9f6640828511e1560fdc3b0e6350e2c92cc321",
+      "index": 114,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "38eabcf08618c4f5b30e3a698aa068bdb4b3c7147dabddc6aaff04ed5d7a3832",
+      "index": 115,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "c49eb517e88dd276d6d8505af4a291858668e6357e22a3279cbea2541791def7",
+      "index": 116,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "16e1fa618f9897055c7dbc3c2e245eb51f25125d60b5e8bcded49d773f1dab77",
+      "index": 117,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "6ee97b8d5a5a7f8e9cb396bd6d2ff75544d565353503a1eea67901d092cef17f",
+      "index": 118,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "d72829721ac889bd290df399ce2b6886a2b5ae230c8427bdfae580b0117f91df",
+      "index": 119,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 0.5
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s0p5_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s0.5"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "70feda0c7c1e42f130f7485b10e25694d741c9fd5317337022672654d969370a",
+      "index": 120,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "355d41b28df044ebf5b0a0996bcd8a5ad152646df1fa5e6b2cc9a83da1312080",
+      "index": 121,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "e37c8faea82b5c8df8648fcf93c600062e327eeff585382b8bdb839d14bb3ed6",
+      "index": 122,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "73866f805d305cd270479366656853187cc762ed0d44838c4dbf75e7cffeb0a7",
+      "index": 123,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "dc9927dcfc227a9c8c15a4cfb6b98d50369da43616b288b1175f025a634474dc",
+      "index": 124,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "109fbc584adb85de2357acee10a4b523a46bf3a9ceabcfcab3f2b1c380f1cc43",
+      "index": 125,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "a9d7c4cd24a64c846e912291baccd69abc315be7df8990ee1a7054175f9be0ff",
+      "index": 126,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "612d61b883b891b4e6792e3b2feaeb552d68b9d2dc6bc8dbe5e8d87b6ad35437",
+      "index": 127,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "f8528b430625eda7273738e88c21eb2fc14cb4e56cac4cf82835038cca6a6176",
+      "index": 128,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "dee1f3484e3f6b62e93d19085eaab25ceee3cfb3eb3dea5215d9dedce3b8ebc2",
+      "index": 129,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 1.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s1p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s1.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "25cf675a73136b69ae173c1b8ca3425376780856b8ff59942e3d8fa2adb52106",
+      "index": 130,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "519f9bbdfe54613d641279ce633d3de8c8f7ca6038927296dd67b49a34b2248f",
+      "index": 131,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "7e566f5c2b0142a79044d3588c602a3ebfb387cfc6fd8039d9e21e82fc7584f1",
+      "index": 132,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "ac32684b8b8ba12d514304fc3526fd0eae96839424484c7afb27aca66560bc81",
+      "index": 133,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "bc6a2120c8ea7b03653134cb4e47e8c9c94462c4c28526132ede2c7b89d5dc0f",
+      "index": 134,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "00d0afa25227da0c0fe4551b6b9490aca771a53a63f4e2df3a9f1eb50a097467",
+      "index": 135,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "4a7007c0b12dc423843bd7f28fcce223d88b43d412c6b739b4606803e8a5618b",
+      "index": 136,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "457c1ed7da9eea14a9b0fa34c26b455d4d109d544e672772d489526b975ffbb7",
+      "index": 137,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "d01fab3a55ee18bebeab0b2aa23a7c3e2d3e2a7e84425285b6e19bc082491f68",
+      "index": 138,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "2047e76cde94427d133503b5d3af7efc8bb0dab9f13fbccfb7d24e43bda89d1b",
+      "index": 139,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 2.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s2p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s2.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262001",
+      "block": "demographic_tensor",
+      "config_sha256": "0be97b2e95bee69510b4cc5414868c24b233e16f10051c8154c936e8673e494a",
+      "index": 140,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262001.json",
+      "seed": 20262001,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262002",
+      "block": "demographic_tensor",
+      "config_sha256": "837ff2b815e3c68b3fb27f6591ff570d5796559e650bcaeed98ef5fb49221c99",
+      "index": 141,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262002.json",
+      "seed": 20262002,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262003",
+      "block": "demographic_tensor",
+      "config_sha256": "8c3702811ba9a44f7a3860a890c381cfff5a80c533aadcdb93d5ebd1de358f42",
+      "index": 142,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262003.json",
+      "seed": 20262003,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262004",
+      "block": "demographic_tensor",
+      "config_sha256": "c046571bc5844a4a0422bc37ac0b49077d07cfa9e0647aaa988621b42cc3fafd",
+      "index": 143,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262004.json",
+      "seed": 20262004,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262005",
+      "block": "demographic_tensor",
+      "config_sha256": "5270109b9ede631a3ddbdb74d7909ec0ac449e84eb1862e172fca9b081140c75",
+      "index": 144,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262005.json",
+      "seed": 20262005,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262006",
+      "block": "demographic_tensor",
+      "config_sha256": "38d274eec2613f9ac645ebae3dfaf6754694f22ddbad6ce060818523326486c1",
+      "index": 145,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262006.json",
+      "seed": 20262006,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262007",
+      "block": "demographic_tensor",
+      "config_sha256": "915ba41b60abf5e4330bad7a477ed6f670553daa17877b3b353bdf37f8b6a94b",
+      "index": 146,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262007.json",
+      "seed": 20262007,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262008",
+      "block": "demographic_tensor",
+      "config_sha256": "ec2c0774a6c440a30f9d1dd7e48a38b25650007cb6035d0b56e32a66c7206326",
+      "index": 147,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262008.json",
+      "seed": 20262008,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262009",
+      "block": "demographic_tensor",
+      "config_sha256": "e3fcd02c273dc6e5d1513b2697c6df30629ff27b776e6986e585dd5f37b2605e",
+      "index": 148,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262009.json",
+      "seed": 20262009,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    },
+    {
+      "arm_id": "demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262010",
+      "block": "demographic_tensor",
+      "config_sha256": "9ba5140fa8b2eba563653b841b04375b77b5c1bd373cb61809e34d7d1a9ea9e3",
+      "index": 149,
+      "metadata": {
+        "bio_dt_s": 60.0,
+        "oxygen_preset_hash": "7bfe901346d98657",
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "pending_wave_f0_lock": false,
+        "stratum": "ExposedDistal",
+        "supply_mult": 4.0
+      },
+      "relative_config_path": "f2a_knots_inflamed_dtn/demo_ExposedDistal_tissue_robin_inflamed_dtn_s4p0_seed20262010.json",
+      "seed": 20262010,
+      "tier": "tier2_calibration",
+      "treatment": "ExposedDistal:tissue_robin_inflamed_dtn:s4.0"
+    }
+  ],
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "block_arm_counts": {
+    "demographic_tensor": 150
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "compute": {
+    "batch_retry_attempts": 3,
+    "checkpoint_s3_prefix_policy": "omit_no_checkpoint_resume",
+    "estimated_cpu_hours": 33.0,
+    "estimated_spot_cost_usd": 1.122,
+    "instance_type": "c6i.large",
+    "job_definition": "gutibm-release-cpu-40da7e09:1",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "spot_cost_fallback_usd_per_instance_hour": 0.034,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.1.0-40da7e09"
+    ],
+    "digest": "sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c45693b69d73f101e157bd176702b7bb8229e1a3281b35b1a85d59a5275be0da",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_batch_manifest.v1",
+  "sub_wave": "F2a_knots_inflamed_dtn",
+  "t_unit_patch_provenance": {
+    "schema_v2_status": "CALIBRATED_POST_TRACK_D",
+    "source_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "source_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "source_status": "CALIBRATED_POST_WAVE_F1",
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08
+  },
+  "total_arms": 150,
+  "upstream_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e"
+}
