@@ -106,8 +106,44 @@ def load_conservation_fields(attempt_dir: Path, arm_id: str) -> dict[str, Any]:
     return out
 
 
+def select_occupancy_matched_step(snapshot: Path) -> tuple[int, float]:
+    """Pinned SPAT-03 transient-scoring protocol: the first step whose binary
+    lattice occupancy fraction is closest to 0.5.
+
+    The lattice ecology self-fills: from any nonzero seeding, occupancy
+    saturates to exactly 1.0 hours before the final step, where binary
+    Moran's I is mathematically degenerate.  Occupancy matching at the
+    mid-range point is the physically meaningful comparison window: binary
+    Moran's I power depends on occupancy, so arms are compared at the same
+    lattice-fill state rather than the same wall-clock time.  Ties break
+    toward the earliest step for determinism.
+    """
+    from gut_ibm_tools.forward_ops.lean_snapshot import (
+        list_layer2_lean_snapshot_steps,
+        read_layer2_lean_snapshot,
+    )
+
+    steps = list_layer2_lean_snapshot_steps(snapshot)
+    if not steps:
+        raise ValueError(f"no snapshot steps in {snapshot}")
+    best_step = steps[0]
+    best_frac = -1.0
+    best_dist = float("inf")
+    for step in steps:
+        data = read_layer2_lean_snapshot(snapshot, step_idx=step)
+        occupancy = data["occupancy_grid"]
+        frac = float((occupancy > 0).mean())
+        dist = abs(frac - 0.5)
+        if dist < best_dist - 1e-12:
+            best_step, best_frac, best_dist = step, frac, dist
+    return int(best_step), float(best_frac)
+
+
 def build_arms_index(
-    collection: dict[str, Any], output_dir: Path
+    collection: dict[str, Any],
+    output_dir: Path,
+    *,
+    spat03_occupancy_matched_step: bool = False,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     del output_dir  # artifact roots are recorded absolutely in the collection
     records: list[dict[str, Any]] = []
@@ -144,6 +180,18 @@ def build_arms_index(
             snapshot_ref = str(snapshot.resolve().relative_to(repo_root))
         except ValueError:
             snapshot_ref = str(snapshot)
+        step_fields: dict[str, Any] = {}
+        if spat03_occupancy_matched_step:
+            try:
+                step_idx, step_occ = select_occupancy_matched_step(snapshot)
+            except ValueError as exc:
+                failures.append(f"{arm_id}: {exc}")
+                continue
+            step_fields = {
+                "step_idx": step_idx,
+                "spat03_scoring_step_occupancy_frac": step_occ,
+                "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+            }
         record: dict[str, Any] = {
             "arm_id": arm_id,
             "condition_id": condition,
@@ -151,6 +199,7 @@ def build_arms_index(
             "snapshot_path": snapshot_ref,
         }
         record.update(conservation)
+        record.update(step_fields)
         records.append(record)
     return records, failures
 
@@ -165,13 +214,23 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="emit a partial index with a disclosed exclusions list instead of failing closed",
     )
+    parser.add_argument(
+        "--spat03-occupancy-matched-step",
+        action="store_true",
+        help="pin SPAT-03 scoring to each arm's first step nearest 0.5 lattice occupancy "
+        "(transient protocol: final-step occupancy saturates to 1.0 in this ecology)",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
-    records, exclusions = build_arms_index(collection, Path(args.output_dir))
+    records, exclusions = build_arms_index(
+        collection,
+        Path(args.output_dir),
+        spat03_occupancy_matched_step=bool(args.spat03_occupancy_matched_step),
+    )
     if exclusions and not args.allow_exclusions:
         raise ValueError("F2b arms-index build failed closed: " + "; ".join(exclusions[:8]))
     payload = {"schema": "wave_f2b_arms_index_v1", "arms": records}

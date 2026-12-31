@@ -1,0 +1,456 @@
+{
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "condition_summaries": {
+    "spat03_lattice_local_seeded": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 0.5304855710434884,
+          "ci95_low": 0.46551442895651174,
+          "mean": 0.49800000000000005,
+          "median": 0.5,
+          "sd": 0.045411696975803724
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.4748880742121604,
+          "ci95_low": 0.3904215130865111,
+          "mean": 0.43265479364933573,
+          "median": 0.4176673014988234,
+          "sd": 0.05903805528447156
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 21.892866283237428,
+          "ci95_low": 14.86242062610184,
+          "mean": 18.377643454669634,
+          "median": 19.931568569324174,
+          "sd": 4.913942675646644
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 1126213.0657497786,
+          "ci95_low": 673791.1342502213,
+          "mean": 900002.1,
+          "median": 1000000.0,
+          "sd": 316221.1252337516
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 25.690551131256324,
+          "ci95_low": 16.201446641819697,
+          "mean": 20.94599888653801,
+          "median": 21.544964836667074,
+          "sd": 6.6324267021375185
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 1042216942.5287685,
+          "ci95_low": -394399035.59967786,
+          "mean": 323908953.4645453,
+          "median": 3168344.640394477,
+          "sd": 1004125329.7045538
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 1.005487639838253,
+          "ci95_low": 0.9858167079878338,
+          "mean": 0.9956521739130434,
+          "median": 1.0,
+          "sd": 0.0137490333050799
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 128.9699077030197,
+          "ci95_low": 77.07930080094187,
+          "mean": 103.02460425198078,
+          "median": 113.67587280273438,
+          "sd": 36.26903330979079
+        }
+      },
+      "n": 10
+    },
+    "spat03_lattice_well_mixed_null": {
+      "metrics": {
+        "spat03_lattice_occupancy_frac": {
+          "ci95_high": 0.7017506828420929,
+          "ci95_low": 0.4642493171579071,
+          "mean": 0.583,
+          "median": 0.65,
+          "sd": 0.1660020080199835
+        },
+        "spat03_morans_i": {
+          "ci95_high": 0.02069709399486256,
+          "ci95_low": -0.04784835711799309,
+          "mean": -0.013575631561565266,
+          "median": -0.017655677655677642,
+          "sd": 0.04790996671783481
+        },
+        "spat08_gt_log2fc": {
+          "ci95_high": 21.986296296714137,
+          "ci95_low": 14.62094246738532,
+          "mean": 18.303619382049728,
+          "median": 19.931568569324174,
+          "sd": 5.148027346807257
+        },
+        "spat08_gt_outer_inner_ratio": {
+          "ci95_high": 1126214.1295679586,
+          "ci95_low": 673788.3847177555,
+          "mean": 900001.2571428571,
+          "median": 1000000.0,
+          "sd": 316223.7905820652
+        },
+        "spat08_optical_outer_vs_inner_log2fc": {
+          "ci95_high": 25.34250354146618,
+          "ci95_low": 14.375158503696426,
+          "mean": 19.858831022581303,
+          "median": 19.601337847137877,
+          "sd": 7.665645600281313
+        },
+        "spat08_optical_superficial_to_deep_ratio": {
+          "ci95_high": 1303206576.5555859,
+          "ci95_low": -485472500.03239304,
+          "mean": 408867038.2615964,
+          "median": 796203.2468851869,
+          "sd": 1250200467.5281131
+        },
+        "spat09_frac_outside_inner_50um": {
+          "ci95_high": 1.009899271865084,
+          "ci95_low": 0.9744144536251121,
+          "mean": 0.9921568627450981,
+          "median": 1.0,
+          "sd": 0.024802177726810835
+        },
+        "spat09_sterile_inner_mucus_depth_um": {
+          "ci95_high": 128.1689178153906,
+          "ci95_low": 76.84959030896088,
+          "mean": 102.50925406217576,
+          "median": 112.09735107421875,
+          "sd": 35.869736545560265
+        }
+      },
+      "n": 10
+    }
+  },
+  "failures": [
+    "SPAT-08 not evaluated: missing healthy microscopy condition(s)",
+    "SPAT-09 not evaluated: missing condition 'spat08_09_healthy_distal'"
+  ],
+  "holm_adjusted_pvalues": {
+    "SPAT-03_seeded_vs_null_morans_i": 9.133589555477501e-05
+  },
+  "lean_snapshot_record_bytes": {
+    "agent_record_bytes": 30,
+    "lattice_patch_record_bytes": 18
+  },
+  "n_arms": 20,
+  "off_sandbox_czi_psf_scope": {
+    "czi_psf_calibration_executed": false,
+    "off_sandbox_czi_archive_gb": 54.81,
+    "optical_sectioning_model": "DUNCAN_2021_150UM_CONFIG_nominal_psf",
+    "protocol_capped_targets": [
+      "SPAT-DS-01",
+      "SPAT-DS-02"
+    ],
+    "scope_note": "Off-sandbox 54.81 GB raw .czi confocal PSF calibration is outside sandbox scope; SPAT-08/09/03 evaluate packed 30 B LeanAgentRecord and 18 B LeanLatticePatchRecord snapshots via nominal optical sectioning while SPAT-DS-01/02 remain protocol-capped."
+  },
+  "passed": false,
+  "per_arm_scores": [
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262501",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 47,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 0.48,
+      "spat03_morans_i": 0.47916666666666674,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 20.022622830647048,
+      "spat08_optical_superficial_to_deep_ratio": 1065148.264019777,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 112.35408782958984
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262502",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 26,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 0.44,
+      "spat03_morans_i": 0.4013798701298701,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 22.93273234349149,
+      "spat08_optical_superficial_to_deep_ratio": 8006455.937808295,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 115.08866882324219
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262503",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 46,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 0.54,
+      "spat03_morans_i": 0.4162640901771338,
+      "spat08_gt_log2fc": 4.392317422778761,
+      "spat08_gt_outer_inner_ratio": 21.00000000000001,
+      "spat08_optical_outer_vs_inner_log2fc": 4.968032461922965,
+      "spat08_optical_superficial_to_deep_ratio": 31.29873539180583,
+      "spat09_frac_outside_inner_50um": 0.9565217391304348,
+      "spat09_sterile_inner_mucus_depth_um": 0.06501224637031555
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262504",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 41,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 0.57,
+      "spat03_morans_i": 0.3778049775601797,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 20.5852477795413,
+      "spat08_optical_superficial_to_deep_ratio": 1573175.0492098932,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 112.89892578125
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262505",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 48,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 0.52,
+      "spat03_morans_i": 0.41907051282051305,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 22.113713708129136,
+      "spat08_optical_superficial_to_deep_ratio": 4538278.479182185,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 113.98551177978516
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262506",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 49,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 0.54,
+      "spat03_morans_i": 0.39613526570048324,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 31.567079153752054,
+      "spat08_optical_superficial_to_deep_ratio": 3181542292.911046,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 120.54692840576172
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262507",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 57,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 0.46,
+      "spat03_morans_i": 0.5772946859903384,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 19.100727645771595,
+      "spat08_optical_superficial_to_deep_ratio": 562201.4487099812,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 111.3185043334961
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262508",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 50,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 0.52,
+      "spat03_morans_i": 0.44911858974358976,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 21.928275596067845,
+      "spat08_optical_superficial_to_deep_ratio": 3990880.3513142657,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 113.86965942382812
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262509",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 47,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 0.45,
+      "spat03_morans_i": 0.4242424242424242,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 21.161654077266302,
+      "spat08_optical_superficial_to_deep_ratio": 2345808.9294746886,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 113.48208618164062
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262510",
+      "condition_id": "spat03_lattice_local_seeded",
+      "n_agents": 51,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 0.46,
+      "spat03_morans_i": 0.386070853462158,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 25.079903268790353,
+      "spat08_optical_superficial_to_deep_ratio": 35465261.97595274,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 116.63665771484375
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262501",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 49,
+      "seed": 20262501,
+      "spat03_lattice_occupancy_frac": 0.69,
+      "spat03_morans_i": -0.07526881720430106,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 25.897293697613673,
+      "spat08_optical_superficial_to_deep_ratio": 62497437.29798652,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 117.14386749267578
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262502",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 48,
+      "seed": 20262502,
+      "spat03_lattice_occupancy_frac": 0.34,
+      "spat03_morans_i": 0.06417112299465243,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 15.861729797013188,
+      "spat08_optical_superficial_to_deep_ratio": 59546.52909958167,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 108.75299072265625
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262503",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 51,
+      "seed": 20262503,
+      "spat03_lattice_occupancy_frac": 0.75,
+      "spat03_morans_i": -0.013333333333333334,
+      "spat08_gt_log2fc": 3.6520766965796936,
+      "spat08_gt_outer_inner_ratio": 12.571428571428575,
+      "spat08_optical_outer_vs_inner_log2fc": 3.0278373670903913,
+      "spat08_optical_superficial_to_deep_ratio": 8.155862013722583,
+      "spat09_frac_outside_inner_50um": 0.9215686274509803,
+      "spat09_sterile_inner_mucus_depth_um": 0.9465063810348511
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262504",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 30,
+      "seed": 20262504,
+      "spat03_lattice_occupancy_frac": 0.71,
+      "spat03_morans_i": -0.03205439533754247,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 16.733381033226113,
+      "spat08_optical_superficial_to_deep_ratio": 108955.61586823544,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 110.72962951660156
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262505",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 53,
+      "seed": 20262505,
+      "spat03_lattice_occupancy_frac": 0.65,
+      "spat03_morans_i": -0.021978021978021952,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 19.665793722932964,
+      "spat08_optical_superficial_to_deep_ratio": 831751.8952640835,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 111.98304748535156
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262506",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 37,
+      "seed": 20262506,
+      "spat03_lattice_occupancy_frac": 0.69,
+      "spat03_morans_i": 0.04160822814399257,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 25.698361638333484,
+      "spat08_optical_superficial_to_deep_ratio": 54447468.530106045,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 116.68355560302734
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262507",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 26,
+      "seed": 20262507,
+      "spat03_lattice_occupancy_frac": 0.35,
+      "spat03_morans_i": -0.032967032967032954,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 21.613289188997065,
+      "spat08_optical_superficial_to_deep_ratio": 3208103.3506297194,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 114.43929290771484
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262508",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 53,
+      "seed": 20262508,
+      "spat03_lattice_occupancy_frac": 0.65,
+      "spat03_morans_i": 1.9520404828574186e-17,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 18.668580683930056,
+      "spat08_optical_superficial_to_deep_ratio": 416680.1025131211,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 111.23157501220703
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262509",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 45,
+      "seed": 20262509,
+      "spat03_lattice_occupancy_frac": 0.65,
+      "spat03_morans_i": 0.02197802197802201,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 19.53688197134279,
+      "spat08_optical_superficial_to_deep_ratio": 760654.5985062902,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 112.21165466308594
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262510",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "n_agents": 35,
+      "seed": 20262510,
+      "spat03_lattice_occupancy_frac": 0.35,
+      "spat03_morans_i": -0.08791208791208789,
+      "spat08_gt_log2fc": 19.931568569324174,
+      "spat08_gt_outer_inner_ratio": 1000000.0,
+      "spat08_optical_outer_vs_inner_log2fc": 31.88516112533331,
+      "spat08_optical_superficial_to_deep_ratio": 3966339776.540128,
+      "spat09_frac_outside_inner_50um": 1.0,
+      "spat09_sterile_inner_mucus_depth_um": 120.97042083740234
+    }
+  ],
+  "require_all_targets": true,
+  "target_gates": {
+    "SPAT-03": {
+      "evaluated": true,
+      "mean_seeded_morans_i": 0.43265479364933573,
+      "mean_well_mixed_null_morans_i": -0.013575631561565266,
+      "p_holm": 9.133589555477501e-05,
+      "p_raw": 9.133589555477501e-05,
+      "passed": true
+    },
+    "SPAT-08": {
+      "evaluated": false,
+      "passed": false
+    },
+    "SPAT-09": {
+      "evaluated": false,
+      "passed": false
+    }
+  },
+  "wave": "F2b"
+}

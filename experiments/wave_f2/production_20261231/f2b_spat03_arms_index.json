@@ -1,0 +1,205 @@
+{
+  "arms": [
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262501",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262501,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/000/attempt_1/f2b_spat03_lattice_local_seeded_seed20262501_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.48,
+      "step_idx": 480,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262502",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262502,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/001/attempt_1/f2b_spat03_lattice_local_seeded_seed20262502_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.44,
+      "step_idx": 240,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262503",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262503,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/002/attempt_1/f2b_spat03_lattice_local_seeded_seed20262503_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.54,
+      "step_idx": 60,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262504",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262504,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/003/attempt_1/f2b_spat03_lattice_local_seeded_seed20262504_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.57,
+      "step_idx": 60,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262505",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262505,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/004/attempt_1/f2b_spat03_lattice_local_seeded_seed20262505_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.52,
+      "step_idx": 60,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262506",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262506,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/005/attempt_1/f2b_spat03_lattice_local_seeded_seed20262506_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.54,
+      "step_idx": 360,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262507",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262507,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/006/attempt_1/f2b_spat03_lattice_local_seeded_seed20262507_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.46,
+      "step_idx": 240,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262508",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262508,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/007/attempt_1/f2b_spat03_lattice_local_seeded_seed20262508_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.52,
+      "step_idx": 300,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262509",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262509,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/008/attempt_1/f2b_spat03_lattice_local_seeded_seed20262509_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.45,
+      "step_idx": 300,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_local_seeded_seed20262510",
+      "condition_id": "spat03_lattice_local_seeded",
+      "seed": 20262510,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/009/attempt_1/f2b_spat03_lattice_local_seeded_seed20262510_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.46,
+      "step_idx": 240,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262501",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262501,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/010/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262501_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.69,
+      "step_idx": 840,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262502",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262502,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/011/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262502_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.34,
+      "step_idx": 720,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262503",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262503,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/012/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262503_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.75,
+      "step_idx": 660,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262504",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262504,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/013/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262504_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.71,
+      "step_idx": 720,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262505",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262505,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/014/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262505_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.65,
+      "step_idx": 720,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262506",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262506,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/015/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262506_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.69,
+      "step_idx": 840,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262507",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262507,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/016/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262507_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.35,
+      "step_idx": 660,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262508",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262508,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/017/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262508_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.65,
+      "step_idx": 780,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262509",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262509,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/018/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262509_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.65,
+      "step_idx": 840,
+      "termination_cause": "horizon_reached"
+    },
+    {
+      "arm_id": "f2b_spat03_lattice_well_mixed_null_seed20262510",
+      "condition_id": "spat03_lattice_well_mixed_null",
+      "seed": 20262510,
+      "snapshot_path": "batch_results/wavef2_production/f2b_spat03_rerun/layer2/f2b_spat_microscopy/019/attempt_1/f2b_spat03_lattice_well_mixed_null_seed20262510_lean_snapshot.h5",
+      "spat03_scoring_protocol": "occupancy_matched_transient_v1",
+      "spat03_scoring_step_occupancy_frac": 0.35,
+      "step_idx": 720,
+      "termination_cause": "horizon_reached"
+    }
+  ],
+  "schema": "wave_f2b_arms_index_v1"
+}
