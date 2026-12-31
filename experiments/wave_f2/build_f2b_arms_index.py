@@ -45,11 +45,24 @@ def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
     directories (or files left by a different launch reusing the output
     directory) are stale evidence, not fallbacks.
     """
+    def reanchor(path: Path) -> Path:
+        if path.is_absolute() and not path.exists() and "batch_results" in path.parts:
+            return Path(*path.parts[path.parts.index("batch_results"):])
+        return path
+
+    arm_root = reanchor(arm_root)
     manifest_path = row.get("layer2_manifest_path")
     if not manifest_path:
         return None
+    manifest_file = Path(str(manifest_path))
+    if not manifest_file.is_file() and "batch_results" in manifest_file.parts:
+        # Collection rows record the collecting machine's absolute path. The
+        # replay contract is "run from the repo root after re-collecting into
+        # the standard batch_results tree", so re-anchor onto the local
+        # batch_results/ instead of excluding every arm.
+        manifest_file = Path(*manifest_file.parts[manifest_file.parts.index("batch_results"):])
     try:
-        manifest = json.loads(Path(str(manifest_path)).read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
         attempt = int(manifest["attempt"])
     except (OSError, ValueError, KeyError, json.JSONDecodeError):
         return None
