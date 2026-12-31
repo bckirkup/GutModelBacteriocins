@@ -608,6 +608,37 @@ def _build_colicin_job(
             "b12_conc_mol_m3": 1.0e-9,
             "colicin_mucus_retardation": g["colicin_mucus_retardation"],
             "supply_mult": sm,
+            # SPD010_SURF0 successor contract, identical to the demographic
+            # jobs: the kernel these arms measure joins the same Schema v2
+            # world as the demographic knots, and adhesion/crowding/motility
+            # strongly modulate spatial kill efficacy.  Their earlier absence
+            # traced to a mechanical gap in this builder (never a documented
+            # scientific decision); injecting the full contract was the
+            # user-approved resolution of the colicin-kernel physics fork.
+            "mucosal_adhesion": {
+                "enabled": True,
+                "site_density_per_m3": SUCCESSOR_C_SITE_PER_M3,
+                "k_on_per_s": SUCCESSOR_K_ON_PER_S,
+                "k_off_per_s": SUCCESSOR_K_OFF_PER_S,
+                "binding_zone_mode": SUCCESSOR_BINDING_ZONE_MODE,
+                "binding_zone_depth_m": 0.0,
+            },
+            "motility": {
+                "enabled": True,
+                "swim_speed": SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S,
+                "energy_taxis_enabled": SUCCESSOR_MOTILITY_ENERGY_TAXIS_ENABLED,
+                "energy_taxis_floor": SUCCESSOR_MOTILITY_ENERGY_TAXIS_FLOOR,
+                "surface_sensing_enabled": SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED,
+                "surface_sensing_depth": 10.0e-6,
+                "surface_sensing_floor": 0.3,
+            },
+            "space_limited_growth": {
+                "enabled": True,
+                "mode": "projected_2d",
+                "probe_radius_m": SUCCESSOR_PROBE_RADIUS_M,
+                "arrest_areal_fraction": SUCCESSOR_THETA_ARREST,
+                "slab_height_m": SUCCESSOR_SLAB_HEIGHT_M,
+            },
         },
     }
 

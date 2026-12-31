@@ -270,6 +270,18 @@ def test_bounded_sub_waves_partition_and_arm_counts(tmp_path: Path) -> None:
         for a in col_arms
     )
 
+    # Colicin-kernel arms carry the full SPD010_SURF0 successor contract,
+    # identical to the demographic arms: the kernel joins the same Schema v2
+    # world as the knots it sits beside (user-approved physics-fork resolution).
+    for arm in col_arms:
+        assert arm.config["mucosal_adhesion.enabled"] is True
+        assert arm.config["motility.enabled"] is True
+        assert arm.config["motility.swim_speed"] == pytest.approx(0.776e-6)
+        assert arm.config["space_limited_growth.enabled"] is True
+        assert arm.config["space_limited_growth.arrest_areal_fraction"] == pytest.approx(0.045)
+        assert arm.config["_wave_f2_metadata"]["c_site"] > 0.0
+        assert arm.config["_wave_f2_metadata"]["theta_arrest"] == pytest.approx(0.045)
+
     # Verify F2c paired structure: 20 producer + 20 clean kill_null arms.
     # The pure-tabulated kill-null ablates only the reduced Layer-2 colicin
     # kernel while leaving both initial strain definitions unchanged.
