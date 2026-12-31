@@ -110,6 +110,24 @@ struct Layer2Config {
   Real reattach_prob_per_transit = 0.05;  // reattachment probability per transit
   Real establish_prob_single = 0.01;      // establishment kernel for single cells
   Real establish_ratio = 10.0;            // fragment:single establishment ratio
+  // Continuous luminal inoculation of LIVE audit patches (F2b collapse
+  // repair, 2026-12-31 diagnosis in
+  // experiments/wave_f2/F2B_LIVE_PATCH_COLLAPSE_DIAGNOSIS.md): contraction
+  // fragment harvesting drains live audit patches within hours while
+  // lattice-pool re-entry is structurally inert (measured reseeds_cum=0 at
+  // the lattice-calibrated rates; the pool inventory/transit clock cannot
+  // carry the required flux at ANY reattach/establish probabilities). In
+  // reality the mucosal surface is continuously bathed by a dense upstream
+  // luminal community the reduced pool under-resolves. When > 0.0, live
+  // audit patches enable the native Layer-1 immigration engine in
+  // continuous mode at this rate (cells/s), injecting the patch's seeded
+  // strain into the lumen-facing upper z slab (upper
+  // `live_immigration_z_slab_fraction` of the patch depth). Structural
+  // prior (Grade C), condition-invariant so cross-condition microscopy
+  // contrasts remain interpretable; tabulated patch ecology is untouched.
+  // 0.0 disables (legacy behavior, bit-identical).
+  Real live_immigration_rate_per_s = 0.0;
+  Real live_immigration_z_slab_fraction = 0.25;
   // Dimensionless inner-mucus accessibility in [0, 1]; 0.5 is the
   // legacy neutral point and exactly preserves the shipped uniform-patch
   // behaviour. Above 0.5, exposed patches are increasingly treated as

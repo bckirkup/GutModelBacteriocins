@@ -76,3 +76,72 @@ is consistent with low-density transients and delivery numerics.
 
 Diagnosis artifacts: `/tmp/f2b_smoke` and `/tmp/f2b_var_*` on the session VM
 (ephemeral); the per-variant numbers above are the durable record.
+
+## Repair (user-selected option A, 2026-12-31): continuous luminal inoculation of live audit patches
+
+Pool-arithmetic proof (this document, Defect 1): lattice-calibrated re-entry
+amplification can never carry the needed flux (transit clock ~5 h, pool
+inventory too small — even perfect reattach/establish probabilities fall an
+order of magnitude below the ~64 cells/h system-wide attrition loss). The
+scoped repair therefore uses the Layer-1 immigration engine as the physically
+honest channel: continuous luminal inoculation of LIVE audit patches only,
+mirroring the real-gut picture in which the mucosal community is sustained by
+continuous seeding from the flowing luminal contents.
+
+Implementation (this branch):
+
+- New Layer-2 keys `live_immigration_rate_per_s` (default `0.0` — disabled,
+  legacy behavior bit-identical) and `live_immigration_z_slab_fraction`
+  (default `0.25`), wired in `MucusSegment::live_config_for` into the native
+  Layer-1 `immigration` engine (`schedule = continuous`, Poisson event count
+  per step, one cell per event, z-slab placement in the luminal top fraction
+  of the patch depth). Parser validates rate finite >= 0 and slab fraction in
+  (0, 1]; unknown/malformed values fail closed.
+- Scope guard: the wiring touches ONLY live audit slots — tabulated lattice
+  patches, the coupled chain, and all Layer-1-only arms are structurally
+  unaffected (the immigration block is emitted only inside the live-patch
+  config path, and only when the rate is positive).
+- Disclosed as a Grade-C structural prior in provenance: a free boundary
+  flux parameter, not a hidden override — condition-invariant and identical
+  across strata/oxygens, with zero circularity against the lattice-calibrated
+  re-entry rates it replaces for the live surface.
+
+### Calibration evidence (native binary at this branch, production F2b config
+### shape, healthy_proximal — the hardest oxygenated case, 4 h horizon)
+
+| rate (cells/s/patch) | terminal population | verdict |
+|---|---|---|
+| 0.005 | 8-13 agents, decaying | insufficient — attrition still dominates |
+| 0.02 | 48-66 agents, quasi-steady from ~2 h | PASS |
+
+At 0.02 cells/s the step-240 (4 h) snapshot shows a balanced quasi-steady
+community across all four audit patches (per-patch counts 18/12/13/23 at
+patches 7/10/25/28; mid-run step-120 counts 14/17/17/9 — stationary, not a
+monotonic transient), with real spatial structure: a dominant surface
+accumulation (z 120-150 um, the inoculation/adhesion zone) plus a deep
+penetrating contingent (z 5-70 um), and mass up to 1032 fg vs the 576 fg
+founder mass — local growth and division occur inside the patch. Mean realized
+mu is slightly negative (~-5e-6/s): consistent with the flux-limited
+mucosal-regime physics of Defect 2, i.e. the community is immigration-
+maintained — which is exactly the physical picture the repair encodes
+(luminal seeding sustaining the mucosal community), not a self-sustaining
+mucosal ecosystem. Production F2b runs at 24 h are ~6x the time needed to
+reach quasi-steady.
+
+**Selected production value: `live_immigration_rate_per_s = 0.02`,
+`live_immigration_z_slab_fraction = 0.25` (default).** Rate plausibility:
+0.02 cells/s over a 200x200 um patch mouth = ~1800 cells/mm^2/h against
+luminal concentrations of order 1e8-1e11 cells/mL — a small fraction of any
+reasonable luminal impingement flux, i.e. physically conservative.
+
+### Re-verification scope argument
+
+The change is inert unless `live_immigration_rate_per_s > 0`, which only F2b
+microscopy configs set: F2a demographic arms are pure Layer-1 (no live audit
+slots), the locked patch table and takeover validation are lattice-level, and
+at the default `0.0` the code path is byte-for-byte the legacy behavior.
+Re-verification therefore scopes to: full CTest at the release SHA, the L0
+fixture harness (bit-parity expectation on legacy paths), and the calibration
+smokes above as new-path evidence — no re-run of the 1428-arm AWS campaign is
+scientifically indicated, since no arm in it exercised live audit slots with
+immigration.

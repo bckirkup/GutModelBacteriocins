@@ -3136,6 +3136,22 @@ bool apply_layer2_key(SimulationConfig& cfg, std::string_view key,
   if (sub == "reattach_prob_per_transit") { c.reattach_prob_per_transit = parse_config_real(key, val); return true; }
   if (sub == "establish_prob_single") { c.establish_prob_single = parse_config_real(key, val); return true; }
   if (sub == "establish_ratio") { c.establish_ratio = parse_config_real(key, val); return true; }
+  if (key == "layer2.live_immigration_rate_per_s") {
+    const Real parsed = parse_config_real(key, val);
+    if (parsed < 0.0 || !std::isfinite(parsed)) {
+      throw ConfigError(std::string(key) + " must be finite and >= 0");
+    }
+    c.live_immigration_rate_per_s = parsed;
+    return true;
+  }
+  if (key == "layer2.live_immigration_z_slab_fraction") {
+    const Real parsed = parse_config_real(key, val);
+    if (parsed <= 0.0 || parsed > 1.0 || !std::isfinite(parsed)) {
+      throw ConfigError(std::string(key) + " must be finite in (0, 1]");
+    }
+    c.live_immigration_z_slab_fraction = parsed;
+    return true;
+  }
   if (sub == "occupancy_min_agents") { c.occupancy_min_agents = parse_positive_config_int(key, val); return true; }
   if (sub == "initial_patch_fraction") { c.initial_patch_fraction = parse_config_real(key, val); return true; }
   if (sub == "initial_founder_cells") { c.initial_founder_cells = parse_positive_config_int(key, val); return true; }

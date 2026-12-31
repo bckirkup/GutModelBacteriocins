@@ -1256,6 +1256,25 @@ SimulationConfig MucusSegment::live_config_for(const Patch& patch) const {
   configure_live_layer1_mechanisms(live, l2, patch.type);
   live.dysbiosis_threshold = 0.0;         // guards live at segment level
   live.immigration.enabled = false;
+  if (l2.live_immigration_rate_per_s > 0.0) {
+    // Continuous luminal inoculation pressure on the live audit patch
+    // (see layer2_config.h): the reduced lattice pool cannot carry the
+    // re-inoculation flux that balances contraction fragment harvesting.
+    // Immigrants are the patch's own seeded strain entering the
+    // lumen-facing upper z slab; strain_index 0 is the first seeded
+    // initial_strains entry (single-strain commensal audit communities).
+    live.immigration.enabled = true;
+    live.immigration.schedule = "continuous";
+    live.immigration.rate = l2.live_immigration_rate_per_s;
+    live.immigration.count = 1;
+    live.immigration.strain_index = 0;
+    live.immigration.placement = "z_slab";
+    const Real slab = std::clamp<Real>(l2.live_immigration_z_slab_fraction,
+                                       0.0, 1.0) *
+                      l2.patch_depth_m;
+    live.immigration.z_min = l2.patch_depth_m - slab;
+    live.immigration.z_max = l2.patch_depth_m;
+  }
   live.gpu.enabled = false;               // audit slots are CPU-only
   live.hdf5.enabled = false;
   live.restart.enabled = false;
