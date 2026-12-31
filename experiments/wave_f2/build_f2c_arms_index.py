@@ -17,6 +17,8 @@ from typing import Any
 import h5py
 import numpy as np
 
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
+
 PRODUCER_ROLE = 1
 SENSITIVE_ROLE = 2
 
@@ -38,7 +40,7 @@ def completion_fields(attempt_dir: Path, arm_id: str) -> dict[str, Any]:
     return out
 
 
-def genotype_census(checkpoint: Path, arm_id: str) -> dict[str, Any]:
+def genotype_census(checkpoint: Path) -> dict[str, Any]:
     if not checkpoint.is_file():
         raise ValueError(f"missing checkpoint artifact {checkpoint}")
     with h5py.File(checkpoint, "r") as handle:
@@ -49,9 +51,10 @@ def genotype_census(checkpoint: Path, arm_id: str) -> dict[str, Any]:
         n_strains = int(state["n_strains"][()].reshape(-1)[0] if state["n_strains"].shape else state["n_strains"][()])
         inner = np.asarray(state["n_inner_flat"][:], dtype=np.float64)
         outer = np.asarray(state["n_outer_flat"][:], dtype=np.float64)
+        # pool_by_strain is already the single+fragment total
+        # (segment_lattice.cpp pool update assigns their sum back into it);
+        # adding the components again would double-count the pool census.
         pool = np.asarray(state["pool_by_strain"][:], dtype=np.float64)
-        pool_single = np.asarray(state["pool_single_by_strain"][:], dtype=np.float64)
-        pool_fragment = np.asarray(state["pool_fragment_by_strain"][:], dtype=np.float64)
         cum_kills = float(np.asarray(state["cum_colicin_kills"][()]).reshape(-1)[0])
         cum_sos = float(np.asarray(state["cum_sos_lyses"][()]).reshape(-1)[0])
     if n_strains != roles.shape[0] or n_strains < 1:
@@ -61,7 +64,7 @@ def genotype_census(checkpoint: Path, arm_id: str) -> dict[str, Any]:
     n_patches = inner.size // n_strains
     inner_by_strain = inner.reshape(n_patches, n_strains).sum(axis=0)
     outer_by_strain = outer.reshape(n_patches, n_strains).sum(axis=0)
-    totals = inner_by_strain + outer_by_strain + pool + pool_single + pool_fragment
+    totals = inner_by_strain + outer_by_strain + pool
 
     def strain_total(role: int) -> float:
         return float(totals[roles == role].sum())
@@ -86,8 +89,24 @@ def parse_arm_id(arm_id: str) -> tuple[int, str]:
 
 
 def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
-    attempts = sorted(arm_root.glob("attempt_*"))
-    return attempts[-1] if attempts else None
+    """Resolve the one attempt directory the final layer2 manifest certifies.
+
+    Never glob across attempts: retries restart from step 0 and earlier attempt
+    directories (or files left by a different launch reusing the output
+    directory) are stale evidence, not fallbacks.
+    """
+    manifest_path = row.get("layer2_manifest_path")
+    if not manifest_path:
+        return None
+    try:
+        manifest = json.loads(Path(str(manifest_path)).read_text(encoding="utf-8"))
+        attempt = int(manifest["attempt"])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return None
+    if attempt < 1:
+        return None
+    candidate = arm_root / f"attempt_{attempt}"
+    return candidate if candidate.is_dir() else None
 
 
 def build_arms_index(collection: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
@@ -109,7 +128,7 @@ def build_arms_index(collection: dict[str, Any]) -> tuple[list[dict[str, Any]], 
         try:
             seed, treatment = parse_arm_id(arm_id)
             conservation = completion_fields(attempt_dir, arm_id)
-            census = genotype_census(attempt_dir / f"{arm_id}_checkpoint.h5", arm_id)
+            census = genotype_census(attempt_dir / f"{arm_id}_checkpoint.h5")
         except ValueError as exc:
             failures.append(f"{arm_id}: {exc}")
             continue
@@ -138,18 +157,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    collection = json.loads(Path(args.collection).read_text(encoding="utf-8"))
+    collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
     records, failures = build_arms_index(collection)
     if failures and not args.allow_exclusions:
         print(json.dumps({"arms": len(records), "exclusions": failures, "error": "exclusions present"}))
         return 2
     payload = {
         "schema": "wavef2-f2c-arms-index-v1",
-        "producer_fraction_definition": "whole-segment census: patch inner+outer+pool(+single+fragment) cells per strain, grouped by checkpoint strain_roles (Producer=1, Sensitive=2)",
+        "producer_fraction_definition": "whole-segment census: patch inner+outer+pool cells per strain, grouped by checkpoint strain_roles (Producer=1, Sensitive=2)",
         "arms": records,
         "exclusions": failures,
     }
-    Path(args.output).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    write_text_file(Path(args.output), json.dumps(payload, indent=2) + "\n", allow_external=True)
     print(json.dumps({"arms": len(records), "exclusions": len(failures)}))
     return 0
 
