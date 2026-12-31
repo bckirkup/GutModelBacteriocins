@@ -1,0 +1,43 @@
+{
+  "adaptive_escalation_knots": [],
+  "adaptive_escalation_n_jobs": 0,
+  "adaptive_escalation_needed": false,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "ci95_violations": [],
+  "coupled_takeover_gate": {
+    "evaluated": true,
+    "lumen_log10_ceiling": 7.5,
+    "min_required_seeds": 10,
+    "mucosa_frac_ceiling": 0.05,
+    "n_supercritical_takeovers": 0,
+    "n_unique_seeds": 10,
+    "passed": true,
+    "required": true,
+    "supercritical_seeds": []
+  },
+  "ecr_archival_tag": "release-v2.1.0-40da7e09",
+  "failures": [],
+  "inv_a2_outer_ge_inner_pass": true,
+  "inv_a2_violations": [],
+  "max_all_species_clip_to_flux_ratio": 0.0,
+  "max_delivery_infeasible_steps": 0,
+  "max_knot_ci95_rel_half_width_pct": 5.3856,
+  "max_midpoint_k_rel_err_pct": 3.0177,
+  "max_midpoint_mu_rel_err_pct": 1.1141,
+  "max_negative_o2_excursions": 23968036,
+  "max_terminal_o2_negative_cells": 0,
+  "n_calibration_knots": 60,
+  "n_validation_knots": 4,
+  "o2_closure_semantics": "terminal_end_of_step_positive_delivery_feasible_strict_zero_clip_mass_closed",
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "passed": true,
+  "strict_zero_reaction_clip_violations": 0,
+  "upstream_schema_status": "PASS",
+  "validator": "builtin_structural",
+  "wave": "F2a",
+  "wave_f0_signed_pass": true
+}

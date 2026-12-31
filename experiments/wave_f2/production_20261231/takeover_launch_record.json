@@ -1,0 +1,55 @@
+{
+  "arm_ids": [
+    "f2a_coupled_takeover_seed20264001",
+    "f2a_coupled_takeover_seed20264002",
+    "f2a_coupled_takeover_seed20264003",
+    "f2a_coupled_takeover_seed20264004",
+    "f2a_coupled_takeover_seed20264005",
+    "f2a_coupled_takeover_seed20264006",
+    "f2a_coupled_takeover_seed20264007",
+    "f2a_coupled_takeover_seed20264008",
+    "f2a_coupled_takeover_seed20264009",
+    "f2a_coupled_takeover_seed20264010"
+  ],
+  "array_size": 10,
+  "batch_id": "F2a_coupled_takeover",
+  "dry_run": false,
+  "execution_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+  "input_prefix": "s3://gutibm-inputs-994254241749/cycle8/wave_f2_coupled_takeover/40da7e09/prod-takeover-20261231/inputs",
+  "input_sha256": {
+    "0": "600c669804b2f4699186d7a245d3323947b6f8881e603998bfc8f42bcb723a70",
+    "1": "e27e29f6a55f8cb30910e89114355533ca1484a420fd32ba6ff4753003c74a7c",
+    "2": "98743ef45e4976281e09f73209ce4a40be84f5aa072848c88e3eaf10533cf552",
+    "3": "9a79522ee1874ebb5e640b1bccf8eb73d8ee95357eb0e892037899af7d42e1d6",
+    "4": "fe79e3a9d469ac74a170bf3dde7faf3b27371f5e0e7d2a31c9e47568853a8ceb",
+    "5": "be6503017eeaa92f69abbd6027f847ca99267768b00e732e8d1fa8fa8153b3f1",
+    "6": "8dc752b34b115213324cdc749b91088bfc11ba9ecfda9e90c1b08c3d1216e4d4",
+    "7": "9199222bc91ddb37841c1169f39570b9526e1801cbe40b2f1932692784d8485e",
+    "8": "91bae1723262c2d101f5662ef28b5fab7426a35f065bd97121db3ffc1633cab1",
+    "9": "4bef3ff9f6131d88ff4798a6e1913ff1c572e1fd0fa9aa1708c0fdc88c52e379"
+  },
+  "job_definition": "gutibm-release-cpu-40da7e09:1",
+  "job_name": "f2takeover-prod-takeover-20261231",
+  "job_queue": "gutibm-cpu-spot",
+  "output_prefix": "s3://gutibm-outputs-994254241749/cycle8/wave_f2_coupled_takeover/40da7e09/prod-takeover-20261231/outputs",
+  "parent_job_id": "6ab26d68-2c25-482a-823c-b41460604741",
+  "patch_table_v2": {
+    "s3_uri": "s3://gutibm-inputs-994254241749/takeover-prod-20261231/patch_table_v2_locked.json",
+    "sha256": "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5"
+  },
+  "schema": "wave_f2_coupled_takeover_v1",
+  "seeds": [
+    20264001,
+    20264002,
+    20264003,
+    20264004,
+    20264005,
+    20264006,
+    20264007,
+    20264008,
+    20264009,
+    20264010
+  ],
+  "submitted": true,
+  "submitted_at_epoch": 1798716078
+}
