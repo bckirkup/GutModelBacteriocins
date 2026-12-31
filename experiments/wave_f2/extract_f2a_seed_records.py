@@ -69,10 +69,8 @@ def load_manifest_arms(manifest_paths: list[str]) -> dict[str, dict[str, Any]]:
         sub_wave = str(manifest.get("sub_wave"))
         for entry in manifest.get("arms", []):
             arm_id = str(entry["arm_id"])
-            if arm_id in arms:
-                raise ValueError(f"duplicate arm_id across manifests: {arm_id}")
             meta = dict(entry.get("metadata") or {})
-            arms[arm_id] = {
+            candidate = {
                 "sub_wave": sub_wave,
                 "index": int(entry["index"]),
                 "block": str(entry.get("block") or meta.get("block") or ""),
@@ -83,6 +81,17 @@ def load_manifest_arms(manifest_paths: list[str]) -> dict[str, dict[str, Any]]:
                 "relative_config_path": str(entry.get("relative_config_path", "")),
                 "metadata": meta,
             }
+            existing = arms.get(arm_id)
+            if existing is not None:
+                # A recovery launch re-runs a failed arm under its original
+                # arm_id: same measurement identity (seed/block/stratum/
+                # regime/supply), new output. Tolerate exact semantic
+                # duplicates with the later manifest winning; anything else
+                # is a genuine ambiguity and stays fail-closed.
+                identity_keys = ("seed", "block", "stratum", "oxygen_regime", "supply_mult")
+                if any(existing[k] != candidate[k] for k in identity_keys):
+                    raise ValueError(f"duplicate arm_id across manifests: {arm_id}")
+            arms[arm_id] = candidate
     return arms
 
 
