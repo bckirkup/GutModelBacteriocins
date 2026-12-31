@@ -468,9 +468,11 @@ def test_manifests_and_prelaunch_guardrails(tmp_path: Path) -> None:
             cfg_file.write_text(dumps_strict_json(tampered), encoding="utf-8")
             m_copy = copy.deepcopy(prod_manifest)
             m_copy["arms"][0]["config_sha256"] = ""
-            pairing_error = (
-                "mutually exclusive" if sub_name == "F2a_knots_anoxic" else "enabled together"
-            )
+            # Production F2a and F2b arms both ship mucosal_adhesion enabled as
+            # part of the locked SPD010_SURF0 successor physics, so injecting
+            # deprecated mucosal_retention trips the mutual-exclusion guard in
+            # either sub-wave.
+            pairing_error = "mutually exclusive"
             with pytest.raises(ValueError, match=pairing_error):
                 validate_f2_prelaunch(m_copy, config_root=out_dir, skip_aws=True)
 
