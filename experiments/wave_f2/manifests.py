@@ -384,6 +384,7 @@ def write_adaptive_escalation_manifests(
     results_dir: str | Path | None = None,
     existing_n_by_knot: dict[tuple[str, str, float], int] | None = None,
     existing_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+    t_unit_injection: TUnitPatchInjection | None = None,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
     image: str | None = None,
@@ -391,13 +392,20 @@ def write_adaptive_escalation_manifests(
     skip_aws: bool = True,
     upstream_git_sha: str | None = None,
 ) -> dict[str, Any]:
-    """Generate deterministic ``<= 150``-arm adaptive escalation Batch manifests."""
+    """Generate deterministic ``<= 150``-arm adaptive escalation Batch manifests.
+
+    ``t_unit_injection`` is required whenever colicin-kernel escalation jobs
+    are emitted (their normalization contract fails closed without it) and is
+    harmless otherwise.
+    """
     if knot_cv_map is None and results_dir is None:
         raise ValueError("Provide either knot_cv_map or results_dir for adaptive escalation")
 
     if results_dir is not None:
         mod = load_ptv2_campaign_module()
-        demo_groups, val_groups, _, _ = mod._load_calibration_records(Path(results_dir))
+        demo_groups, val_groups, col_groups, _, _ = mod._load_calibration_records(
+            Path(results_dir)
+        )
         demo_cv, demo_seeds = mod._knot_cv_and_seeds(demo_groups)
         val_cv, val_seeds = mod._knot_cv_and_seeds(val_groups)
         resolved_cv_map = {**demo_cv, **val_cv}
@@ -405,7 +413,9 @@ def write_adaptive_escalation_manifests(
             **demo_seeds,
             **val_seeds,
         }
+        col_cv, col_seeds = mod._colicin_knot_cv_and_seeds(col_groups)
     else:
+        col_cv, col_seeds = None, None
         resolved_cv_map = dict(knot_cv_map or {})
         resolved_seeds_map = existing_seeds_by_knot
 
@@ -417,6 +427,9 @@ def write_adaptive_escalation_manifests(
         resolved_cv_map,
         existing_n_by_knot=existing_n_by_knot,
         existing_seeds_by_knot=resolved_seeds_map,
+        colicin_cv_map=col_cv,
+        colicin_seeds_by_knot=col_seeds,
+        t_unit_injection=t_unit_injection,
         bio_dt_s=dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
     )

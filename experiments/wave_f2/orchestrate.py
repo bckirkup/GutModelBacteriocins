@@ -122,6 +122,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     _add_bio_dt_args(esc)
     esc.add_argument("--image", default=None, help="Canonical ECR image@sha256 URI")
+    esc.add_argument(
+        "--t-unit-patch-json",
+        default=None,
+        help="Post-Wave-F1 t_unit injection artifact (required when colicin knots escalate)",
+    )
     esc.add_argument("--skip-aws", action="store_true", help="Skip live AWS ECR verification")
     esc.add_argument("--upstream-git-sha", default=None)
 
@@ -281,12 +286,16 @@ def _cmd_plan_adaptive_escalation(args: argparse.Namespace) -> int:
             elif key in existing_seeds:
                 existing_n[key] = len(existing_seeds[key])
 
+    esc_injection = None
+    if args.t_unit_patch_json:
+        esc_injection = load_post_wave_f1_t_unit_patch(validate_input_path(args.t_unit_patch_json))
     summary = write_adaptive_escalation_manifests(
         Path(args.output_dir),
         knot_cv_map=knot_cv_map,
         results_dir=args.results_dir,
         existing_n_by_knot=existing_n if existing_n else None,
         existing_seeds_by_knot=existing_seeds if existing_seeds else None,
+        t_unit_injection=esc_injection,
         bio_dt_s=args.bio_dt_s,
         wave_f0_signed_bio_dt=args.wave_f0_signed_bio_dt,
         image=args.image,

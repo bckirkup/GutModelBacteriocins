@@ -964,6 +964,9 @@ def build_f2a_adaptive_escalation_batches(
     *,
     existing_n_by_knot: dict[tuple[str, str, float], int] | None = None,
     existing_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+    colicin_cv_map: dict[tuple[str, str, float], float] | None = None,
+    colicin_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+    t_unit_injection: TUnitPatchInjection | None = None,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
     max_arms_per_batch: int = MAX_ARMS_PER_SUB_WAVE,
@@ -997,6 +1000,10 @@ def build_f2a_adaptive_escalation_batches(
         existing_n_by_knot=existing_n_by_knot,
         existing_seeds_by_knot=existing_seeds_by_knot,
     )
+    if colicin_cv_map:
+        raw_jobs = raw_jobs + mod.build_colicin_escalation_jobs(
+            colicin_cv_map, existing_seeds_by_knot=colicin_seeds_by_knot
+        )
     if not raw_jobs:
         return {}
 
@@ -1006,7 +1013,9 @@ def build_f2a_adaptive_escalation_batches(
         chunk = raw_jobs[offset : offset + max_arms_per_batch]
         batch_arms: list[WaveF2ArmSpec] = []
         for raw in chunk:
-            cfg = _normalize_ptv2_job_config(raw, bio_dt_s=dt_s)
+            cfg = _normalize_ptv2_job_config(
+                raw, bio_dt_s=dt_s, t_unit_injection=t_unit_injection
+            )
             key = (str(raw["stratum"]), str(raw["oxygen_regime"]), float(raw["supply_mult"]))
             batch_arms.append(
                 WaveF2ArmSpec(

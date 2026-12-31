@@ -462,7 +462,7 @@ def _compute_knot_stat(values: list[float]) -> dict[str, Any]:
 
 
 def _round_sig(value: float, digits: int = 10) -> float:
-    if value == 0.0 or not math.isfinite(value):
+    if not math.isfinite(value) or abs(value) < 1e-300:
         return value
     return round(value, digits - 1 - math.floor(math.log10(abs(value))))
 
@@ -1725,16 +1725,71 @@ def _knot_cv_and_seeds(
     return cv_map, seeds_map
 
 
+def _colicin_knot_cv_and_seeds(
+    col_groups: dict[tuple[str, str, float], list[dict[str, Any]]],
+) -> tuple[
+    dict[tuple[str, str, float], float],
+    dict[tuple[str, str, float], set[int]],
+]:
+    """CV/seeds per colicin knot from the measured kernel statistics."""
+    cv_map: dict[tuple[str, str, float], float] = {}
+    seeds_map: dict[tuple[str, str, float], set[int]] = {}
+    for key, recs in col_groups.items():
+        seeds_map[key] = {int(r["seed"]) for r in recs}
+        if len(recs) < 2:
+            cv_map[key] = 0.0
+            continue
+        t_stat = _compute_kernel_knot_stat([float(r["implied_t_unit_mol_m3"]) for r in recs])
+        kps_stat = _compute_kernel_knot_stat([float(r["kills_per_sos"]) for r in recs])
+        cv_map[key] = max(float(t_stat["cv"]), float(kps_stat["cv"]))
+    return cv_map, seeds_map
+
+
+def build_colicin_escalation_jobs(
+    colicin_cv_map: dict[tuple[str, str, float], float],
+    existing_seeds_by_knot: dict[tuple[str, str, float], set[int]] | None = None,
+) -> list[dict[str, Any]]:
+    """Emit adaptive-escalation colicin-kernel probe jobs for high-CV knots.
+
+    Colicin knots share (stratum, oxygen_regime, supply_mult) keys with the
+    demographic knots, so they are escalated through this separate map —
+    merging them into the demographic map would silently emit demographic
+    jobs for a kernel-measurement deficiency.
+    """
+    jobs: list[dict[str, Any]] = []
+    for (stratum, o2_name, sm), cv in sorted(colicin_cv_map.items()):
+        if cv <= CV_ESCALATION_THRESHOLD:
+            continue
+        present_seeds = (
+            set(existing_seeds_by_knot.get((stratum, o2_name, sm), set()))
+            if existing_seeds_by_knot is not None
+            else set()
+        )
+        current_n = len(present_seeds) if present_seeds else MIN_SEEDS_PER_KNOT
+        target_n = ESCALATED_SEEDS_CV25 if cv > 0.24 else ESCALATED_SEEDS_MIN
+        needed = max(0, target_n - current_n)
+        if needed == 0:
+            continue
+        extra_seeds = [
+            seed for seed in ADAPTIVE_ESCALATION_SEEDS if seed not in present_seeds
+        ][:needed]
+        g = GEOMETRY_STRATA[stratum]
+        for seed in extra_seeds:
+            jobs.append(_build_colicin_job(stratum, g, sm, seed))
+    return jobs
+
+
 def build_escalation_jobs_from_results(results_dir: Path) -> list[dict[str, Any]]:
     """Emit missing adaptive-escalation jobs from completed per-seed summaries."""
-    demo_groups, val_groups, _, _, _ = _load_calibration_records(results_dir)
+    demo_groups, val_groups, col_groups, _, _ = _load_calibration_records(results_dir)
     demo_cv, demo_seeds = _knot_cv_and_seeds(demo_groups)
     val_cv, val_seeds = _knot_cv_and_seeds(val_groups)
     cv_map = {**demo_cv, **val_cv}
     seeds_map = {**demo_seeds, **val_seeds}
+    col_cv, col_seeds = _colicin_knot_cv_and_seeds(col_groups)
     return build_adaptive_escalation_jobs(
         cv_map, existing_seeds_by_knot=seeds_map
-    )
+    ) + build_colicin_escalation_jobs(col_cv, existing_seeds_by_knot=col_seeds)
 
 
 def _run_self_test(manifest: list[dict[str, Any]]) -> dict[str, Any]:
