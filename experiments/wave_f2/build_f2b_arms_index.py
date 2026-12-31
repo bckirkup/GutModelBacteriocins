@@ -38,35 +38,56 @@ def condition_and_seed(arm_id: str, fallback_seed: int) -> tuple[str, int]:
     return arm_id, fallback_seed
 
 
-def find_lean_snapshot(arm_root: Path, arm_id: str) -> Path | None:
-    candidates = sorted(arm_root.glob(f"attempt_*/{arm_id}_lean_snapshot.h5"))
-    if candidates:
-        # Later attempts supersede earlier ones (retries restart from step 0).
-        return candidates[-1]
-    nested = sorted(arm_root.glob(f"attempt_*/**/{arm_id}_lean_snapshot.h5"))
-    return nested[-1] if nested else None
+def final_attempt_dir(row: dict[str, Any], arm_root: Path) -> Path | None:
+    """Resolve the one attempt directory the final layer2 manifest certifies.
+
+    Never glob across attempts: retries restart from step 0 and earlier attempt
+    directories (or files left by a different launch reusing the output
+    directory) are stale evidence, not fallbacks.
+    """
+    manifest_path = row.get("layer2_manifest_path")
+    if not manifest_path:
+        return None
+    try:
+        manifest = json.loads(Path(str(manifest_path)).read_text(encoding="utf-8"))
+        attempt = int(manifest["attempt"])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        return None
+    if attempt < 1:
+        return None
+    candidate = arm_root / f"attempt_{attempt}"
+    return candidate if candidate.is_dir() else None
 
 
-def load_conservation_fields(arm_root: Path, arm_id: str) -> dict[str, Any]:
-    """Read completion/conservation fields from the arm's provenance artifact if present."""
-    for prov in sorted(arm_root.glob(f"attempt_*/{arm_id}_prov.json"))[::-1]:
-        try:
-            payload = json.loads(prov.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        out: dict[str, Any] = {}
-        if "termination_reason_code" in payload:
-            out["termination_reason_code"] = payload["termination_reason_code"]
-        if "negative_o2_excursions" in payload:
-            out["negative_o2_excursions"] = payload["negative_o2_excursions"]
-        if "all_species_clip_to_flux_max" in payload:
-            out["all_species_clip_to_flux_max"] = payload["all_species_clip_to_flux_max"]
-        if out:
-            return out
-    return {}
+def load_conservation_fields(attempt_dir: Path, arm_id: str) -> dict[str, Any]:
+    """Read completion/conservation fields from the arm's provenance artifact.
+
+    Fails closed on horizon evidence: a truncated run (early population stop,
+    closure violation, incomplete unknown) exits 0 at Batch level yet must not
+    be scored as a completed microscopy arm.
+    """
+    prov = attempt_dir / f"{arm_id}_prov.json"
+    if not prov.is_file():
+        raise ValueError(f"missing provenance artifact {prov}")
+    try:
+        payload = json.loads(prov.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"unreadable provenance artifact {prov}: {exc}") from exc
+    cause = str(payload.get("termination_cause", ""))
+    if cause != "horizon_reached":
+        raise ValueError(f"termination_cause={cause!r} != 'horizon_reached'")
+    if payload.get("ledger_closed") is not True:
+        raise ValueError("provenance ledger_closed is not true")
+    out: dict[str, Any] = {"termination_cause": cause}
+    for key in ("termination_reason_code", "negative_o2_excursions", "all_species_clip_to_flux_max"):
+        if key in payload:
+            out[key] = payload[key]
+    return out
 
 
-def build_arms_index(collection: dict[str, Any], output_dir: Path) -> list[dict[str, Any]]:
+def build_arms_index(
+    collection: dict[str, Any], output_dir: Path
+) -> tuple[list[dict[str, Any]], list[str]]:
     del output_dir  # artifact roots are recorded absolutely in the collection
     records: list[dict[str, Any]] = []
     failures: list[str] = []
@@ -80,9 +101,18 @@ def build_arms_index(collection: dict[str, Any], output_dir: Path) -> list[dict[
             failures.append(f"{arm_id}: layer2 provenance failures {row['layer2_provenance_failures']}")
             continue
         arm_root = Path(str(row.get("layer2_artifact_root")))
-        snapshot = find_lean_snapshot(arm_root, arm_id)
-        if snapshot is None:
-            failures.append(f"{arm_id}: no lean snapshot artifact under {arm_root}")
+        attempt_dir = final_attempt_dir(row, arm_root)
+        if attempt_dir is None:
+            failures.append(f"{arm_id}: cannot resolve manifest-certified attempt dir under {arm_root}")
+            continue
+        snapshot = attempt_dir / f"{arm_id}_lean_snapshot.h5"
+        if not snapshot.is_file():
+            failures.append(f"{arm_id}: no lean snapshot artifact at {snapshot}")
+            continue
+        try:
+            conservation = load_conservation_fields(attempt_dir, arm_id)
+        except ValueError as exc:
+            failures.append(f"{arm_id}: {exc}")
             continue
         condition, cond_seed = condition_and_seed(arm_id, index)
         record: dict[str, Any] = {
@@ -91,11 +121,9 @@ def build_arms_index(collection: dict[str, Any], output_dir: Path) -> list[dict[
             "seed": cond_seed,
             "snapshot_path": str(snapshot),
         }
-        record.update(load_conservation_fields(arm_root, arm_id))
+        record.update(conservation)
         records.append(record)
-    if failures:
-        raise ValueError("F2b arms-index build failed closed: " + "; ".join(failures[:8]))
-    return records
+    return records, failures
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -103,20 +131,29 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--collection", required=True, help="batch_ops collection JSON")
     parser.add_argument("--output-dir", required=True, help="batch_ops collection output directory")
     parser.add_argument("--output", required=True, help="arms-index JSON output path")
+    parser.add_argument(
+        "--allow-exclusions",
+        action="store_true",
+        help="emit a partial index with a disclosed exclusions list instead of failing closed",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
-    records = build_arms_index(collection, Path(args.output_dir))
+    records, exclusions = build_arms_index(collection, Path(args.output_dir))
+    if exclusions and not args.allow_exclusions:
+        raise ValueError("F2b arms-index build failed closed: " + "; ".join(exclusions[:8]))
     payload = {"schema": "wave_f2b_arms_index_v1", "arms": records}
+    if exclusions:
+        payload["exclusions"] = sorted(exclusions)
     write_text_file(
         Path(args.output),
         json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
         allow_external=True,
     )
-    print(json.dumps({"arms": len(records)}))
+    print(json.dumps({"arms": len(records), "exclusions": len(exclusions)}))
     return 0
 
 

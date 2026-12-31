@@ -1096,7 +1096,9 @@ def validate_layer2_execution_metadata(
         "gpu_enabled": False,
         "backend": "host",
         "binary_sha256": str(
-            sub_record.get("expected_binary_sha256") or LAYER2_WRAPPER_BINARY_SHA256
+            (sub_record.get("collect_provenance_overrides") or {}).get("expected_binary_sha256")
+            or sub_record.get("expected_binary_sha256")
+            or LAYER2_WRAPPER_BINARY_SHA256
         ).lower(),
         "execution_sha": str(sub_record.get("execution_sha")),
         "exit_code": 0,
@@ -1116,12 +1118,26 @@ def validate_layer2_execution_metadata(
         _repository, digest = parse_canonical_ecr_image(image)
         if metadata.get("image_digest") != digest:
             failures.append(f"execution metadata image_digest={metadata.get('image_digest')!r} != {digest!r}")
-        try:
-            parse_canonical_ecr_image(str(metadata.get("base_image") or ""))
-        except (TypeError, ValueError):
-            failures.append(
-                f"execution metadata base_image={metadata.get('base_image')!r} is not a digest-only ECR image"
-            )
+        expected_base = str(
+            (sub_record.get("collect_provenance_overrides") or {}).get("expected_base_image") or ""
+        )
+        if expected_base:
+            # Release-chain override: the promoted wrapper was retagged without
+            # rebuilding, so it records the base reference it was built from
+            # (a tag), not a digest-only ECR URI. Exact-equality against the
+            # release receipt's recorded base reference is the fail-closed
+            # check; the base binary itself is pinned by binary_sha256 above.
+            if str(metadata.get("base_image") or "") != expected_base:
+                failures.append(
+                    f"execution metadata base_image={metadata.get('base_image')!r} != expected {expected_base!r}"
+                )
+        else:
+            try:
+                parse_canonical_ecr_image(str(metadata.get("base_image") or ""))
+            except (TypeError, ValueError):
+                failures.append(
+                    f"execution metadata base_image={metadata.get('base_image')!r} is not a digest-only ECR image"
+                )
     expected_patch = sub_record.get("patch_table_v2")
     actual_patch = metadata.get("patch_table_v2")
     if expected_patch is None:
@@ -1433,6 +1449,17 @@ def collect_records(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict
     all_records: list[dict[str, Any]] = []
     failures: list[str] = []
     summaries: dict[str, Any] = {}
+    overrides: dict[str, str] = {}
+    if getattr(args, "expected_binary_sha256", None):
+        overrides["expected_binary_sha256"] = str(args.expected_binary_sha256).lower()
+    if getattr(args, "expected_base_image", None):
+        overrides["expected_base_image"] = str(args.expected_base_image)
+    if overrides:
+        # Collect-time provenance intent repair: the overrides are applied to
+        # in-memory copies only and disclosed in the collection JSON; the
+        # launch record on disk is never rewritten.
+        for sub in launch.get("sub_waves", []):
+            sub["collect_provenance_overrides"] = dict(overrides)
     for sub_record in bounded_launch_sub_waves(launch):
         summary, rows, subwave_failures = collect_sub_wave(
             batch, s3, args, output_dir, sub_record, repair_entries
@@ -1618,6 +1645,16 @@ def build_parser() -> argparse.ArgumentParser:
     collect.add_argument("--output-dir", required=True)
     collect.add_argument("--status-only", action="store_true")
     collect.add_argument("--require-complete", action="store_true")
+    collect.add_argument(
+        "--expected-binary-sha256",
+        default=None,
+        help="collect-time provenance override for the executed binary pin (disclosed in the collection JSON)",
+    )
+    collect.add_argument(
+        "--expected-base-image",
+        default=None,
+        help="collect-time override requiring exact base_image equality instead of digest-only form",
+    )
     readout = subparsers.add_parser("readout-canary", help="evaluate collected canary completion")
     readout.add_argument("--collection", required=True)
     readout.add_argument("--expected-arms", type=int, required=True)
