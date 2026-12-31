@@ -264,7 +264,18 @@ def load_post_wave_f1_t_unit_patch(
         raise TypeError("Post-Wave-F1 t_unit_patch artifact must be a JSON object")
 
     status = str(payload.get("t_unit_recalibration_status", ""))
-    if status != POST_WAVE_F1_CALIBRATED_STATUS:
+    if status == SCHEMA_V2_CALIBRATED_STATUS:
+        # Locked-table injection form: the artifact already carries the
+        # Schema v2 status; the Wave-F1 lineage must be disclosed in the
+        # separate provenance key or the recalibration chain is unverifiable.
+        source_status = str(payload.get("t_unit_wave_f1_source_status", ""))
+        if source_status != POST_WAVE_F1_CALIBRATED_STATUS:
+            raise ValueError(
+                f"t_unit_patch artifact carrying {SCHEMA_V2_CALIBRATED_STATUS!r} "
+                f"must disclose t_unit_wave_f1_source_status="
+                f"{POST_WAVE_F1_CALIBRATED_STATUS!r}, got {source_status!r}"
+            )
+    elif status != POST_WAVE_F1_CALIBRATED_STATUS:
         raise ValueError(
             f"t_unit_patch artifact must carry t_unit_recalibration_status="
             f"{POST_WAVE_F1_CALIBRATED_STATUS!r}, got {status!r}"
