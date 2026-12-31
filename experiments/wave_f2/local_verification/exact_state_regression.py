@@ -972,6 +972,53 @@ def restart_counter_continuity(
     return continuity
 
 
+
+def delivery_isolation_row(
+    *,
+    baseline_binary: Path,
+    candidate_binary: Path,
+    baseline_digest_tool: Path | None,
+    candidate_digest_tool: Path | None,
+    workdir: Path,
+) -> dict[str, Any]:
+    """Positive non-interference evidence for the post-#655 delivery divergence.
+
+    With uptake_limit=none the archival and candidate images must remain bitwise
+    identical, isolating the intentional delivery numerics correction as the sole
+    divergence source in delivery-active fixtures.  Mandatory whenever postfix
+    verification mode waives archival bitwise parity for a delivery-active fixture.
+    """
+    cfg = fixture_f1a()
+    cfg["metabolism.uptake_limit"] = "none"
+    # With uptake disabled the strict-zero reaction-clip closure gate trips on
+    # denormal-scale clip noise (4e-20 mol) at step 3 in BOTH images identically.
+    # The isolation test measures FP-numerics parity over the full 300 steps, so
+    # the orthogonal closure gate is disabled exactly as fixture_f2a already does;
+    # both binaries still execute the byte-identical config.
+    cfg.pop("closure.enforce_reaction_clip", None)
+    baseline = run_binary(
+        baseline_binary,
+        cfg,
+        workdir / "baseline_uptake_none",
+        np=1,
+        digest_tool=baseline_digest_tool,
+    )
+    candidate = run_binary(
+        candidate_binary,
+        copy.deepcopy(cfg),
+        workdir / "candidate_uptake_none",
+        np=1,
+        digest_tool=candidate_digest_tool,
+    )
+    return compare_pair(
+        fixture="f1a_col01_cpu",
+        label="f1a_uptake_none_delivery_isolation",
+        baseline=baseline,
+        candidate=candidate,
+        expectation="exact state equality with delivery uptake disabled",
+    )
+
+
 def compare_restart_split(
     *,
     fixture: str,
@@ -1381,6 +1428,25 @@ def main() -> int:
             provenance=provenance,
         ))
         print(f"[exact-regression] completed {name}", flush=True)
+
+    if args.postfix_verification_mode and "f1a_col01_cpu" in selected:
+        # The delivery waiver in run_fixture is only sound with positive
+        # non-interference evidence; every postfix-mode run that includes the
+        # delivery-active f1a fixture must carry the isolation supplement.
+        print("[exact-regression] running f1a delivery-isolation supplement", flush=True)
+        all_results.append(delivery_isolation_row(
+            baseline_binary=baseline_binary,
+            candidate_binary=candidate_binary,
+            baseline_digest_tool=baseline_digest_tool,
+            candidate_digest_tool=candidate_digest_tool,
+            workdir=workdir / "delivery_isolation",
+        ))
+        write_json(args.ledger, ledger_document(
+            all_results,
+            started,
+            cuda_pending=True,
+            provenance=provenance,
+        ))
 
     ledger = ledger_document(
         all_results,
