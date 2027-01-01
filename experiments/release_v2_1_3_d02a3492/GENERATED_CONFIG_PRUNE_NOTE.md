@@ -1,0 +1,3 @@
+# Generated-config prune note
+
+This PR retains the 80 canary `F2c_b4_v2_paired` arm configs and every generated sub-wave manifest/index. The unlaunched per-arm config trees for the other 738 arms were pruned after commit because those arrays were never submitted; they are byte-for-byte reproducible by rerunning the production manifest-generation commands recorded in the session from clean `main` at `d02a34923687a4f6242db8274d37f66fa8b740fa` with the same release digest and handoff pins. This avoids committing hundreds of never-executed config files while preserving the exact manifest-level arm inventory, config SHA-256 pins, prelaunch evidence, and all canary inputs.
