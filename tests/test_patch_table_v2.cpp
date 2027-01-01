@@ -18,6 +18,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -773,26 +774,204 @@ void test_measured_colicin_t_unit_survives_override() {
       PatchTableV2::kReferenceAcidInhibition,
       PatchTableV2::kReferenceOxygenPresetHash);
 
-  // At load, the measured knot initializes T_unit from its measured stat.
+  // At load, the measured knot initializes T_unit from its measured stat and
+  // unmeasured knots in the same (stratum, oxygen_regime) clamp monotonically
+  // to the nearest measured knot.
   const PatchTableEntryV2 measured_before = table.lookup(
       0.25, OxygenRegime::Anoxic, GeometryStratum::Crypt);
   assert(std::abs(measured_before.T_unit_patch_mol_m3 - kMeasuredTUnit) <
          1e-12 * kMeasuredTUnit);
+  const PatchTableEntryV2 clamped_before = table.lookup(
+      1.0, OxygenRegime::Anoxic, GeometryStratum::Crypt);
+  assert(std::abs(clamped_before.T_unit_patch_mol_m3 - kMeasuredTUnit) <
+         1e-12 * kMeasuredTUnit);
 
-  // The mandatory config injection must not clobber the measured knot,
-  // while unmeasured knots still receive the injected global fallback.
+  // The mandatory config injection must not clobber the measured knot or
+  // introduce a discontinuous jump inside a regime with measured knots,
+  // while regimes with zero measured knots still receive the injected global
+  // scalar fallback.
   table.override_t_unit_patch(kInjectedTUnit,
                               TUnitRecalibrationStatus::CalibratedPostTrackD);
   const PatchTableEntryV2 measured_after = table.lookup(
       0.25, OxygenRegime::Anoxic, GeometryStratum::Crypt);
   assert(std::abs(measured_after.T_unit_patch_mol_m3 - kMeasuredTUnit) <
          1e-12 * kMeasuredTUnit);
-  const PatchTableEntryV2 unmeasured_after = table.lookup(
+  const PatchTableEntryV2 clamped_after = table.lookup(
       1.0, OxygenRegime::Anoxic, GeometryStratum::Crypt);
-  assert(std::abs(unmeasured_after.T_unit_patch_mol_m3 - kInjectedTUnit) <
+  assert(std::abs(clamped_after.T_unit_patch_mol_m3 - kMeasuredTUnit) <
+         1e-12 * kMeasuredTUnit);
+  const PatchTableEntryV2 fallback_regime_after = table.lookup(
+      1.0, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+  assert(std::abs(fallback_regime_after.T_unit_patch_mol_m3 - kInjectedTUnit) <
          1e-12 * kInjectedTUnit);
   assert(table.colicin_defaults().T_unit_patch_mol_m3 == kInjectedTUnit);
   std::cout << "[PASS] MeasuredColicinTUnitSurvivesOverride\n";
+}
+
+void test_monotone_nearest_measured_knot_clamping_and_wave_f4_status() {
+  constexpr double kFallbackTUnit = 1.4370106621732902e-8;
+  constexpr double kS05 = 6.142037688e-9;
+  constexpr double kS10 = 1.065262187e-8;
+  constexpr double kS20 = 1.690133826e-8;
+  std::string json = PatchTableV2::make_reference_json_for_tests(kFallbackTUnit);
+
+  // Switch prophage_recalibration_status to CALIBRATED_POST_WAVE_F4 and attach
+  // biosafety_scope_boundaries at root to validate Schema v2 / C++ alignment.
+  json = replace_once(
+      json,
+      R"("prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION")",
+      R"("prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4")");
+  const std::size_t last_brace = json.rfind('}');
+  assert(last_brace != std::string::npos);
+  json.insert(
+      last_brace,
+      R"(,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "transduction_modeled": false,
+    "orthogonal_kill_switch_required": true
+  }
+)");
+
+  // Inject measured colicin_t_unit_mol_m3 knots at s in {0.5, 1.0, 2.0} inside
+  // the (Crypt, tissue_robin_healthy_dtn) block only.
+  const std::size_t block_pos = json.find(R"("oxygen_regime": "tissue_robin_healthy_dtn")");
+  assert(block_pos != std::string::npos);
+  auto inject_measured_knot = [&](double supply_mult, const char* mean_literal,
+                                  const char* sd_literal) {
+    std::ostringstream needle;
+    needle << R"("supply_mult": )" << supply_mult;
+    const std::size_t knot_pos = json.find(needle.str(), block_pos);
+    assert(knot_pos != std::string::npos);
+    const std::string neg_anchor = R"(          "negative_o2_excursions": 0)";
+    const std::size_t neg_pos = json.find(neg_anchor, knot_pos);
+    assert(neg_pos != std::string::npos);
+    std::ostringstream replacement;
+    replacement << R"(          "colicin_t_unit_mol_m3": {"mean": )" << mean_literal
+                << R"(, "sd": )" << sd_literal << R"(, "n": 10},)" << "\n"
+                << neg_anchor;
+    json.replace(neg_pos, neg_anchor.size(), replacement.str());
+  };
+  inject_measured_knot(0.5, "6.142037688e-9", "1.081151951e-9");
+  inject_measured_knot(1.0, "1.065262187e-8", "1.169498779e-9");
+  inject_measured_knot(2.0, "1.690133826e-8", "2.719555176e-9");
+
+  PatchTableV2 table = PatchTableV2::load_from_json_string(
+      json, PatchTableV2::kReferenceYieldCarbon,
+      PatchTableV2::kReferenceAcidInhibition,
+      PatchTableV2::kReferenceOxygenPresetHash);
+
+  assert(table.colicin_defaults().prophage_recalibration_status ==
+         gutibm::interfaces_v2::ProphageRecalibrationStatus::CalibratedPostWaveF4);
+  assert(table.biosafety_scope_boundaries().has_value());
+  assert(table.biosafety_scope_boundaries()->conjugation_modeled == 0);
+  assert(!table.biosafety_scope_boundaries()->transduction_modeled);
+  assert(table.biosafety_scope_boundaries()->orthogonal_kill_switch_required);
+
+  // Verify monotone nearest-measured-knot clamping: zero inversions over
+  // s in [0.25, 4.0], no 2.34x upward jump at s = 0.25, and exact-knot stat
+  // preservation at s = 0.5 while unmeasured boundary s = 0.25 keeps nullopt.
+  const PatchTableEntryV2 e_025 = table.lookup(
+      0.25, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+  const PatchTableEntryV2 e_050 = table.lookup(
+      0.5, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+  const PatchTableEntryV2 e_100 = table.lookup(
+      1.0, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+  const PatchTableEntryV2 e_200 = table.lookup(
+      2.0, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+  const PatchTableEntryV2 e_400 = table.lookup(
+      4.0, OxygenRegime::TissueRobinHealthy, GeometryStratum::Crypt);
+
+  assert(std::abs(e_025.T_unit_patch_mol_m3 - kS05) < 1e-12 * kS05);
+  assert(!e_025.colicin_t_unit_stat.has_value());
+  assert(std::abs(e_050.T_unit_patch_mol_m3 - kS05) < 1e-12 * kS05);
+  assert(e_050.colicin_t_unit_stat.has_value());
+  assert(std::abs(e_100.T_unit_patch_mol_m3 - kS10) < 1e-12 * kS10);
+  assert(std::abs(e_200.T_unit_patch_mol_m3 - kS20) < 1e-12 * kS20);
+  assert(std::abs(e_400.T_unit_patch_mol_m3 - kS20) < 1e-12 * kS20);
+  assert(!e_400.colicin_t_unit_stat.has_value());
+
+  int inversions = 0;
+  double prev_t = -1.0;
+  for (int i = 0; i <= 100; ++i) {
+    const double frac = static_cast<double>(i) / 100.0;
+    const double s = 0.25 * std::pow(16.0, frac);  // 0.25 .. 4.0 log-spaced
+    const double t = table
+                         .lookup(s, OxygenRegime::TissueRobinHealthy,
+                                 GeometryStratum::Crypt)
+                         .T_unit_patch_mol_m3;
+    if (prev_t > 0.0 && t + 1e-18 < prev_t) {
+      ++inversions;
+    }
+    prev_t = t;
+  }
+  assert(inversions == 0);
+
+  // Oxygen regimes with zero measured colicin knots retain clean scalar
+  // fallback across the full supply axis.
+  const double parsed_fallback = table.colicin_defaults().T_unit_patch_mol_m3;
+  assert(std::abs(parsed_fallback - kFallbackTUnit) < 1e-5 * kFallbackTUnit);
+  for (const OxygenRegime fallback_o2 :
+       {OxygenRegime::Anoxic, OxygenRegime::TissueRobinAntibiotic,
+        OxygenRegime::TissueRobinInflamed}) {
+    for (const double s : {0.25, 0.5, 1.0, 2.0, 4.0}) {
+      const double t =
+          table.lookup(s, fallback_o2, GeometryStratum::Crypt).T_unit_patch_mol_m3;
+      assert(std::abs(t - parsed_fallback) < 1e-12 * parsed_fallback);
+    }
+  }
+
+  // Monte Carlo replicate preserves nearest-measured-knot boundary clamping.
+  const PatchTableV2 rep = table.sample_mc_replicate(42ULL);
+  const double rep_025 = rep.lookup(0.25, OxygenRegime::TissueRobinHealthy,
+                                    GeometryStratum::Crypt)
+                             .T_unit_patch_mol_m3;
+  const double rep_050 = rep.lookup(0.5, OxygenRegime::TissueRobinHealthy,
+                                    GeometryStratum::Crypt)
+                             .T_unit_patch_mol_m3;
+  const double rep_200 = rep.lookup(2.0, OxygenRegime::TissueRobinHealthy,
+                                    GeometryStratum::Crypt)
+                             .T_unit_patch_mol_m3;
+  const double rep_400 = rep.lookup(4.0, OxygenRegime::TissueRobinHealthy,
+                                    GeometryStratum::Crypt)
+                             .T_unit_patch_mol_m3;
+  assert(std::abs(rep_025 - rep_050) < 1e-12 * rep_050);
+  assert(std::abs(rep_400 - rep_200) < 1e-12 * rep_200);
+
+  // When running from the source tree, also load and verify the canonical
+  // promoted data/patch_table_v2_locked.json directly.
+  const std::filesystem::path locked_path =
+      std::filesystem::path(__FILE__).parent_path().parent_path() / "data" /
+      "patch_table_v2_locked.json";
+  if (std::filesystem::exists(locked_path)) {
+    const PatchTableV2 locked = PatchTableV2::load_and_verify(
+        locked_path.string(), PatchTableV2::kReferenceYieldCarbon,
+        /*runtime_acid_inhibition_enabled=*/false,
+        PatchTableV2::kReferenceOxygenPresetHash);
+    assert(locked.colicin_defaults().prophage_recalibration_status ==
+           gutibm::interfaces_v2::ProphageRecalibrationStatus::CalibratedPostWaveF4);
+    assert(locked.biosafety_scope_boundaries().has_value());
+    assert(locked.biosafety_scope_boundaries()->conjugation_modeled == 0);
+    assert(!locked.biosafety_scope_boundaries()->transduction_modeled);
+    assert(locked.biosafety_scope_boundaries()->orthogonal_kill_switch_required);
+    for (const GeometryStratum st :
+         {GeometryStratum::Crypt, GeometryStratum::ExposedProximal,
+          GeometryStratum::ExposedDistal}) {
+      double prev_locked_t = -1.0;
+      for (int i = 0; i <= 100; ++i) {
+        const double s = 0.25 * std::pow(16.0, static_cast<double>(i) / 100.0);
+        const double t =
+            locked.lookup(s, OxygenRegime::TissueRobinHealthy, st)
+                .T_unit_patch_mol_m3;
+        if (prev_locked_t > 0.0) {
+          assert(t + 1e-18 >= prev_locked_t);
+        }
+        prev_locked_t = t;
+      }
+    }
+  }
+
+  std::cout << "[PASS] MonotoneNearestMeasuredKnotClampingAndWaveF4Status\n";
 }
 
 int main(int argc, char** argv) {
@@ -813,6 +992,7 @@ int main(int argc, char** argv) {
   test_ws2a_v2_receptor_kernel_and_unified_w_wash();
   test_heldout_zero_mean_and_inv_a2_recompute();
   test_measured_colicin_t_unit_survives_override();
+  test_monotone_nearest_measured_knot_clamping_and_wave_f4_status();
   std::cout << "All PatchTableV2 tests passed.\n";
   return 0;
 }

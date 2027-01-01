@@ -735,6 +735,7 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
       "max_all_species_clip_to_flux_ratio",
       "wave_f0_signed_pass",
       "acid_inhibition_enabled",
+      "split_campaign_provenance",
   };
   reject_unknown_keys(prov_obj, kAllowedProvKeys, "provenance");
 
@@ -914,6 +915,37 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
   } else {
     prov.acid_inhibition_enabled = true;
     prov.has_acid_inhibition_enabled = false;
+  }
+
+  if (auto it = prov_obj.find("split_campaign_provenance"); it != prov_obj.end()) {
+    const JsonObject& split =
+        it->second.as_object("provenance.split_campaign_provenance");
+    static const KeySet kSplitKeys = {
+        "demographic_knots", "colicin_kernel_knots", "note"};
+    reject_unknown_keys(split, kSplitKeys, "provenance.split_campaign_provenance");
+    static const KeySet kCampaignKeys = {
+        "release_version", "ecr_archival_tag", "gutibm_git_sha",
+        "generated_utc", "scope"};
+    for (const char* sub_key : {"demographic_knots", "colicin_kernel_knots"}) {
+      const JsonObject& sub =
+          require_field(split, sub_key, "provenance.split_campaign_provenance")
+              .as_object(sub_key);
+      reject_unknown_keys(sub, kCampaignKeys,
+                          std::string("provenance.split_campaign_provenance.") + sub_key);
+      const std::string& sha =
+          require_field(sub, "gutibm_git_sha", sub_key).as_string("gutibm_git_sha");
+      if (!is_valid_git_sha(sha)) {
+        throw ConfigError(std::string("PatchTableV2: invalid split_campaign_provenance.") +
+                          sub_key + ".gutibm_git_sha");
+      }
+      (void)require_field(sub, "release_version", sub_key).as_string("release_version");
+      (void)require_field(sub, "ecr_archival_tag", sub_key).as_string("ecr_archival_tag");
+      (void)require_field(sub, "generated_utc", sub_key).as_string("generated_utc");
+      (void)require_field(sub, "scope", sub_key).as_string("scope");
+    }
+    if (auto note_it = split.find("note"); note_it != split.end()) {
+      (void)note_it->second.as_string("provenance.split_campaign_provenance.note");
+    }
   }
   return prov;
 }
@@ -1281,6 +1313,9 @@ ColicinKernelDefaultsV2 parse_v2_colicin_and_prophage_binding(
       "mucus_retardation_by_region",
       "rho_half_colicin_per_mm2",
       "hill_exponent",
+      "prophage_handoff_provenance",
+      "group_b_fepa_quarantine",
+      "colicin_t_unit_regime_policy",
   };
   reject_unknown_keys(obj, kAllowedKeys, "colicin_and_prophage_binding");
 
@@ -1411,7 +1446,123 @@ ColicinKernelDefaultsV2 parse_v2_colicin_and_prophage_binding(
       require_field(obj, "hill_exponent", "colicin_and_prophage_binding")
           .as_number("hill_exponent");
   require_non_negative(defaults.hill_exponent, "hill_exponent");
+
+  if (auto it = obj.find("prophage_handoff_provenance"); it != obj.end()) {
+    const JsonObject& hp =
+        it->second.as_object("colicin_and_prophage_binding.prophage_handoff_provenance");
+    static const KeySet kHpKeys = {
+        "handoff_artifact",
+        "schema_version",
+        "status",
+        "statistical_tier",
+        "upstream_git_sha",
+        "ecr_image",
+        "h_spont_per_s",
+        "h_nuclease_1pM_per_s",
+        "h_nuclease_1uM_per_s",
+        "h_total_1pM_per_s",
+        "h_total_1uM_per_s",
+        "b12_shielding_attenuation",
+        "n_1pM",
+        "n_1uM",
+    };
+    reject_unknown_keys(
+        hp, kHpKeys, "colicin_and_prophage_binding.prophage_handoff_provenance");
+    (void)require_field(hp, "handoff_artifact", "prophage_handoff_provenance")
+        .as_string("handoff_artifact");
+    const std::string& hp_status =
+        require_field(hp, "status", "prophage_handoff_provenance").as_string("status");
+    if (!interfaces_v2::prophage_recalibration_status_from_string(hp_status).has_value()) {
+      throw ConfigError(
+          "PatchTableV2: invalid prophage_handoff_provenance.status '" + hp_status + "'");
+    }
+  }
+
+  if (auto it = obj.find("group_b_fepa_quarantine"); it != obj.end()) {
+    const JsonObject& q =
+        it->second.as_object("colicin_and_prophage_binding.group_b_fepa_quarantine");
+    static const KeySet kQKeys = {
+        "status",
+        "advisory_id",
+        "benchmark_id",
+        "parameter",
+        "locked_value_mol_m3",
+        "literature_kd_range_mol_m3",
+        "literature_reference",
+        "rationale",
+    };
+    reject_unknown_keys(
+        q, kQKeys, "colicin_and_prophage_binding.group_b_fepa_quarantine");
+    (void)require_field(q, "status", "group_b_fepa_quarantine").as_string("status");
+    (void)require_field(q, "advisory_id", "group_b_fepa_quarantine").as_string("advisory_id");
+    (void)require_field(q, "benchmark_id", "group_b_fepa_quarantine").as_string("benchmark_id");
+    (void)require_field(q, "parameter", "group_b_fepa_quarantine").as_string("parameter");
+    require_approx_const(
+        require_field(q, "locked_value_mol_m3", "group_b_fepa_quarantine")
+            .as_number("locked_value_mol_m3"),
+        2.0e-6, "group_b_fepa_quarantine.locked_value_mol_m3");
+  }
+
+  if (auto it = obj.find("colicin_t_unit_regime_policy"); it != obj.end()) {
+    const JsonObject& pol =
+        it->second.as_object("colicin_and_prophage_binding.colicin_t_unit_regime_policy");
+    static const KeySet kPolKeys = {
+        "measured_regimes",
+        "measured_supply_knots",
+        "boundary_clamping_policy",
+        "scalar_fallback_regimes",
+        "scalar_fallback_t_unit_mol_m3",
+        "disclosure",
+    };
+    reject_unknown_keys(
+        pol, kPolKeys, "colicin_and_prophage_binding.colicin_t_unit_regime_policy");
+    (void)require_field(pol, "boundary_clamping_policy", "colicin_t_unit_regime_policy")
+        .as_string("boundary_clamping_policy");
+    require_positive(
+        require_field(pol, "scalar_fallback_t_unit_mol_m3", "colicin_t_unit_regime_policy")
+            .as_number("scalar_fallback_t_unit_mol_m3"),
+        "colicin_t_unit_regime_policy.scalar_fallback_t_unit_mol_m3");
+  }
+
   return defaults;
+}
+
+std::optional<BiosafetyScopeBoundariesV2> parse_v2_biosafety_scope_boundaries(
+    const JsonObject& root_obj) {
+  auto it = root_obj.find("biosafety_scope_boundaries");
+  if (it == root_obj.end()) {
+    return std::nullopt;
+  }
+  const JsonObject& obj = it->second.as_object("biosafety_scope_boundaries");
+  static const KeySet kAllowedKeys = {
+      "conjugation_modeled",
+      "transduction_modeled",
+      "orthogonal_kill_switch_required",
+  };
+  reject_unknown_keys(obj, kAllowedKeys, "biosafety_scope_boundaries");
+  BiosafetyScopeBoundariesV2 bounds;
+  bounds.conjugation_modeled =
+      require_field(obj, "conjugation_modeled", "biosafety_scope_boundaries")
+          .as_int("conjugation_modeled");
+  if (bounds.conjugation_modeled != 0) {
+    throw ConfigError(
+        "PatchTableV2: biosafety_scope_boundaries.conjugation_modeled must be 0");
+  }
+  bounds.transduction_modeled =
+      require_field(obj, "transduction_modeled", "biosafety_scope_boundaries")
+          .as_bool("transduction_modeled");
+  if (bounds.transduction_modeled) {
+    throw ConfigError(
+        "PatchTableV2: biosafety_scope_boundaries.transduction_modeled must be false");
+  }
+  bounds.orthogonal_kill_switch_required =
+      require_field(obj, "orthogonal_kill_switch_required", "biosafety_scope_boundaries")
+          .as_bool("orthogonal_kill_switch_required");
+  if (!bounds.orthogonal_kill_switch_required) {
+    throw ConfigError(
+        "PatchTableV2: biosafety_scope_boundaries.orthogonal_kill_switch_required must be true");
+  }
+  return bounds;
 }
 
 UncertaintyPropagationV2 parse_v2_uncertainty_propagation(
@@ -2377,6 +2528,7 @@ PatchTableV2 PatchTableV2::load_from_json_string(
       "strata",
       "validation_knots",
       "validation_summary",
+      "biosafety_scope_boundaries",
   };
   reject_unknown_keys(root_obj, kAllowedV2RootKeys, "root");
 
@@ -2388,6 +2540,7 @@ PatchTableV2 PatchTableV2::load_from_json_string(
   parse_v2_acid_inhibition_contract(root_obj, table.provenance_);
   table.colicin_defaults_ = parse_v2_colicin_and_prophage_binding(root_obj);
   table.uncertainty_ = parse_v2_uncertainty_propagation(root_obj);
+  table.biosafety_scope_boundaries_ = parse_v2_biosafety_scope_boundaries(root_obj);
 
   verify_runtime_provenance(table.provenance_,
                             runtime_yield_carbon,
@@ -2593,6 +2746,11 @@ PatchTableV2 PatchTableV2::load_from_json_string(
       }
     }
   }
+
+  // Monotonically clamp unmeasured boundary supply knots within any
+  // (stratum, oxygen_regime) that has measured colicin_t_unit_mol_m3 knots,
+  // eliminating discontinuous jumps back to the scalar fallback (ADV-051).
+  table.clamp_unmeasured_colicin_t_unit_knots();
 
   // ── Parse & independently verify held-out midpoint validation_knots ──────
   const JsonArray& val_arr =
@@ -3163,7 +3321,76 @@ PatchTableV2 PatchTableV2::sample_mc_replicate(uint64_t seed) const {
       e.T_unit_patch_mol_m3 = t_draw;
     }
   }
+  out.clamp_unmeasured_colicin_t_unit_knots();
   return out;
+}
+
+void PatchTableV2::clamp_unmeasured_colicin_t_unit_knots() {
+  const std::size_t n_supply = supply_axis_.size();
+  if (n_supply == 0 || entries_.empty()) {
+    return;
+  }
+  for (std::size_t g = 0; g < kNumGeometryStrata; ++g) {
+    const auto st = static_cast<GeometryStratum>(g);
+    for (std::size_t o = 0; o < kNumOxygenRegimes; ++o) {
+      const auto o2 = static_cast<OxygenRegime>(o);
+      std::vector<std::size_t> measured_indices;
+      measured_indices.reserve(n_supply);
+      for (std::size_t s = 0; s < n_supply; ++s) {
+        const std::size_t slot = flat_index(st, o2, s);
+        if (!populated_[slot]) continue;
+        const PatchTableEntryV2& entry = entries_[slot];
+        if (entry.colicin_t_unit_stat.has_value() &&
+            std::isfinite(entry.colicin_t_unit_stat->mean) &&
+            entry.colicin_t_unit_stat->mean > 0.0) {
+          measured_indices.push_back(s);
+        }
+      }
+      if (measured_indices.empty()) {
+        // Zero measured colicin knots in this (stratum, oxygen_regime): keep
+        // clean scalar fallback transparently (anoxic, antibiotic_dtn,
+        // inflamed_dtn).
+        continue;
+      }
+      for (std::size_t s = 0; s < n_supply; ++s) {
+        const std::size_t slot = flat_index(st, o2, s);
+        if (!populated_[slot]) continue;
+        PatchTableEntryV2& entry = entries_[slot];
+        if (entry.colicin_t_unit_stat.has_value() &&
+            std::isfinite(entry.colicin_t_unit_stat->mean) &&
+            entry.colicin_t_unit_stat->mean > 0.0) {
+          entry.T_unit_patch_mol_m3 = entry.colicin_t_unit_stat->mean;
+          continue;
+        }
+        if (s < measured_indices.front()) {
+          const std::size_t first_slot = flat_index(st, o2, measured_indices.front());
+          entry.T_unit_patch_mol_m3 =
+              entries_[first_slot].colicin_t_unit_stat->mean;
+        } else if (s > measured_indices.back()) {
+          const std::size_t last_slot = flat_index(st, o2, measured_indices.back());
+          entry.T_unit_patch_mol_m3 =
+              entries_[last_slot].colicin_t_unit_stat->mean;
+        } else {
+          // Interior unmeasured knot between two measured knots: log-linearly
+          // interpolate between the nearest bracketing measured knots so
+          // T_unit(s) stays monotone and continuous.
+          auto hi_it = std::upper_bound(measured_indices.begin(),
+                                        measured_indices.end(), s);
+          const std::size_t m_hi = *hi_it;
+          const std::size_t m_lo = *std::prev(hi_it);
+          const double lx = std::log(supply_axis_[s]);
+          const double lx0 = std::log(supply_axis_[m_lo]);
+          const double lx1 = std::log(supply_axis_[m_hi]);
+          const double w = std::clamp((lx - lx0) / (lx1 - lx0), 0.0, 1.0);
+          const double t0 =
+              entries_[flat_index(st, o2, m_lo)].colicin_t_unit_stat->mean;
+          const double t1 =
+              entries_[flat_index(st, o2, m_hi)].colicin_t_unit_stat->mean;
+          entry.T_unit_patch_mol_m3 = std::max(0.0, std::lerp(t0, t1, w));
+        }
+      }
+    }
+  }
 }
 
 void PatchTableV2::override_t_unit_patch(
@@ -3183,18 +3410,17 @@ void PatchTableV2::override_t_unit_patch(
     if (!populated_[i]) {
       continue;
     }
-    // Measured per-knot colicin_t_unit_mol_m3 knotStats take precedence over
-    // the injected global at their own knots: a validated measurement is
-    // strictly more specific than the fallback injection. parse_knot_stat
-    // already enforces n >= kMinSeedsPerKnotV2 at load, so any present stat
-    // is a validated measurement. Unmeasured knots and the defaults (which
-    // seed interpolation endpoints) still receive the injected value.
     if (entries_[i].colicin_t_unit_stat.has_value() &&
         entries_[i].colicin_t_unit_stat->mean > 0.0) {
       continue;
     }
     entries_[i].T_unit_patch_mol_m3 = t_unit_patch_mol_m3;
   }
+  // Re-apply monotone nearest-measured-knot clamping so regimes containing
+  // measured knots remain monotonically clamped at unmeasured boundary
+  // supplies, while regimes with zero measured knots use the overridden scalar
+  // fallback transparently.
+  clamp_unmeasured_colicin_t_unit_knots();
 }
 
 PatchTableEntryV2 PatchTableV2::lookup(double supply_mult,
@@ -3294,14 +3520,22 @@ PatchTableEntryV2 PatchTableV2::lookup(double supply_mult,
   out.shed_rate_per_s_stat =
       lerp_stat(e0.shed_rate_per_s_stat, e1.shed_rate_per_s_stat);
   out.b_peak_cells_stat = lerp_stat(e0.b_peak_cells_stat, e1.b_peak_cells_stat);
-  if (e0.colicin_t_unit_stat.has_value() && e1.colicin_t_unit_stat.has_value()) {
-    out.colicin_t_unit_stat =
-        lerp_stat(*e0.colicin_t_unit_stat, *e1.colicin_t_unit_stat);
-  }
-  if (e0.colicin_kills_per_sos_stat.has_value() &&
-      e1.colicin_kills_per_sos_stat.has_value()) {
-    out.colicin_kills_per_sos_stat = lerp_stat(
-        *e0.colicin_kills_per_sos_stat, *e1.colicin_kills_per_sos_stat);
+  if (w == 0.0) {
+    out.colicin_t_unit_stat = e0.colicin_t_unit_stat;
+    out.colicin_kills_per_sos_stat = e0.colicin_kills_per_sos_stat;
+  } else if (w == 1.0) {
+    out.colicin_t_unit_stat = e1.colicin_t_unit_stat;
+    out.colicin_kills_per_sos_stat = e1.colicin_kills_per_sos_stat;
+  } else {
+    if (e0.colicin_t_unit_stat.has_value() && e1.colicin_t_unit_stat.has_value()) {
+      out.colicin_t_unit_stat =
+          lerp_stat(*e0.colicin_t_unit_stat, *e1.colicin_t_unit_stat);
+    }
+    if (e0.colicin_kills_per_sos_stat.has_value() &&
+        e1.colicin_kills_per_sos_stat.has_value()) {
+      out.colicin_kills_per_sos_stat = lerp_stat(
+          *e0.colicin_kills_per_sos_stat, *e1.colicin_kills_per_sos_stat);
+    }
   }
   out.T_unit_patch_mol_m3 =
       (std::isfinite(e0.T_unit_patch_mol_m3) &&

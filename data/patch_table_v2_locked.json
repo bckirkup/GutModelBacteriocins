@@ -3,10 +3,10 @@
   "format_version": 4,
   "contract_id": "INTERFACES_V2",
   "provenance": {
-    "gutibm_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
-    "generated_utc": "2026-12-31T11:13:11Z",
+    "gutibm_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+    "generated_utc": "2027-01-01T04:28:58Z",
     "binary_platform": "linux_x86_64_cpu",
-    "ecr_archival_tag": "release-v2.1.0-40da7e09",
+    "ecr_archival_tag": "release-v2.1.1-f648ea04",
     "oxygen_preset_name": "tissue_robin_healthy_dtn",
     "oxygen_preset_hash": "7bfe901346d98657",
     "bio_dt_s": 60.0,
@@ -25,7 +25,24 @@
     "strict_zero_reaction_clip_violations": 0,
     "max_all_species_clip_to_flux_ratio": 0.0,
     "wave_f0_signed_pass": true,
-    "acid_inhibition_enabled": false
+    "acid_inhibition_enabled": false,
+    "split_campaign_provenance": {
+      "demographic_knots": {
+        "release_version": "v2.1.0",
+        "ecr_archival_tag": "release-v2.1.0-40da7e09",
+        "gutibm_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+        "generated_utc": "2026-12-31T11:13:11Z",
+        "scope": "demographic_and_validation_knots_all_4_oxygen_regimes_x_3_strata_n10"
+      },
+      "colicin_kernel_knots": {
+        "release_version": "v2.1.1",
+        "ecr_archival_tag": "release-v2.1.1-f648ea04",
+        "gutibm_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+        "generated_utc": "2027-01-01T04:28:58Z",
+        "scope": "measured_colicin_t_unit_and_kills_per_sos_9_knots_tissue_robin_healthy_dtn_s_0.5_1.0_2.0_n10"
+      },
+      "note": "Promoted table combines v2.1.0 demographic/validation knot records (release-v2.1.0-40da7e09) with v2.1.1 Wave F2 colicin-kernel probe measurements (release-v2.1.1-f648ea04; 90 arms, window [24, 92] h)."
+    }
   },
   "stage0_oxygen_contract": {
     "stage0_lock_status": "LOCKED_WITH_SUBAGENT_6A_PR_S0_2",
@@ -177,7 +194,7 @@
     "cira_kd_lin_feent_mol_m3": 0.0073,
     "cira_linearized_fraction": 0.3,
     "prophage_inducible_hazard_decoupled_from_sos": true,
-    "prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
     "mucus_retardation_by_region": {
       "cecum": 1.5,
       "transverse": 3.5,
@@ -187,7 +204,54 @@
     "rho_half_colicin_per_mm2": 20000.0,
     "hill_exponent": 2.0,
     "t_unit_patch_mol_m3": 1.4370106621732902e-08,
-    "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+    "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D",
+    "prophage_handoff_provenance": {
+      "handoff_artifact": "experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+      "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
+      "status": "CALIBRATED_POST_WAVE_F4",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+      "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "group_b_fepa_quarantine": {
+      "status": "QUARANTINED_GROUP_B",
+      "advisory_id": "ADV-033",
+      "benchmark_id": "WS2A-ColB-FepA",
+      "parameter": "fepa_kd_colb_mol_m3",
+      "locked_value_mol_m3": 2e-06,
+      "literature_kd_range_mol_m3": [
+        2e-08,
+        1.85e-07
+      ],
+      "literature_reference": "Payne et al. 1997, J Biol Chem (DOI: 10.1074/jbc.272.35.21950, PMID: 9268330); ColB-FepA Kd 20-185 nM",
+      "rationale": "fepa_kd_colb_mol_m3 remains const-locked at 2.0e-6 mol/m^3 (2000 nM) for read-only C++ receptor-table parity (cpp_head_fix_receptor_0438578_read_only). Group B benchmark WS2A-ColB-FepA is quarantined (not a primary confirmatory gate) pending FepA Kd recalibration and low-Fe washout resolution (Wave F1a 60 low-Fe arms classified WASHED_OUT_LOW_FE_HIGH_D)."
+    },
+    "colicin_t_unit_regime_policy": {
+      "measured_regimes": [
+        "tissue_robin_healthy_dtn"
+      ],
+      "measured_supply_knots": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "boundary_clamping_policy": "monotone_nearest_measured_knot",
+      "scalar_fallback_regimes": [
+        "anoxic",
+        "tissue_robin_antibiotic_dtn",
+        "tissue_robin_inflamed_dtn"
+      ],
+      "scalar_fallback_t_unit_mol_m3": 1.4370106621732902e-08,
+      "disclosure": "Measured per-knot colicin_t_unit_mol_m3 values exist for tissue_robin_healthy_dtn across Crypt, ExposedProximal, and ExposedDistal at supply_mult in {0.5, 1.0, 2.0}. Unmeasured boundary supplies within tissue_robin_healthy_dtn clamp monotonically to the nearest measured knot (s < 0.5 -> s = 0.5; s > 2.0 -> s = 2.0) in PatchTableV2 rather than jumping discontinuously to scalar t_unit_patch_mol_m3 (eliminating the prior 2.34x upward jump at Crypt s = 0.25). Oxygen regimes with zero measured colicin knots (anoxic, tissue_robin_antibiotic_dtn, tissue_robin_inflamed_dtn) use the calibrated scalar fallback t_unit_patch_mol_m3 = 1.4370106621732902e-8 mol/m^3 transparently."
+    }
   },
   "uncertainty_propagation": {
     "mode": "layer3_monte_carlo_knot_sampling",
@@ -528,7 +592,21 @@
             "ci95_rel_half_width_pct": 1.8962
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 6.142037688e-09,
+            "sd": 1.081151951e-09,
+            "n": 10,
+            "cv": 0.176025,
+            "ci95_rel_half_width_pct": 12.5921
+          },
+          "colicin_kills_per_sos": {
+            "mean": 2.410558506,
+            "sd": 1.188747547,
+            "n": 10,
+            "cv": 0.493142,
+            "ci95_rel_half_width_pct": 35.2772
+          }
         },
         {
           "supply_mult": 1.0,
@@ -569,7 +647,21 @@
             "ci95_rel_half_width_pct": 0.6634
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.065262187e-08,
+            "sd": 1.169498779e-09,
+            "n": 10,
+            "cv": 0.109785,
+            "ci95_rel_half_width_pct": 7.8535
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.716783091,
+            "sd": 1.190757431,
+            "n": 10,
+            "cv": 0.693598,
+            "ci95_rel_half_width_pct": 49.617
+          }
         },
         {
           "supply_mult": 2.0,
@@ -610,7 +702,21 @@
             "ci95_rel_half_width_pct": 0.8102
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.690133826e-08,
+            "sd": 2.719555176e-09,
+            "n": 10,
+            "cv": 0.160908,
+            "ci95_rel_half_width_pct": 11.5106
+          },
+          "colicin_kills_per_sos": {
+            "mean": 0.8811031595,
+            "sd": 0.7464877203,
+            "n": 10,
+            "cv": 0.847219,
+            "ci95_rel_half_width_pct": 60.6064
+          }
         },
         {
           "supply_mult": 4.0,
@@ -1380,7 +1486,21 @@
             "ci95_rel_half_width_pct": 0.6058
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 7.410873568e-09,
+            "sd": 6.144760217e-10,
+            "n": 10,
+            "cv": 0.082915,
+            "ci95_rel_half_width_pct": 5.9314
+          },
+          "colicin_kills_per_sos": {
+            "mean": 2.068497931,
+            "sd": 1.076332721,
+            "n": 10,
+            "cv": 0.520345,
+            "ci95_rel_half_width_pct": 37.2232
+          }
         },
         {
           "supply_mult": 1.0,
@@ -1421,7 +1541,21 @@
             "ci95_rel_half_width_pct": 0.9014
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.135847663e-08,
+            "sd": 1.013149448e-09,
+            "n": 10,
+            "cv": 0.089198,
+            "ci95_rel_half_width_pct": 6.3808
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.304686156,
+            "sd": 0.8692594037,
+            "n": 10,
+            "cv": 0.666259,
+            "ci95_rel_half_width_pct": 47.6613
+          }
         },
         {
           "supply_mult": 2.0,
@@ -1462,7 +1596,21 @@
             "ci95_rel_half_width_pct": 0.309
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.415918352e-08,
+            "sd": 1.368832386e-09,
+            "n": 10,
+            "cv": 0.096675,
+            "ci95_rel_half_width_pct": 6.9157
+          },
+          "colicin_kills_per_sos": {
+            "mean": 0.7516828266,
+            "sd": 0.4885978291,
+            "n": 10,
+            "cv": 0.650005,
+            "ci95_rel_half_width_pct": 46.4986
+          }
         },
         {
           "supply_mult": 4.0,
@@ -2232,7 +2380,21 @@
             "ci95_rel_half_width_pct": 1.1794
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 7.515840461e-09,
+            "sd": 5.677561855e-10,
+            "n": 10,
+            "cv": 0.075541,
+            "ci95_rel_half_width_pct": 5.4039
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.8853235,
+            "sd": 0.6764239169,
+            "n": 10,
+            "cv": 0.358784,
+            "ci95_rel_half_width_pct": 25.6659
+          }
         },
         {
           "supply_mult": 1.0,
@@ -2273,7 +2435,21 @@
             "ci95_rel_half_width_pct": 0.8534
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.13044515e-08,
+            "sd": 5.434660512e-10,
+            "n": 10,
+            "cv": 0.048075,
+            "ci95_rel_half_width_pct": 3.4391
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.466153762,
+            "sd": 0.9602303892,
+            "n": 10,
+            "cv": 0.654932,
+            "ci95_rel_half_width_pct": 46.851
+          }
         },
         {
           "supply_mult": 2.0,
@@ -2314,7 +2490,21 @@
             "ci95_rel_half_width_pct": 0.6028
           },
           "max_reaction_clip_ratio": 0.0,
-          "negative_o2_excursions": 0
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.392600829e-08,
+            "sd": 1.007492468e-09,
+            "n": 10,
+            "cv": 0.072346,
+            "ci95_rel_half_width_pct": 5.1753
+          },
+          "colicin_kills_per_sos": {
+            "mean": 0.6754379964,
+            "sd": 0.2763815954,
+            "n": 10,
+            "cv": 0.409189,
+            "ci95_rel_half_width_pct": 29.2716
+          }
         },
         {
           "supply_mult": 4.0,
@@ -2900,5 +3090,10 @@
     "all_knots_n_ge_10": true,
     "inv_a2_outer_ge_inner_pass": true,
     "validation_passed": true
+  },
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
   }
 }

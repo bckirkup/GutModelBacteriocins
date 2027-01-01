@@ -23,7 +23,7 @@
  ],
  "injected_fallback_t_unit_mol_m3": 1.4370106621732902e-08,
  "injection_source": "experiments/wave_f2/production_20261231/t_unit_injection.json (post-Wave-F1 median, CALIBRATED_POST_TRACK_D)",
- "comparison_note": "measured t_unit is BELOW the injected fallback at supply 0.5-1.0 in every stratum (faster effective binding) but AT or slightly ABOVE it at supply 2.0 \u2014 the pinned constant is a reasonable mean-field value at base/high supply and overestimates t_unit at low supply; the measured kernel resolves a supply dependence the constant cannot represent",
+ "comparison_note": "Because effective colicin exposure scales proportionally with t_unit ([ColE2]_eff proportional to t_unit * f_C), measured t_unit BELOW the injected scalar fallback (1.4370106621732902e-8 mol/m^3) at supply_mult 0.5-1.0 in every stratum indicates WEAKER effective colicin concentration per unit producer fraction (not faster binding). Measured t_unit rises monotonically with supply_mult across [0.5, 1.0, 2.0] in all three strata (reaching 1.690e-8 mol/m^3 in Crypt, 1.416e-8 mol/m^3 in ExposedProximal, and 1.393e-8 mol/m^3 in ExposedDistal at supply_mult 2.0). The pinned scalar fallback therefore overestimates effective colicin concentration at low supply and cannot represent supply dependence; unmeasured boundary supplies in tissue_robin_healthy_dtn (s=0.25, s=4.0) clamp monotonically to the nearest measured knot (s=0.5, s=2.0) in PatchTableV2.",
  "measured_knots": [
   {
    "stratum": "Crypt",
@@ -37,7 +37,8 @@
    "kills_per_sos_cv": 0.493142,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "Crypt",
@@ -51,7 +52,8 @@
    "kills_per_sos_cv": 0.693598,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "Crypt",
@@ -65,7 +67,8 @@
    "kills_per_sos_cv": 0.847219,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "ExposedDistal",
@@ -79,7 +82,8 @@
    "kills_per_sos_cv": 0.358784,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "ExposedDistal",
@@ -93,7 +97,8 @@
    "kills_per_sos_cv": 0.654932,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "ExposedDistal",
@@ -107,7 +112,8 @@
    "kills_per_sos_cv": 0.409189,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "ExposedProximal",
@@ -121,7 +127,8 @@
    "kills_per_sos_cv": 0.520345,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "ExposedProximal",
@@ -135,7 +142,8 @@
    "kills_per_sos_cv": 0.666259,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   },
   {
    "stratum": "ExposedProximal",
@@ -149,7 +157,9 @@
    "kills_per_sos_cv": 0.650005,
    "n_seeds": 10,
    "window_delta_colicin_kills_total": null,
-   "window_delta_sos_inductions_total": null
+   "window_delta_sos_inductions_total": null,
+   "window_delta_counts_status": "unavailable_in_repo_requires_s3_extract"
   }
- ]
+ ],
+ "window_delta_counts_provenance": "unavailable_in_repo_requires_s3_extract"
 }

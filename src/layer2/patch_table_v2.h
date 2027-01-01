@@ -86,6 +86,12 @@ struct ValidationKnotV2 {
   bool pass_interpolation_gate = false;
 };
 
+struct BiosafetyScopeBoundariesV2 {
+  int conjugation_modeled = 0;
+  bool transduction_modeled = false;
+  bool orthogonal_kill_switch_required = true;
+};
+
 struct UncertaintyPropagationV2 {
   std::string mode = "layer3_monte_carlo_knot_sampling";
   std::string sampling_distribution = "lognormal_moment_matched";
@@ -275,13 +281,21 @@ class PatchTableV2 {
 
   // Injects an explicit runtime JSON-supplied T_unit_patch and recalibration
   // status across defaults and entries (used when layer2.t_unit_patch_mol_m3
-  // overrides the loaded table value).
+  // overrides the loaded table value). Regimes with measured per-knot
+  // colicin_t_unit_mol_m3 retain their measured knots and clamp unmeasured
+  // boundary supplies monotonically to the nearest measured knot; oxygen
+  // regimes with zero measured colicin knots receive the scalar fallback.
   void override_t_unit_patch(
       double t_unit_patch_mol_m3,
       interfaces_v2::TUnitRecalibrationStatus status);
 
   // Log-linear interpolation along supply_mult within fixed
   // (oxygen_regime, geometry_stratum), safely clamped at axis bounds.
+  // Within any (stratum, oxygen_regime) containing measured
+  // colicin_t_unit_mol_m3 knots, unmeasured boundary supplies clamp
+  // monotonically to the nearest measured knot rather than falling back
+  // discontinuously to scalar t_unit_patch_mol_m3; oxygen regimes with zero
+  // measured colicin knots use clean scalar fallback transparently.
   [[nodiscard]] PatchTableEntryV2 lookup(
       double supply_mult,
       OxygenRegime oxygen_regime,
@@ -335,6 +349,10 @@ class PatchTableV2 {
   mucus_barrier_weights() const noexcept {
     return mucus_weights_;
   }
+  [[nodiscard]] const std::optional<BiosafetyScopeBoundariesV2>&
+  biosafety_scope_boundaries() const noexcept {
+    return biosafety_scope_boundaries_;
+  }
   [[nodiscard]] const std::vector<ValidationKnotV2>&
   validation_knots() const noexcept {
     return validation_knots_;
@@ -359,11 +377,13 @@ class PatchTableV2 {
                                        OxygenRegime o2,
                                        std::size_t supply_idx) const noexcept;
   void verify_loaded_inv_a2() const;
+  void clamp_unmeasured_colicin_t_unit_knots();
 
   PatchTableProvenance provenance_;
   ColicinKernelDefaultsV2 colicin_defaults_;
   UncertaintyPropagationV2 uncertainty_;
   interfaces_v2::MucusBarrierConfig mucus_weights_;
+  std::optional<BiosafetyScopeBoundariesV2> biosafety_scope_boundaries_;
   std::vector<ValidationKnotV2> validation_knots_;
   std::vector<double> supply_axis_;
   std::vector<PatchTableEntryV2> entries_;  // indexed [geom][o2][supply]

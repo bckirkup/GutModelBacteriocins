@@ -73,7 +73,11 @@
         },
         "binary_platform": {
           "type": "string",
-          "enum": ["linux_x86_64_cpu", "linux_x86_64_cuda_t4", "linux_x86_64_cuda_a10g"]
+          "enum": [
+            "linux_x86_64_cpu",
+            "linux_x86_64_cuda_t4",
+            "linux_x86_64_cuda_a10g"
+          ]
         },
         "ecr_archival_tag": {
           "type": "string",
@@ -127,7 +131,7 @@
         },
         "motility_swim_speed_m_per_s": {
           "type": "number",
-          "const": 7.76e-7,
+          "const": 7.76e-07,
           "description": "Effective mucus-damped Layer-1 motility swim speed in m/s used by the calibration arms; locked to the SPD010_SURF0 verification regime (0.776e-6)."
         },
         "motility_surface_sensing_enabled": {
@@ -167,7 +171,7 @@
         "max_all_species_clip_to_flux_ratio": {
           "type": "number",
           "minimum": 0.0,
-          "maximum": 1.0e-4,
+          "maximum": 0.0001,
           "description": "Fail-closed all-species reaction clip conservation ceiling (Subagent 6A PR-S0-4, ADV-004/ADV-041)."
         },
         "wave_f0_signed_pass": {
@@ -176,6 +180,87 @@
         },
         "acid_inhibition_enabled": {
           "type": "boolean"
+        },
+        "split_campaign_provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "demographic_knots",
+            "colicin_kernel_knots"
+          ],
+          "description": "Explicit split-campaign lineage separating demographic/validation knot calibration (v2.1.0) from measured colicin-kernel knot calibration (v2.1.1).",
+          "properties": {
+            "demographic_knots": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "release_version",
+                "ecr_archival_tag",
+                "gutibm_git_sha",
+                "generated_utc",
+                "scope"
+              ],
+              "properties": {
+                "release_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ecr_archival_tag": {
+                  "type": "string",
+                  "pattern": "^(?:campaign-[a-z0-9][a-z0-9._-]{1,48}-[0-9a-f]{8}-[0-9]{8}|release-v[0-9]+\\.[0-9]+\\.[0-9]+-[0-9a-f]{8})$"
+                },
+                "gutibm_git_sha": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{7,40}$"
+                },
+                "generated_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "scope": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "colicin_kernel_knots": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "release_version",
+                "ecr_archival_tag",
+                "gutibm_git_sha",
+                "generated_utc",
+                "scope"
+              ],
+              "properties": {
+                "release_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ecr_archival_tag": {
+                  "type": "string",
+                  "pattern": "^(?:campaign-[a-z0-9][a-z0-9._-]{1,48}-[0-9a-f]{8}-[0-9]{8}|release-v[0-9]+\\.[0-9]+\\.[0-9]+-[0-9a-f]{8})$"
+                },
+                "gutibm_git_sha": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{7,40}$"
+                },
+                "generated_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "scope": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     },
@@ -198,7 +283,7 @@
         },
         "d_o2_ref_m2_s": {
           "type": "number",
-          "const": 2.1e-9
+          "const": 2.1e-09
         },
         "c_tissue_mol_m3": {
           "type": "number",
@@ -227,44 +312,83 @@
             "tissue_robin_inflamed_dtn"
           ],
           "properties": {
-            "anoxic": { "$ref": "#/$defs/oxygenPresetSlot" },
+            "anoxic": {
+              "$ref": "#/$defs/oxygenPresetSlot"
+            },
             "tissue_robin_healthy_dtn": {
               "allOf": [
-                { "$ref": "#/$defs/oxygenPresetSlot" },
+                {
+                  "$ref": "#/$defs/oxygenPresetSlot"
+                },
                 {
                   "properties": {
-                    "luminal_robin_enabled": { "const": true },
-                    "k_transfer_m_s": { "const": 6.0e-6 },
-                    "vbf_sink_per_s": { "const": 0.40 },
-                    "po2_z0_mmhg": { "minimum": 4.0, "maximum": 10.0 },
-                    "po2_z150_mmhg": { "minimum": 0.0, "maximum": 1.0 },
-                    "bi_lambda": { "minimum": 0.105, "maximum": 0.312 }
+                    "luminal_robin_enabled": {
+                      "const": true
+                    },
+                    "k_transfer_m_s": {
+                      "const": 6e-06
+                    },
+                    "vbf_sink_per_s": {
+                      "const": 0.4
+                    },
+                    "po2_z0_mmhg": {
+                      "minimum": 4.0,
+                      "maximum": 10.0
+                    },
+                    "po2_z150_mmhg": {
+                      "minimum": 0.0,
+                      "maximum": 1.0
+                    },
+                    "bi_lambda": {
+                      "minimum": 0.105,
+                      "maximum": 0.312
+                    }
                   }
                 }
               ]
             },
             "tissue_robin_antibiotic_dtn": {
               "allOf": [
-                { "$ref": "#/$defs/oxygenPresetSlot" },
+                {
+                  "$ref": "#/$defs/oxygenPresetSlot"
+                },
                 {
                   "properties": {
-                    "luminal_robin_enabled": { "const": true },
-                    "k_transfer_m_s": { "const": 6.0e-6 },
-                    "vbf_sink_per_s": { "const": 0.04 },
-                    "outer_ratio_vs_healthy": { "minimum": 3.0 }
+                    "luminal_robin_enabled": {
+                      "const": true
+                    },
+                    "k_transfer_m_s": {
+                      "const": 6e-06
+                    },
+                    "vbf_sink_per_s": {
+                      "const": 0.04
+                    },
+                    "outer_ratio_vs_healthy": {
+                      "minimum": 3.0
+                    }
                   }
                 }
               ]
             },
             "tissue_robin_inflamed_dtn": {
               "allOf": [
-                { "$ref": "#/$defs/oxygenPresetSlot" },
+                {
+                  "$ref": "#/$defs/oxygenPresetSlot"
+                },
                 {
                   "properties": {
-                    "luminal_robin_enabled": { "const": true },
-                    "k_transfer_m_s": { "const": 3.6e-6 },
-                    "vbf_sink_per_s": { "const": 2.0e-4 },
-                    "outer_ratio_vs_healthy": { "minimum": 3.0 }
+                    "luminal_robin_enabled": {
+                      "const": true
+                    },
+                    "k_transfer_m_s": {
+                      "const": 3.6e-06
+                    },
+                    "vbf_sink_per_s": {
+                      "const": 0.0002
+                    },
+                    "outer_ratio_vs_healthy": {
+                      "minimum": 3.0
+                    }
                   }
                 }
               ]
@@ -305,10 +429,21 @@
         "f_ecoli_bounds": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["min", "max"],
+          "required": [
+            "min",
+            "max"
+          ],
           "properties": {
-            "min": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 0.01 },
-            "max": { "type": "number", "minimum": 0.01, "maximum": 1.0 }
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0.0,
+              "maximum": 0.01
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 1.0
+            }
           }
         },
         "k_macro_formula": {
@@ -318,11 +453,24 @@
         "k_micro_areal_normalization": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["units", "k_micro_cells_formula", "reference_patch_area_mm2"],
+          "required": [
+            "units",
+            "k_micro_cells_formula",
+            "reference_patch_area_mm2"
+          ],
           "properties": {
-            "units": { "type": "string", "const": "cells_per_mm2" },
-            "k_micro_cells_formula": { "type": "string", "const": "K_micro_cells = K_micro_per_mm2 * A_patch_mm2" },
-            "reference_patch_area_mm2": { "type": "number", "const": 0.09 }
+            "units": {
+              "type": "string",
+              "const": "cells_per_mm2"
+            },
+            "k_micro_cells_formula": {
+              "type": "string",
+              "const": "K_micro_cells = K_micro_per_mm2 * A_patch_mm2"
+            },
+            "reference_patch_area_mm2": {
+              "type": "number",
+              "const": 0.09
+            }
           }
         },
         "inv_a2_outer_ge_inner_enforced": {
@@ -339,7 +487,10 @@
             "arbitrary_cap_prohibited"
           ],
           "properties": {
-            "scale_pool_exit_by_area_fraction": { "type": "boolean", "const": true },
+            "scale_pool_exit_by_area_fraction": {
+              "type": "boolean",
+              "const": true
+            },
             "regime_large_host_formula": {
               "type": "string",
               "const": "if A_sim <= f_ecoli * A_region: S_exit = f_ecoli / area_frac, n_active = n_patches"
@@ -348,17 +499,33 @@
               "type": "string",
               "const": "if f_ecoli * A_region < A_sim: S_exit = 1.0, n_active = max(1, round(f_ecoli * A_region / A_patch))"
             },
-            "arbitrary_cap_prohibited": { "type": "boolean", "const": true }
+            "arbitrary_cap_prohibited": {
+              "type": "boolean",
+              "const": true
+            }
           }
         },
         "regional_monod_carbon_coupling": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["c_mucin_baseline_mol_m3", "km_carbon_mol_m3", "c_ref_mol_m3"],
+          "required": [
+            "c_mucin_baseline_mol_m3",
+            "km_carbon_mol_m3",
+            "c_ref_mol_m3"
+          ],
           "properties": {
-            "c_mucin_baseline_mol_m3": { "type": "number", "exclusiveMinimum": 0.0 },
-            "km_carbon_mol_m3": { "type": "number", "exclusiveMinimum": 0.0 },
-            "c_ref_mol_m3": { "type": "number", "exclusiveMinimum": 0.0 }
+            "c_mucin_baseline_mol_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0.0
+            },
+            "km_carbon_mol_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0.0
+            },
+            "c_ref_mol_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0.0
+            }
           }
         }
       }
@@ -373,8 +540,14 @@
         "human_mri_v2_defaults"
       ],
       "properties": {
-        "legacy_mucus_accessibility_deprecated": { "type": "boolean", "const": true },
-        "c1_smooth_guaranteed": { "type": "boolean", "const": true },
+        "legacy_mucus_accessibility_deprecated": {
+          "type": "boolean",
+          "const": true
+        },
+        "c1_smooth_guaranteed": {
+          "type": "boolean",
+          "const": true
+        },
         "weights": {
           "type": "object",
           "additionalProperties": false,
@@ -387,22 +560,50 @@
             "c_establish_amp"
           ],
           "properties": {
-            "w_disrupt": { "type": "number", "const": 0.80 },
-            "w_entrainment": { "type": "number", "const": 0.85 },
-            "w_wash": { "type": "number", "const": 0.75 },
-            "w_pool_exit": { "type": "number", "const": 0.85 },
-            "c_reattach_amp": { "type": "number", "const": 8.0 },
-            "c_establish_amp": { "type": "number", "const": 2.0 }
+            "w_disrupt": {
+              "type": "number",
+              "const": 0.8
+            },
+            "w_entrainment": {
+              "type": "number",
+              "const": 0.85
+            },
+            "w_wash": {
+              "type": "number",
+              "const": 0.75
+            },
+            "w_pool_exit": {
+              "type": "number",
+              "const": 0.85
+            },
+            "c_reattach_amp": {
+              "type": "number",
+              "const": 8.0
+            },
+            "c_establish_amp": {
+              "type": "number",
+              "const": 2.0
+            }
           }
         },
         "human_mri_v2_defaults": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["cecum", "transverse", "descending"],
+          "required": [
+            "cecum",
+            "transverse",
+            "descending"
+          ],
           "properties": {
-            "cecum": { "$ref": "#/$defs/mucusPair" },
-            "transverse": { "$ref": "#/$defs/mucusPair" },
-            "descending": { "$ref": "#/$defs/mucusPair" }
+            "cecum": {
+              "$ref": "#/$defs/mucusPair"
+            },
+            "transverse": {
+              "$ref": "#/$defs/mucusPair"
+            },
+            "descending": {
+              "$ref": "#/$defs/mucusPair"
+            }
           }
         }
       }
@@ -420,42 +621,98 @@
         "mucosal_ph_policy"
       ],
       "properties": {
-        "symmetric_layers_1_to_3": { "type": "boolean", "const": true },
-        "legacy_lumen_only_bug_prohibited": { "type": "boolean", "const": true },
+        "symmetric_layers_1_to_3": {
+          "type": "boolean",
+          "const": true
+        },
+        "legacy_lumen_only_bug_prohibited": {
+          "type": "boolean",
+          "const": true
+        },
         "scfa_background_mM": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["cecum", "transverse", "descending"],
+          "required": [
+            "cecum",
+            "transverse",
+            "descending"
+          ],
           "properties": {
-            "cecum": { "type": "number", "const": 125.0 },
-            "transverse": { "type": "number", "const": 100.0 },
-            "descending": { "type": "number", "const": 80.0 }
+            "cecum": {
+              "type": "number",
+              "const": 125.0
+            },
+            "transverse": {
+              "type": "number",
+              "const": 100.0
+            },
+            "descending": {
+              "type": "number",
+              "const": 80.0
+            }
           }
         },
-        "acetate_pka": { "type": "number", "const": 4.76 },
-        "acid_inhibition_ki_mM": { "type": "number", "const": 2.0 },
-        "acid_inhibition_max": { "type": "number", "const": 0.8 },
+        "acetate_pka": {
+          "type": "number",
+          "const": 4.76
+        },
+        "acid_inhibition_ki_mM": {
+          "type": "number",
+          "const": 2.0
+        },
+        "acid_inhibition_max": {
+          "type": "number",
+          "const": 0.8
+        },
         "mucosal_ph_policy": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["default_mode", "juxtamucosal_buffered_ph", "bulk_luminal_ph", "pro04_sensitivity_documented"],
+          "required": [
+            "default_mode",
+            "juxtamucosal_buffered_ph",
+            "bulk_luminal_ph",
+            "pro04_sensitivity_documented"
+          ],
           "properties": {
             "default_mode": {
               "type": "string",
-              "enum": ["juxtamucosal_hco3_buffered", "bulk_luminal_unbuffered"]
+              "enum": [
+                "juxtamucosal_hco3_buffered",
+                "bulk_luminal_unbuffered"
+              ]
             },
-            "juxtamucosal_buffered_ph": { "type": "number", "minimum": 6.8, "maximum": 7.4 },
+            "juxtamucosal_buffered_ph": {
+              "type": "number",
+              "minimum": 6.8,
+              "maximum": 7.4
+            },
             "bulk_luminal_ph": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["cecum", "transverse", "descending"],
+              "required": [
+                "cecum",
+                "transverse",
+                "descending"
+              ],
               "properties": {
-                "cecum": { "type": "number", "const": 6.25 },
-                "transverse": { "type": "number", "const": 6.60 },
-                "descending": { "type": "number", "const": 6.80 }
+                "cecum": {
+                  "type": "number",
+                  "const": 6.25
+                },
+                "transverse": {
+                  "type": "number",
+                  "const": 6.6
+                },
+                "descending": {
+                  "type": "number",
+                  "const": 6.8
+                }
               }
             },
-            "pro04_sensitivity_documented": { "type": "boolean", "const": true }
+            "pro04_sensitivity_documented": {
+              "type": "boolean",
+              "const": true
+            }
           }
         }
       }
@@ -488,39 +745,308 @@
           "type": "string",
           "const": "cpp_head_fix_receptor_0438578_read_only"
         },
-        "plasmid_cost_default": { "type": "number", "const": 0.006 },
-        "resistance_cost_default": { "type": "number", "const": 0.003 },
-        "per_benchmark_cost_override_prohibited": { "type": "boolean", "const": true },
-        "btub_kd_cole_mol_m3": { "type": "number", "const": 5.0e-7 },
-        "btub_kd_b12_mol_m3": { "type": "number", "const": 1.0e-6 },
-        "fepa_kd_colb_mol_m3": { "type": "number", "const": 2.0e-6 },
-        "fepa_kd_feent_mol_m3": { "type": "number", "const": 1.0e-6 },
-        "cira_kd_colia_mol_m3": { "type": "number", "const": 3.0e-6 },
-        "cira_kd_lin_feent_mol_m3": { "type": "number", "const": 7.3e-3 },
-        "cira_linearized_fraction": { "type": "number", "const": 0.30 },
-        "t_unit_patch_mol_m3": { "type": "number", "exclusiveMinimum": 0.0 },
+        "plasmid_cost_default": {
+          "type": "number",
+          "const": 0.006
+        },
+        "resistance_cost_default": {
+          "type": "number",
+          "const": 0.003
+        },
+        "per_benchmark_cost_override_prohibited": {
+          "type": "boolean",
+          "const": true
+        },
+        "btub_kd_cole_mol_m3": {
+          "type": "number",
+          "const": 5e-07
+        },
+        "btub_kd_b12_mol_m3": {
+          "type": "number",
+          "const": 1e-06
+        },
+        "fepa_kd_colb_mol_m3": {
+          "type": "number",
+          "const": 2e-06
+        },
+        "fepa_kd_feent_mol_m3": {
+          "type": "number",
+          "const": 1e-06
+        },
+        "cira_kd_colia_mol_m3": {
+          "type": "number",
+          "const": 3e-06
+        },
+        "cira_kd_lin_feent_mol_m3": {
+          "type": "number",
+          "const": 0.0073
+        },
+        "cira_linearized_fraction": {
+          "type": "number",
+          "const": 0.3
+        },
+        "t_unit_patch_mol_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
         "t_unit_recalibration_status": {
           "type": "string",
-          "enum": ["PENDING_POST_TRACK_D_RECALIBRATION", "CALIBRATED_POST_TRACK_D"]
+          "enum": [
+            "PENDING_POST_TRACK_D_RECALIBRATION",
+            "CALIBRATED_POST_TRACK_D"
+          ]
         },
-        "prophage_inducible_hazard_decoupled_from_sos": { "type": "boolean", "const": true },
+        "prophage_inducible_hazard_decoupled_from_sos": {
+          "type": "boolean",
+          "const": true
+        },
         "prophage_recalibration_status": {
           "type": "string",
-          "enum": ["PENDING_POST_FIXPROPHAGE_RECALIBRATION", "CALIBRATED_POST_PR_S0_3"]
+          "enum": [
+            "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+            "CALIBRATED_POST_PR_S0_3",
+            "CALIBRATED_POST_WAVE_F4"
+          ]
         },
         "mucus_retardation_by_region": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["cecum", "transverse", "descending", "area_weighted_mean"],
+          "required": [
+            "cecum",
+            "transverse",
+            "descending",
+            "area_weighted_mean"
+          ],
           "properties": {
-            "cecum": { "type": "number", "const": 1.5 },
-            "transverse": { "type": "number", "const": 3.5 },
-            "descending": { "type": "number", "const": 3.5 },
-            "area_weighted_mean": { "type": "number", "minimum": 2.91, "maximum": 2.93 }
+            "cecum": {
+              "type": "number",
+              "const": 1.5
+            },
+            "transverse": {
+              "type": "number",
+              "const": 3.5
+            },
+            "descending": {
+              "type": "number",
+              "const": 3.5
+            },
+            "area_weighted_mean": {
+              "type": "number",
+              "minimum": 2.91,
+              "maximum": 2.93
+            }
           }
         },
-        "rho_half_colicin_per_mm2": { "type": "number", "exclusiveMinimum": 0.0 },
-        "hill_exponent": { "type": "number", "minimum": 0.0 }
+        "rho_half_colicin_per_mm2": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "hill_exponent": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "prophage_handoff_provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "handoff_artifact",
+            "schema_version",
+            "status",
+            "statistical_tier",
+            "upstream_git_sha",
+            "ecr_image",
+            "h_spont_per_s",
+            "h_nuclease_1pM_per_s",
+            "h_nuclease_1uM_per_s",
+            "h_total_1pM_per_s",
+            "h_total_1uM_per_s",
+            "b12_shielding_attenuation",
+            "n_1pM",
+            "n_1uM"
+          ],
+          "description": "Linkage to confirmatory Wave F4b prophage hazard calibration handoff (F4B_PROPHAGE_HAZARD_HANDOFF.json).",
+          "properties": {
+            "handoff_artifact": {
+              "type": "string",
+              "minLength": 1
+            },
+            "schema_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "CALIBRATED_POST_PR_S0_3",
+                "CALIBRATED_POST_WAVE_F4"
+              ]
+            },
+            "statistical_tier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "upstream_git_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            "ecr_image": {
+              "type": "string",
+              "minLength": 1
+            },
+            "h_spont_per_s": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "h_nuclease_1pM_per_s": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "h_nuclease_1uM_per_s": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "h_total_1pM_per_s": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "h_total_1uM_per_s": {
+              "type": "number",
+              "minimum": 0.0
+            },
+            "b12_shielding_attenuation": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "n_1pM": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "n_1uM": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "group_b_fepa_quarantine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "advisory_id",
+            "benchmark_id",
+            "parameter",
+            "locked_value_mol_m3",
+            "literature_kd_range_mol_m3",
+            "literature_reference",
+            "rationale"
+          ],
+          "description": "Explicit Group B quarantine disclosure for fepa_kd_colb_mol_m3 (ADV-033 / WS2A-ColB-FepA).",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "QUARANTINED_GROUP_B"
+              ]
+            },
+            "advisory_id": {
+              "type": "string",
+              "const": "ADV-033"
+            },
+            "benchmark_id": {
+              "type": "string",
+              "const": "WS2A-ColB-FepA"
+            },
+            "parameter": {
+              "type": "string",
+              "const": "fepa_kd_colb_mol_m3"
+            },
+            "locked_value_mol_m3": {
+              "type": "number",
+              "const": 2e-06
+            },
+            "literature_kd_range_mol_m3": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "literature_reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "colicin_t_unit_regime_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measured_regimes",
+            "measured_supply_knots",
+            "boundary_clamping_policy",
+            "scalar_fallback_regimes",
+            "scalar_fallback_t_unit_mol_m3",
+            "disclosure"
+          ],
+          "description": "Explicit disclosure of measured vs scalar-fallback oxygen regimes and monotone nearest-measured-knot clamping (ADV-051).",
+          "properties": {
+            "measured_regimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "anoxic",
+                  "tissue_robin_healthy_dtn",
+                  "tissue_robin_antibiotic_dtn",
+                  "tissue_robin_inflamed_dtn"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "measured_supply_knots": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "boundary_clamping_policy": {
+              "type": "string",
+              "const": "monotone_nearest_measured_knot"
+            },
+            "scalar_fallback_regimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "anoxic",
+                  "tissue_robin_healthy_dtn",
+                  "tissue_robin_antibiotic_dtn",
+                  "tissue_robin_inflamed_dtn"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "scalar_fallback_t_unit_mol_m3": {
+              "type": "number",
+              "exclusiveMinimum": 0.0
+            },
+            "disclosure": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
       }
     },
     "uncertainty_propagation": {
@@ -540,7 +1066,10 @@
         },
         "sampling_distribution": {
           "type": "string",
-          "enum": ["lognormal_moment_matched", "truncated_normal_positive"]
+          "enum": [
+            "lognormal_moment_matched",
+            "truncated_normal_positive"
+          ]
         },
         "adaptive_escalation": {
           "type": "object",
@@ -553,29 +1082,66 @@
             "escalated_seeds_cv25_recommended"
           ],
           "properties": {
-            "base_seeds_per_knot": { "type": "integer", "minimum": 10 },
-            "cv_escalation_threshold": { "type": "number", "const": 0.21 },
-            "target_ci95_rel_half_width_pct": { "type": "number", "const": 15.0 },
-            "escalated_seeds_min": { "type": "integer", "minimum": 14 },
-            "escalated_seeds_cv25_recommended": { "type": "integer", "minimum": 14 }
+            "base_seeds_per_knot": {
+              "type": "integer",
+              "minimum": 10
+            },
+            "cv_escalation_threshold": {
+              "type": "number",
+              "const": 0.21
+            },
+            "target_ci95_rel_half_width_pct": {
+              "type": "number",
+              "const": 15.0
+            },
+            "escalated_seeds_min": {
+              "type": "integer",
+              "minimum": 14
+            },
+            "escalated_seeds_cv25_recommended": {
+              "type": "integer",
+              "minimum": 14
+            }
           }
         },
-        "min_layer3_mc_replicates": { "type": "integer", "minimum": 10 },
-        "require_per_knot_mean_sd_n": { "type": "boolean", "const": true }
+        "min_layer3_mc_replicates": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "require_per_knot_mean_sd_n": {
+          "type": "boolean",
+          "const": true
+        }
       }
     },
     "calibration_grid": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["supply_mult_knots", "heldout_midpoint_knots", "oxygen_regimes", "patch_strata"],
+      "required": [
+        "supply_mult_knots",
+        "heldout_midpoint_knots",
+        "oxygen_regimes",
+        "patch_strata"
+      ],
       "properties": {
         "supply_mult_knots": {
           "type": "array",
-          "const": [0.25, 0.5, 1.0, 2.0, 4.0]
+          "const": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
         },
         "heldout_midpoint_knots": {
           "type": "array",
-          "const": [0.35, 0.71, 1.41, 2.83]
+          "const": [
+            0.35,
+            0.71,
+            1.41,
+            2.83
+          ]
         },
         "oxygen_regimes": {
           "type": "array",
@@ -597,7 +1163,11 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["Crypt", "ExposedProximal", "ExposedDistal"]
+            "enum": [
+              "Crypt",
+              "ExposedProximal",
+              "ExposedDistal"
+            ]
           }
         }
       }
@@ -608,11 +1178,21 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["stratum", "oxygen_regime", "domain_depth_um", "patch_area_mm2", "knots"],
+        "required": [
+          "stratum",
+          "oxygen_regime",
+          "domain_depth_um",
+          "patch_area_mm2",
+          "knots"
+        ],
         "properties": {
           "stratum": {
             "type": "string",
-            "enum": ["Crypt", "ExposedProximal", "ExposedDistal"]
+            "enum": [
+              "Crypt",
+              "ExposedProximal",
+              "ExposedDistal"
+            ]
           },
           "oxygen_regime": {
             "type": "string",
@@ -623,19 +1203,72 @@
               "tissue_robin_inflamed_dtn"
             ]
           },
-          "domain_depth_um": { "type": "number", "exclusiveMinimum": 0.0 },
-          "patch_area_mm2": { "type": "number", "exclusiveMinimum": 0.0 },
+          "domain_depth_um": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "patch_area_mm2": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
           "knots": {
             "type": "array",
             "minItems": 5,
             "maxItems": 5,
-            "items": { "$ref": "#/$defs/calibrationKnot" },
+            "items": {
+              "$ref": "#/$defs/calibrationKnot"
+            },
             "allOf": [
-              { "contains": { "properties": { "supply_mult": { "const": 0.25 } } }, "maxContains": 1 },
-              { "contains": { "properties": { "supply_mult": { "const": 0.5 } } }, "maxContains": 1 },
-              { "contains": { "properties": { "supply_mult": { "const": 1.0 } } }, "maxContains": 1 },
-              { "contains": { "properties": { "supply_mult": { "const": 2.0 } } }, "maxContains": 1 },
-              { "contains": { "properties": { "supply_mult": { "const": 4.0 } } }, "maxContains": 1 }
+              {
+                "contains": {
+                  "properties": {
+                    "supply_mult": {
+                      "const": 0.25
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "supply_mult": {
+                      "const": 0.5
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "supply_mult": {
+                      "const": 1.0
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "supply_mult": {
+                      "const": 2.0
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "supply_mult": {
+                      "const": 4.0
+                    }
+                  }
+                },
+                "maxContains": 1
+              }
             ]
           }
         }
@@ -645,12 +1278,46 @@
       "type": "array",
       "minItems": 4,
       "description": "Held-out midpoint supply_mult validation knots (0.35, 0.71, 1.41, 2.83) verifying log-linear interpolation error <= 15%.",
-      "items": { "$ref": "#/$defs/validationKnot" },
+      "items": {
+        "$ref": "#/$defs/validationKnot"
+      },
       "allOf": [
-        { "contains": { "properties": { "supply_mult": { "const": 0.35 } } } },
-        { "contains": { "properties": { "supply_mult": { "const": 0.71 } } } },
-        { "contains": { "properties": { "supply_mult": { "const": 1.41 } } } },
-        { "contains": { "properties": { "supply_mult": { "const": 2.83 } } } }
+        {
+          "contains": {
+            "properties": {
+              "supply_mult": {
+                "const": 0.35
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "supply_mult": {
+                "const": 0.71
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "supply_mult": {
+                "const": 1.41
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "supply_mult": {
+                "const": 2.83
+              }
+            }
+          }
+        }
       ]
     },
     "validation_summary": {
@@ -667,13 +1334,58 @@
       "properties": {
         "heldout_supply_knots_verified": {
           "type": "array",
-          "const": [0.35, 0.71, 1.41, 2.83]
+          "const": [
+            0.35,
+            0.71,
+            1.41,
+            2.83
+          ]
         },
-        "max_interpolation_rel_err_pct": { "type": "number", "minimum": 0.0, "maximum": 15.0 },
-        "interpolation_gate_threshold_pct": { "type": "number", "const": 15.0 },
-        "all_knots_n_ge_10": { "type": "boolean", "const": true },
-        "inv_a2_outer_ge_inner_pass": { "type": "boolean", "const": true },
-        "validation_passed": { "type": "boolean", "const": true }
+        "max_interpolation_rel_err_pct": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 15.0
+        },
+        "interpolation_gate_threshold_pct": {
+          "type": "number",
+          "const": 15.0
+        },
+        "all_knots_n_ge_10": {
+          "type": "boolean",
+          "const": true
+        },
+        "inv_a2_outer_ge_inner_pass": {
+          "type": "boolean",
+          "const": true
+        },
+        "validation_passed": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "biosafety_scope_boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conjugation_modeled",
+        "transduction_modeled",
+        "orthogonal_kill_switch_required"
+      ],
+      "description": "Serialized biosafety scope boundaries propagated from Wave F4b handoff (ADV-039).",
+      "properties": {
+        "conjugation_modeled": {
+          "type": "integer",
+          "const": 0
+        },
+        "transduction_modeled": {
+          "type": "boolean",
+          "const": false
+        },
+        "orthogonal_kill_switch_required": {
+          "type": "boolean",
+          "const": true
+        }
       }
     }
   },
@@ -682,7 +1394,13 @@
       "if": {
         "properties": {
           "calibration_grid": {
-            "properties": { "oxygen_regimes": { "contains": { "const": "anoxic" } } }
+            "properties": {
+              "oxygen_regimes": {
+                "contains": {
+                  "const": "anoxic"
+                }
+              }
+            }
           }
         }
       },
@@ -690,9 +1408,45 @@
         "properties": {
           "strata": {
             "allOf": [
-              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "anoxic" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "anoxic" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "anoxic" } } }, "maxContains": 1 }
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "Crypt"
+                    },
+                    "oxygen_regime": {
+                      "const": "anoxic"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedProximal"
+                    },
+                    "oxygen_regime": {
+                      "const": "anoxic"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedDistal"
+                    },
+                    "oxygen_regime": {
+                      "const": "anoxic"
+                    }
+                  }
+                },
+                "maxContains": 1
+              }
             ]
           }
         }
@@ -700,7 +1454,15 @@
       "else": {
         "properties": {
           "strata": {
-            "not": { "contains": { "properties": { "oxygen_regime": { "const": "anoxic" } } } }
+            "not": {
+              "contains": {
+                "properties": {
+                  "oxygen_regime": {
+                    "const": "anoxic"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -709,7 +1471,13 @@
       "if": {
         "properties": {
           "calibration_grid": {
-            "properties": { "oxygen_regimes": { "contains": { "const": "tissue_robin_healthy_dtn" } } }
+            "properties": {
+              "oxygen_regimes": {
+                "contains": {
+                  "const": "tissue_robin_healthy_dtn"
+                }
+              }
+            }
           }
         }
       },
@@ -717,9 +1485,45 @@
         "properties": {
           "strata": {
             "allOf": [
-              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } }, "maxContains": 1 }
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "Crypt"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_healthy_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedProximal"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_healthy_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedDistal"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_healthy_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              }
             ]
           }
         }
@@ -727,7 +1531,15 @@
       "else": {
         "properties": {
           "strata": {
-            "not": { "contains": { "properties": { "oxygen_regime": { "const": "tissue_robin_healthy_dtn" } } } }
+            "not": {
+              "contains": {
+                "properties": {
+                  "oxygen_regime": {
+                    "const": "tissue_robin_healthy_dtn"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -736,7 +1548,13 @@
       "if": {
         "properties": {
           "calibration_grid": {
-            "properties": { "oxygen_regimes": { "contains": { "const": "tissue_robin_antibiotic_dtn" } } }
+            "properties": {
+              "oxygen_regimes": {
+                "contains": {
+                  "const": "tissue_robin_antibiotic_dtn"
+                }
+              }
+            }
           }
         }
       },
@@ -744,9 +1562,45 @@
         "properties": {
           "strata": {
             "allOf": [
-              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } }, "maxContains": 1 }
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "Crypt"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_antibiotic_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedProximal"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_antibiotic_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedDistal"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_antibiotic_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              }
             ]
           }
         }
@@ -754,7 +1608,15 @@
       "else": {
         "properties": {
           "strata": {
-            "not": { "contains": { "properties": { "oxygen_regime": { "const": "tissue_robin_antibiotic_dtn" } } } }
+            "not": {
+              "contains": {
+                "properties": {
+                  "oxygen_regime": {
+                    "const": "tissue_robin_antibiotic_dtn"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -763,7 +1625,13 @@
       "if": {
         "properties": {
           "calibration_grid": {
-            "properties": { "oxygen_regimes": { "contains": { "const": "tissue_robin_inflamed_dtn" } } }
+            "properties": {
+              "oxygen_regimes": {
+                "contains": {
+                  "const": "tissue_robin_inflamed_dtn"
+                }
+              }
+            }
           }
         }
       },
@@ -771,9 +1639,45 @@
         "properties": {
           "strata": {
             "allOf": [
-              { "contains": { "properties": { "stratum": { "const": "Crypt" }, "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedProximal" }, "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } }, "maxContains": 1 },
-              { "contains": { "properties": { "stratum": { "const": "ExposedDistal" }, "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } }, "maxContains": 1 }
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "Crypt"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_inflamed_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedProximal"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_inflamed_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "stratum": {
+                      "const": "ExposedDistal"
+                    },
+                    "oxygen_regime": {
+                      "const": "tissue_robin_inflamed_dtn"
+                    }
+                  }
+                },
+                "maxContains": 1
+              }
             ]
           }
         }
@@ -781,7 +1685,15 @@
       "else": {
         "properties": {
           "strata": {
-            "not": { "contains": { "properties": { "oxygen_regime": { "const": "tissue_robin_inflamed_dtn" } } } }
+            "not": {
+              "contains": {
+                "properties": {
+                  "oxygen_regime": {
+                    "const": "tissue_robin_inflamed_dtn"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -791,22 +1703,52 @@
     "knotStat": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mean", "sd", "n"],
+      "required": [
+        "mean",
+        "sd",
+        "n"
+      ],
       "properties": {
-        "mean": { "type": "number", "minimum": 0.0 },
-        "sd": { "type": "number", "minimum": 0.0 },
-        "n": { "type": "integer", "minimum": 10 },
-        "cv": { "type": "number", "minimum": 0.0 },
-        "ci95_rel_half_width_pct": { "type": "number", "minimum": 0.0 }
+        "mean": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "sd": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "cv": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "ci95_rel_half_width_pct": {
+          "type": "number",
+          "minimum": 0.0
+        }
       }
     },
     "mucusPair": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["inner_penetration", "outer_retention"],
+      "required": [
+        "inner_penetration",
+        "outer_retention"
+      ],
       "properties": {
-        "inner_penetration": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
-        "outer_retention": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        "inner_penetration": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "outer_retention": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
       }
     },
     "oxygenPresetSlot": {
@@ -826,17 +1768,49 @@
         "outer_ratio_vs_healthy"
       ],
       "properties": {
-        "luminal_robin_enabled": { "type": "boolean" },
-        "k_transfer_m_s": { "type": "number", "minimum": 0.0 },
-        "vbf_sink_per_s": { "type": "number", "minimum": 0.0 },
-        "k_out_m_s": { "type": "number", "minimum": 0.0 },
-        "luminal_boundary_conc_mol_m3": { "type": "number", "const": 0.0 },
-        "lambda_um": { "type": "number", "minimum": 0.0 },
-        "bi_lambda": { "type": "number", "minimum": 0.0 },
-        "po2_z0_mmhg": { "type": "number", "minimum": 0.0 },
-        "po2_z150_mmhg": { "type": "number", "minimum": 0.0 },
-        "outer_100_150_mean_mmhg": { "type": "number", "minimum": 0.0 },
-        "outer_ratio_vs_healthy": { "type": "number", "minimum": 0.0 }
+        "luminal_robin_enabled": {
+          "type": "boolean"
+        },
+        "k_transfer_m_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "vbf_sink_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "k_out_m_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "luminal_boundary_conc_mol_m3": {
+          "type": "number",
+          "const": 0.0
+        },
+        "lambda_um": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "bi_lambda": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "po2_z0_mmhg": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "po2_z150_mmhg": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "outer_100_150_mean_mmhg": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "outer_ratio_vs_healthy": {
+          "type": "number",
+          "minimum": 0.0
+        }
       }
     },
     "calibrationKnot": {
@@ -854,17 +1828,44 @@
       "properties": {
         "supply_mult": {
           "type": "number",
-          "enum": [0.25, 0.5, 1.0, 2.0, 4.0]
+          "enum": [
+            0.25,
+            0.5,
+            1.0,
+            2.0,
+            4.0
+          ]
         },
-        "n_seeds": { "type": "integer", "minimum": 10 },
-        "mu_gross_per_s": { "$ref": "#/$defs/knotStat" },
-        "k_micro_per_mm2": { "$ref": "#/$defs/knotStat" },
-        "k_micro_cells": { "$ref": "#/$defs/knotStat" },
-        "shed_rate_per_s": { "$ref": "#/$defs/knotStat" },
-        "b_peak_cells": { "$ref": "#/$defs/knotStat" },
-        "colicin_t_unit_mol_m3": { "$ref": "#/$defs/knotStat" },
-        "colicin_kills_per_sos": { "$ref": "#/$defs/knotStat" },
-        "max_reaction_clip_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0e-4 },
+        "n_seeds": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "mu_gross_per_s": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "k_micro_per_mm2": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "k_micro_cells": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "shed_rate_per_s": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "b_peak_cells": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "colicin_t_unit_mol_m3": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "colicin_kills_per_sos": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "max_reaction_clip_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.0001
+        },
         "negative_o2_excursions": {
           "type": "integer",
           "minimum": 0,
@@ -891,7 +1892,11 @@
       "properties": {
         "stratum": {
           "type": "string",
-          "enum": ["Crypt", "ExposedProximal", "ExposedDistal"]
+          "enum": [
+            "Crypt",
+            "ExposedProximal",
+            "ExposedDistal"
+          ]
         },
         "oxygen_regime": {
           "type": "string",
@@ -904,16 +1909,45 @@
         },
         "supply_mult": {
           "type": "number",
-          "enum": [0.35, 0.71, 1.41, 2.83]
+          "enum": [
+            0.35,
+            0.71,
+            1.41,
+            2.83
+          ]
         },
-        "n_seeds": { "type": "integer", "minimum": 10 },
-        "observed_k_micro_per_mm2": { "$ref": "#/$defs/knotStat" },
-        "interpolated_k_micro_per_mm2": { "type": "number", "minimum": 0.0 },
-        "k_rel_err_pct": { "type": "number", "minimum": 0.0, "maximum": 15.0 },
-        "observed_mu_gross_per_s": { "$ref": "#/$defs/knotStat" },
-        "interpolated_mu_gross_per_s": { "type": "number", "minimum": 0.0 },
-        "mu_rel_err_pct": { "type": "number", "minimum": 0.0, "maximum": 15.0 },
-        "pass_interpolation_gate": { "type": "boolean", "const": true }
+        "n_seeds": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "observed_k_micro_per_mm2": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "interpolated_k_micro_per_mm2": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "k_rel_err_pct": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 15.0
+        },
+        "observed_mu_gross_per_s": {
+          "$ref": "#/$defs/knotStat"
+        },
+        "interpolated_mu_gross_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "mu_rel_err_pct": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 15.0
+        },
+        "pass_interpolation_gate": {
+          "type": "boolean",
+          "const": true
+        }
       }
     }
   }
