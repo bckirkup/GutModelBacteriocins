@@ -53,6 +53,7 @@ from wave_f2.coupled_takeover import (
     MUCOSA_FRAC_CEILING,
     MUCOSA_FRAC_FLOOR,
     WHOLE_COLON_MUCOSA_UPSCALE_FACTOR,
+    build_takeover_config,
     compute_mucosa_area_upscale_factor,
     evaluate_takeover_record,
     extract_takeover_metrics,
@@ -580,6 +581,16 @@ def test_adv051_f2a_colicin_robustness_90_manifest_and_prelaunch(tmp_path: Path)
 # ---------------------------------------------------------------------------
 # ADV-048: coupled_takeover.py area upscaling + non-collapse lower bound
 # ---------------------------------------------------------------------------
+
+
+def test_pr_c_coupled_takeover_config_binds_canonical_arm_id(tmp_path: Path) -> None:
+    t_path = _write_post_wave_f1_artifact(tmp_path)
+    t_inj = load_post_wave_f1_t_unit_patch(t_path)
+
+    cfg = build_takeover_config(seed=20264001, bio_dt_s=60.0, t_unit_injection=t_inj)
+
+    assert cfg["_arm_id"] == "f2a_coupled_takeover_seed20264001"
+    assert "arm_id" not in cfg
 
 
 @pytest.mark.parametrize(
