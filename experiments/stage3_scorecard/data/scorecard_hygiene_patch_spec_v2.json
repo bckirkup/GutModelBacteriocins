@@ -1,5 +1,5 @@
 {
-  "schema_version": "stage3_scorecard_patch_spec_v2.0.0",
+  "schema_version": "stage3_scorecard_patch_spec_v2.1.0",
   "upstream_baseline_commit": "0201dd88",
   "upstream_baseline_full_sha": "0201dd885d9acea44bcba41ee7dbeee598c25a2b",
   "source_archives": {
@@ -20,9 +20,15 @@
     "source_depth_upgraded_targets": 2,
     "paywalled_abstract_only_targets": 5,
     "pr552_baseline_synced_targets": 8,
-    "evaluable_targets_at_baseline": 24,
-    "protocol_capped_targets_at_baseline": 8,
-    "miswired_czi_operators_at_baseline": 0
+    "evaluable_targets_at_baseline": 20,
+    "protocol_capped_targets_at_baseline": 12,
+    "miswired_czi_operators_at_baseline": 0,
+    "evaluable_ceiling_fraction": 0.625,
+    "stage3_protocol_capped_demotions": 4,
+    "calibration_set_targets": 4,
+    "held_out_falsification_targets": 28,
+    "evaluable_calibration_set_targets": 4,
+    "evaluable_held_out_falsification_targets": 16
   },
   "targets": [
     {
@@ -43,11 +49,12 @@
       "assay_unit": "spatial_colocalization_persistence",
       "metric_name": "Post-antibiotic spatial diversity and pairwise colocalization recovery",
       "empirical_target_value": "Incomplete spatial colocalization recovery at 35 d; cecum > distal colon recovery",
-      "wave_readiness_stage": "Wave F2b / F3a",
+      "wave_readiness_stage": "Protocol-Capped",
       "hygiene_defect_classes": [
-        "stale_pr_refs_replaced"
+        "stale_pr_refs_replaced",
+        "protocol_capped_stage3_ceiling_demotion"
       ],
-      "provenance_and_caveats": "Readiness synced to origin/main @ 0201dd88 (Wave F2b / F3a); Optical z-sectioning + radial mucus depth profile (Taguer et al. 2024).",
+      "provenance_and_caveats": "Protocol-Capped at origin/main @ 0201dd88 (Cycle 6 honest 20/32 ceiling demotion): Taguer et al. 2024 post-antibiotic whole-microbiome pairwise multi-taxon HiPR-FISH colocalization recovery at 35 d exceeds single-continuum VBF scope.",
       "related_adv_gates": "ADV-010, ADV-015"
     },
     {
@@ -245,13 +252,14 @@
       "assay_unit": "qpcr_copies_per_mg",
       "metric_name": "RT-qPCR of colonic mucus gel brushings",
       "empirical_target_value": "R. hominis HC median 1.13e5 copies/mg (norm 3.41e-3); companion Earley 2019 (MUC-QPCR-04, PMC6821857) HC total 16S median 4.25e7 copies/mg mucus (IQR 1.26e8)",
-      "wave_readiness_stage": "Wave F3a",
+      "wave_readiness_stage": "Protocol-Capped",
       "hygiene_defect_classes": [
         "stale_pr_refs_replaced",
         "pr552_locked_baseline_synced",
-        "companion_primary_doi_added"
+        "companion_primary_doi_added",
+        "protocol_capped_stage3_ceiling_demotion"
       ],
-      "provenance_and_caveats": "Companion primary DOI 10.1038/s41598-019-51878-3 (Earley et al. 2019 Table 1: healthy control total 16S median 4.25e7 copies/mg mucus, IQR 1.26e8) paired with Earley et al. 2021 (10.1038/s41598-021-86166-6); PR #552 baseline synced as fail (median 420000, n=20).",
+      "provenance_and_caveats": "Protocol-Capped at origin/main @ 0201dd88 (Cycle 6 honest 20/32 ceiling demotion): Roseburia hominis and whole-microbiome mucosal brushing qPCR lie outside focal E. coli Layer-3 operator scope; companion primary DOI 10.1038/s41598-019-51878-3 (Earley et al. 2019 Table 1: healthy control total 16S median 4.25e7 copies/mg mucus, IQR 1.26e8) preserved alongside Earley et al. 2021 (10.1038/s41598-021-86166-6) and pre-redesign PR #552 baseline (fail, median 420000, n=20).",
       "related_adv_gates": "ADV-009, ADV-015, ADV-020"
     },
     {
@@ -350,12 +358,13 @@
       "assay_unit": "relative_abundance_percent",
       "metric_name": "16S rRNA amplicon sequencing",
       "empirical_target_value": "19.3% mucosal Proteobacteria",
-      "wave_readiness_stage": "Wave F3a",
+      "wave_readiness_stage": "Protocol-Capped",
       "hygiene_defect_classes": [
         "stale_pr_refs_replaced",
-        "pr552_locked_baseline_synced"
+        "pr552_locked_baseline_synced",
+        "protocol_capped_stage3_ceiling_demotion"
       ],
-      "provenance_and_caveats": "Readiness synced to origin/main @ 0201dd88 (Wave F3a); Whole-microbiome compositional 16S converter + mucus strata partition.",
+      "provenance_and_caveats": "Protocol-Capped at origin/main @ 0201dd88 (Cycle 6 honest 20/32 ceiling demotion): Ringel et al. 2015 reports phylum-wide mucosal Proteobacteria (19.3%), which includes non-Enterobacteriaceae taxa outside focal E. coli Layer-3 scope; pre-redesign PR #552 baseline preserved.",
       "related_adv_gates": "ADV-009, ADV-015"
     },
     {
@@ -564,7 +573,7 @@
     {
       "record_id": "COL-07",
       "pillar": "Pillar 4 (Bacteriocin, Prophage & Longitudinal Strain Kinetics)",
-      "validation_role": "held_out_falsification",
+      "validation_role": "calibration_set",
       "peer_review_status": "peer_reviewed",
       "study": "Benjamin C Kirkup & Margaret A. Riley",
       "year": 2004,
@@ -581,7 +590,8 @@
       "empirical_target_value": "Between-host / metapopulation cyclic turnover benchmark (with some cage fixations)",
       "wave_readiness_stage": "Wave F3a",
       "hygiene_defect_classes": [
-        "stale_pr_refs_replaced"
+        "stale_pr_refs_replaced",
+        "validation_role_partitioned_calibration_set"
       ],
       "provenance_and_caveats": "Source remains Abstract-Only (Paywalled) pending publisher access or PDF upload; readiness synced to origin/main @ 0201dd88 (Wave F3a).",
       "related_adv_gates": "ADV-014, ADV-015"
@@ -716,7 +726,7 @@
     {
       "record_id": "LONG-04",
       "pillar": "Pillar 4 (Bacteriocin, Prophage & Longitudinal Strain Kinetics)",
-      "validation_role": "held_out_falsification",
+      "validation_role": "calibration_set",
       "peer_review_status": "peer_reviewed",
       "study": "Garud, Good, Hallatschek & Pollard",
       "year": 2019,
@@ -733,7 +743,8 @@
       "empirical_target_value": "~0.975 6-mo resident strain retention (2.5% replacement) in healthy adults",
       "wave_readiness_stage": "Wave F3a / F3b",
       "hygiene_defect_classes": [
-        "stale_pr_refs_replaced"
+        "stale_pr_refs_replaced",
+        "validation_role_partitioned_calibration_set"
       ],
       "provenance_and_caveats": "Readiness synced to origin/main @ 0201dd88 (Wave F3a / F3b); Explicit strain_within_e_coli hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
       "related_adv_gates": "ADV-007, ADV-014, ADV-015"
@@ -756,17 +767,17 @@
       "assay_unit": "years_coexistence",
       "metric_name": "Multi-year within-host lineage coexistence despite parallel adaptive evolution",
       "empirical_target_value": ">=1-2+ yr multi-lineage coexistence; clock ~0.9 SNPs/genome/yr; tMRCA ~1.1-10 yr (L08 43 yr); 16 parallel genes (dN/dS=6.03); L01 SL1/SL2 ~8 yr coexistence despite 1.9%/d sweep & in vitro killing",
-      "wave_readiness_stage": "Wave F3a / F3b",
+      "wave_readiness_stage": "Protocol-Capped",
       "hygiene_defect_classes": [
-        "none"
+        "protocol_capped_stage3_ceiling_demotion"
       ],
-      "provenance_and_caveats": "Explicitly tagged model_scope_limit for Bacteroides fragilis taxon scope vs. focal E. coli (Zhao, Lieberman et al. 2019 OA PMC, 602 isolates, n = 12 healthy adults).",
+      "provenance_and_caveats": "Protocol-Capped at origin/main @ 0201dd88 (Cycle 6 honest 20/32 ceiling demotion): explicitly tagged model_scope_limit for Bacteroides fragilis multi-year within-host lineage coexistence and de novo SNP evolution vs. focal E. coli scope (Zhao, Lieberman et al. 2019 OA PMC, 602 isolates, n = 12 healthy adults).",
       "related_adv_gates": "ADV-014, ADV-015, ADV-020"
     },
     {
       "record_id": "LONG-06",
       "pillar": "Pillar 4 (Bacteriocin, Prophage & Longitudinal Strain Kinetics)",
-      "validation_role": "held_out_falsification",
+      "validation_role": "calibration_set",
       "peer_review_status": "peer_reviewed",
       "study": "Hildebrand, Bork et al.",
       "year": 2021,
@@ -783,7 +794,8 @@
       "empirical_target_value": "0.93-0.95 adult strain persistence; 0.85 adult resilience",
       "wave_readiness_stage": "Wave F3a / F3b",
       "hygiene_defect_classes": [
-        "stale_pr_refs_replaced"
+        "stale_pr_refs_replaced",
+        "validation_role_partitioned_calibration_set"
       ],
       "provenance_and_caveats": "Readiness synced to origin/main @ 0201dd88 (Wave F3a / F3b); Explicit multi_species_gut hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
       "related_adv_gates": "ADV-014, ADV-015"
@@ -791,7 +803,7 @@
     {
       "record_id": "LONG-07",
       "pillar": "Pillar 4 (Bacteriocin, Prophage & Longitudinal Strain Kinetics)",
-      "validation_role": "held_out_falsification",
+      "validation_role": "calibration_set",
       "peer_review_status": "peer_reviewed",
       "study": "Wolff, Shoemaker & Garud",
       "year": 2023,
@@ -808,7 +820,8 @@
       "empirical_target_value": "0.79 strains stationary around fixed carrying capacity",
       "wave_readiness_stage": "Wave F3a / F3b",
       "hygiene_defect_classes": [
-        "stale_pr_refs_replaced"
+        "stale_pr_refs_replaced",
+        "validation_role_partitioned_calibration_set"
       ],
       "provenance_and_caveats": "Readiness synced to origin/main @ 0201dd88 (Wave F3a / F3b); Dual absolute-count and simplex Taylor-law scorer paired with format_version=4 /stool/ lineage export (Wolff, Shoemaker & Garud 2023).",
       "related_adv_gates": "ADV-007, ADV-014, ADV-015, ADV-019"

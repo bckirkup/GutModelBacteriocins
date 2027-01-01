@@ -1001,17 +1001,44 @@ def _build_poisson_reconciliation_gate(
         },
     }
 
+# Absolute nuclease-hazard ceiling for SHIELDED_BASAL classification, matching
+# the locked Wave F4b lysogen-normalized hazard TOST biosafety equivalence half-width.
+PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S: float = 1.0e-8
+
+
 def _classify_phase_regime(
     group_summary: dict[str, Any],
     null_reference: dict[str, Any] | None,
 ) -> str:
+    """Classify a Wave F4a phase-screen group without conflating high basal host
+    spontaneous induction with B12-shielded basal neutrality.
+
+    SHIELDED_BASAL requires BOTH:
+      1. Relative neutrality: h_nuclease <= 0.1 * max(h_spont, 1e-12), AND
+      2. Absolute neutrality: h_nuclease <= PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S (1e-8 s^-1).
+
+    On high-basal hosts (e.g., murine h_spont = 2.0e-6 s^-1), unshielded ColE2 at
+    1 pM produces substantial active nuclease hazard (1.662e-7 s^-1, 558.4 mean
+    primary inductions) that is < 0.1 * h_spont yet > 16x above the 1e-8 s^-1
+    absolute shielding floor; that regime is classified as
+    HIGH_BASAL_ACTIVE_NUCLEASE rather than SHIELDED_BASAL.
+    """
     h_nuc = float(group_summary["lysogen_normalized_hazard"]["h_nuclease"]["pooled_per_s"])
     h_spont = float(group_summary["lysogen_normalized_hazard"]["h_spont"]["pooled_per_s"])
     ret_med = float(group_summary["reservoir_metrics"]["day5_lysogen_retention_median"])
     vir_mean = float(group_summary["secondary_lytic_kills"]["mean_virions_released"])
 
-    if not math.isfinite(h_nuc) or h_nuc <= 0.1 * max(h_spont, 1.0e-12):
+    if not math.isfinite(h_nuc):
         return "SHIELDED_BASAL"
+
+    rel_shielded = h_nuc <= 0.1 * max(h_spont, 1.0e-12)
+    abs_shielded = h_nuc <= PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S
+
+    if rel_shielded and abs_shielded:
+        return "SHIELDED_BASAL"
+
+    if rel_shielded and not abs_shielded:
+        return "HIGH_BASAL_ACTIVE_NUCLEASE"
 
     if null_reference is not None:
         null_vir = float(null_reference["secondary_lytic_kills"]["mean_virions_released"])
@@ -1184,13 +1211,20 @@ def evaluate_f4a(
         if not gsum["pooled_poisson_telemetry"]["sos"]["passed"]:
             failures.extend(gsum["pooled_poisson_telemetry"]["sos"]["failures"])
 
-    kill_null_ref = group_summaries.get("phase_screen:human:cole2_kill_null:1pM")
     phase_boundary: dict[str, Any] = {}
     for gid, gsum in group_summaries.items():
         if gid.startswith("phase_screen:"):
+            parts = gid.split(":")
+            host_key = parts[1] if len(parts) >= 2 else "human"
+            host_kill_null_ref = group_summaries.get(f"phase_screen:{host_key}:cole2_kill_null:1pM")
+            h_nuc_val = gsum["lysogen_normalized_hazard"]["h_nuclease"]["pooled_per_s"]
+            h_spont_val = gsum["lysogen_normalized_hazard"]["h_spont"]["pooled_per_s"]
             phase_boundary[gid] = {
-                "regime_classification": _classify_phase_regime(gsum, kill_null_ref),
-                "h_nuclease_pooled_per_s": gsum["lysogen_normalized_hazard"]["h_nuclease"]["pooled_per_s"],
+                "regime_classification": _classify_phase_regime(gsum, host_kill_null_ref),
+                "h_nuclease_pooled_per_s": h_nuc_val,
+                "h_spont_pooled_per_s": h_spont_val,
+                "h_total_pooled_per_s": float(h_nuc_val) + float(h_spont_val),
+                "shielded_basal_max_h_nuc_per_s": PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S,
                 "day5_lysogen_retention_median": gsum["reservoir_metrics"]["day5_lysogen_retention_median"],
                 "mean_primary_inductions": gsum["primary_prophage_induction"]["mean"],
                 "mean_secondary_lytic_kills": gsum["secondary_lytic_kills"]["mean"],

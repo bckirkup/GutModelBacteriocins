@@ -26,6 +26,7 @@ from gut_ibm_tools.path_utils import (
 )
 from stage3_scorecard import (
     ALLOWED_POST_CYCLE8_VERDICTS,
+    AMR_DURC_STEWARDSHIP_BOUNDARIES,
     BIOSAFETY_SCOPE_BOUNDARIES,
     CAPABILITY_CAPPED_STATUS,
     CAPABILITY_EVALUABLE_STATUS,
@@ -35,6 +36,7 @@ from stage3_scorecard import (
     PR552_NOT_SCORED,
     SCHEMA_VERSION,
     SCORECARD_V2_COLUMNS,
+    STAGE3_PROTOCOL_CAPPED_DEMOTION_IDS,
     UPSTREAM_BASELINE_COMMIT,
     UPSTREAM_BASELINE_FULL_SHA,
 )
@@ -98,10 +100,13 @@ def _build_single_row(
     cap_entry: Mapping[str, Any],
     pr552_entry: Mapping[str, str] | None,
 ) -> dict[str, str]:
-    evaluable = bool(cap_entry.get("evaluable"))
+    rid = str(target_spec["record_id"])
+    evaluable = bool(cap_entry.get("evaluable")) and (
+        rid not in STAGE3_PROTOCOL_CAPPED_DEMOTION_IDS
+    )
     cap_status = CAPABILITY_EVALUABLE_STATUS if evaluable else CAPABILITY_CAPPED_STATUS
-    op_module = str(cap_entry.get("operator_module") or OPERATOR_NONE)
-    op_function = str(cap_entry.get("operator_function") or OPERATOR_NONE)
+    op_module = str(cap_entry.get("operator_module") or OPERATOR_NONE) if evaluable else OPERATOR_NONE
+    op_function = str(cap_entry.get("operator_function") or OPERATOR_NONE) if evaluable else OPERATOR_NONE
     wave_stage = str(target_spec["wave_readiness_stage"])
 
     if evaluable:
@@ -202,6 +207,9 @@ def _summarize_rows(rows: Sequence[Mapping[str, str]]) -> dict[str, Any]:
     pr552_counts: dict[str, int] = {}
     post_counts: dict[str, int] = {}
     source_depth_counts: dict[str, int] = {}
+    validation_role_counts: dict[str, int] = {}
+    evaluable_by_role: dict[str, int] = {}
+    capped_by_role: dict[str, int] = {}
     for row in rows:
         pv = row["pre_redesign_pr552_verdict"]
         pr552_counts[pv] = pr552_counts.get(pv, 0) + 1
@@ -209,12 +217,23 @@ def _summarize_rows(rows: Sequence[Mapping[str, str]]) -> dict[str, Any]:
         post_counts[cv] = post_counts.get(cv, 0) + 1
         sd = row["source_depth"]
         source_depth_counts[sd] = source_depth_counts.get(sd, 0) + 1
+        vr = row["validation_role"]
+        validation_role_counts[vr] = validation_role_counts.get(vr, 0) + 1
+        if row["capability_status"] == CAPABILITY_EVALUABLE_STATUS:
+            evaluable_by_role[vr] = evaluable_by_role.get(vr, 0) + 1
+            capped_by_role.setdefault(vr, 0)
+        else:
+            capped_by_role[vr] = capped_by_role.get(vr, 0) + 1
+            evaluable_by_role.setdefault(vr, 0)
 
     return {
         "total_targets": len(rows),
         "evaluable_targets": evaluable,
         "protocol_capped_targets": capped,
         "evaluable_fraction": round(evaluable / len(rows), 4) if rows else 0.0,
+        "validation_role_counts": dict(sorted(validation_role_counts.items())),
+        "evaluable_by_validation_role": dict(sorted(evaluable_by_role.items())),
+        "protocol_capped_by_validation_role": dict(sorted(capped_by_role.items())),
         "pre_redesign_pr552_verdict_counts": dict(sorted(pr552_counts.items())),
         "post_cycle8_locked_verdict_counts": dict(sorted(post_counts.items())),
         "source_depth_counts": dict(sorted(source_depth_counts.items())),
@@ -264,6 +283,7 @@ def build_scorecard_v2(
         "upstream_baseline_full_sha": UPSTREAM_BASELINE_FULL_SHA,
         "campaign_state": "PRE_CAMPAIGN_READY_FOR_CYCLE8_INGESTION",
         "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "amr_durc_stewardship_boundaries": dict(AMR_DURC_STEWARDSHIP_BOUNDARIES),
         "patch_summary": dict(patch_spec.get("patch_summary", {})),
         "portfolio_summary": _summarize_rows(rows),
         "hygiene_validation": audit,

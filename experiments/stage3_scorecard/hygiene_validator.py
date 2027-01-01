@@ -21,6 +21,7 @@ from gut_ibm_tools.path_utils import validate_input_path_within
 
 from stage3_scorecard import (
     ALLOWED_POST_CYCLE8_VERDICTS,
+    ALLOWED_VALIDATION_ROLES,
     BARUA_2025_DOI,
     CAPABILITY_CAPPED_STATUS,
     CAPABILITY_EVALUABLE_STATUS,
@@ -31,7 +32,11 @@ from stage3_scorecard import (
     PAYWALLED_SOURCE_DEPTH_TAG,
     PR552_ALLOWED_VERDICTS,
     PR552_NOT_SCORED,
+    STAGE3_CALIBRATION_SET_IDS,
+    STAGE3_PROTOCOL_CAPPED_DEMOTION_IDS,
     UPGRADED_FULLTEXT_IDS,
+    VALIDATION_ROLE_CALIBRATION,
+    VALIDATION_ROLE_HELD_OUT,
 )
 
 DEFAULT_CAPABILITY_SUMMARY_REL = Path(
@@ -50,9 +55,11 @@ _FIELD_CAPABILITY_STATUS = "capability_status"
 _FIELD_CAPABILITY_OP_FN = "capability_operator_function"
 _FIELD_PR552_VERDICT = "pre_redesign_pr552_verdict"
 _FIELD_PROVENANCE_CAVEATS = "provenance_and_caveats"
+_FIELD_VALIDATION_ROLE = "validation_role"
 
+# Reject retired pre-#529 anchors (PR #523, PR #526) alongside superseded PR #529/#530/#543.
 _STALE_PR_PATTERN = re.compile(
-    r"(?i)\bPR(?:\s{1,4}#\s{0,2}|\s{1,4}|#\s{0,2})?(?:529|530|543)\b"
+    r"(?i)(?<![a-z0-9])PR(?:\s{1,4}#\s{0,2}|\s{1,4}|#\s{0,2})?(?:523|526|529|530|543)\b"
 )
 _NESTED_DUPLICATE_PATTERN = re.compile(
     r"(?i)([a-z][a-z0-9_#-]{3,}(?:\s+[a-z0-9_#().:/-]{2,}){2,})\s{0,4}[(;,]\s{0,4}[^)]{0,80}\1"
@@ -108,9 +115,18 @@ _FORBIDDEN_ENTRY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "WS2A-ColB-FepA (confounded negative control)",
         re.compile(r"(?i)\bWS2A-ColB-FepA\b"),
     ),
+    (
+        "non-BtuB ColE1 mislabeling (ColE1 is BtuB-matched)",
+        re.compile(r"(?i)\bnon[-\s]?BtuB\b[^;\n]{0,60}\bColE1\b|\bColE1\b[^;\n]{0,60}\bnon[-\s]?BtuB\b"),
+    ),
+    (
+        "Barnes 2007 pagination typo (153:2902-2910; verified 153(Pt 9):2823-2827)",
+        re.compile(r"(?i)153\s*:\s*2902\s*[-–]\s*2910"),
+    ),
 )
 _REQUIRED_PROVENANCE_FIELDS: tuple[str, ...] = (
     "record_id",
+    _FIELD_VALIDATION_ROLE,
     "doi",
     "source_depth",
     _FIELD_PR552_VERDICT,
@@ -278,6 +294,33 @@ def _check_required_and_verdict_fields(
                 )
             )
 
+    role = str(row.get(_FIELD_VALIDATION_ROLE, "")).strip()
+    if role:
+        if role not in ALLOWED_VALIDATION_ROLES:
+            violations.append(
+                HygieneViolation(
+                    rule="invalid_validation_role_partition",
+                    record_id=rid,
+                    field=_FIELD_VALIDATION_ROLE,
+                    detail=f"Unexpected validation_role {role!r}; allowed={ALLOWED_VALIDATION_ROLES}",
+                )
+            )
+        else:
+            expected_role = (
+                VALIDATION_ROLE_CALIBRATION
+                if rid in STAGE3_CALIBRATION_SET_IDS
+                else VALIDATION_ROLE_HELD_OUT
+            )
+            if role != expected_role:
+                violations.append(
+                    HygieneViolation(
+                        rule="invalid_validation_role_partition",
+                        record_id=rid,
+                        field=_FIELD_VALIDATION_ROLE,
+                        detail=f"Expected validation_role {expected_role!r} for {rid}, got {role!r}",
+                    )
+                )
+
     pr552_verdict = str(row.get(_FIELD_PR552_VERDICT, "")).strip()
     if pr552_verdict and pr552_verdict not in PR552_ALLOWED_VERDICTS:
         violations.append(
@@ -419,6 +462,11 @@ def _check_czi_unwiring(row: Mapping[str, Any], rid: str) -> list[HygieneViolati
     return violations
 
 
+def _effective_evaluable(rid: str, cap: Mapping[str, Any]) -> bool:
+    """Apply Stage-3 honest 20/32 Protocol-Capped demotions over read-only capability_summary."""
+    return bool(cap.get("evaluable")) and (rid not in STAGE3_PROTOCOL_CAPPED_DEMOTION_IDS)
+
+
 def _check_capability_summary_totals(
     n_rows: int,
     summary: Mapping[str, Any],
@@ -426,8 +474,6 @@ def _check_capability_summary_totals(
 ) -> tuple[int, int, list[HygieneViolation]]:
     violations: list[HygieneViolation] = []
     expected_total = int(summary.get("total_held_out_targets", _EXPECTED_TOTAL_TARGETS))
-    expected_eval = int(summary.get("evaluable_targets", -1))
-    expected_capped = int(summary.get("protocol_capped_targets", -1))
     miswired_czi = int(summary.get("miswired_czi_operators", -1))
 
     if expected_total != _EXPECTED_TOTAL_TARGETS or n_rows != _EXPECTED_TOTAL_TARGETS:
@@ -453,21 +499,26 @@ def _check_capability_summary_totals(
             )
         )
 
-    col07_capped = not bool(cap_by_id.get("COL-07", {}).get("evaluable", True))
-    allowed_eval_capped = (23, 9) if col07_capped else (24, 8)
-    if (expected_eval, expected_capped) != allowed_eval_capped:
+    effective_eval = sum(
+        1 for rid, cap in cap_by_id.items() if _effective_evaluable(rid, cap)
+    )
+    effective_capped = len(cap_by_id) - effective_eval
+
+    col07_capped = not _effective_evaluable("COL-07", cap_by_id.get("COL-07", {}))
+    allowed_eval_capped = (19, 13) if col07_capped else (20, 12)
+    if (effective_eval, effective_capped) != allowed_eval_capped:
         violations.append(
             HygieneViolation(
                 rule=_RULE_CAPABILITY_MISMATCH,
                 record_id=_PORTFOLIO_RECORD_ID,
                 field="evaluable_vs_protocol_capped",
                 detail=(
-                    f"capability_summary counts ({expected_eval}/{expected_capped}) do not match "
-                    f"expected {allowed_eval_capped}"
+                    f"Effective Stage-3 counts ({effective_eval}/{effective_capped}) do not match "
+                    f"expected honest ceiling {allowed_eval_capped}"
                 ),
             )
         )
-    return expected_eval, expected_capped, violations
+    return effective_eval, effective_capped, violations
 
 
 def _check_single_row_capability(
@@ -476,9 +527,8 @@ def _check_single_row_capability(
     cap: Mapping[str, Any],
 ) -> tuple[int, int, list[HygieneViolation]]:
     row_violations: list[HygieneViolation] = []
-    expected_status = (
-        CAPABILITY_EVALUABLE_STATUS if bool(cap.get("evaluable")) else CAPABILITY_CAPPED_STATUS
-    )
+    eff_eval = _effective_evaluable(rid, cap)
+    expected_status = CAPABILITY_EVALUABLE_STATUS if eff_eval else CAPABILITY_CAPPED_STATUS
     actual_status = str(row.get(_FIELD_CAPABILITY_STATUS, "")).strip()
     is_eval = int(actual_status == CAPABILITY_EVALUABLE_STATUS)
     is_capped = int(actual_status == CAPABILITY_CAPPED_STATUS)
@@ -489,10 +539,12 @@ def _check_single_row_capability(
                 rule=_RULE_CAPABILITY_MISMATCH,
                 record_id=rid,
                 field=_FIELD_CAPABILITY_STATUS,
-                detail=f"Expected {expected_status!r} from capability_summary, got {actual_status!r}",
+                detail=f"Expected {expected_status!r} under Stage-3 20/32 ceiling, got {actual_status!r}",
             )
         )
-    expected_fn = str(cap.get("operator_function") or OPERATOR_NONE)
+    expected_fn = (
+        str(cap.get("operator_function") or OPERATOR_NONE) if eff_eval else OPERATOR_NONE
+    )
     actual_fn = str(row.get(_FIELD_CAPABILITY_OP_FN, "")).strip() or OPERATOR_NONE
     if actual_fn != expected_fn:
         row_violations.append(
@@ -548,7 +600,7 @@ def _check_capability_parity(
                 field="capability_counts",
                 detail=(
                     f"Scorecard counts evaluable={actual_eval}, protocol_capped={actual_capped} "
-                    f"mismatch capability_summary ({expected_eval}/{expected_capped})"
+                    f"mismatch effective Stage-3 ceiling ({expected_eval}/{expected_capped})"
                 ),
             )
         )
