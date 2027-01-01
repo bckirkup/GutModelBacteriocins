@@ -1467,3 +1467,113 @@ def test_f3c_coupling_sensitivity_and_prelaunch_pellet_halflife_guard(
             require_calibrated=False,
             skip_aws=True,
         )
+
+
+def test_branch_c_patch_table_v2_configs_t_unit_scale_and_mc_seed(
+    tmp_path: Path,
+) -> None:
+    """Verify Branch C (v2.2.0) keys across F3a, F3b, F3c, F3d and ablation modes."""
+    prov = build_calibration_provenance(dry_run_fixture=True)
+
+    f3a_default = build_f3a_primary_heldout_configs(prov, bio_dt_s=60.0)
+    f3b_default = build_f3b_null_and_purge_configs(prov, bio_dt_s=60.0)
+    assert_no_per_benchmark_overrides(f3a_default)
+    assert_demographic_null_parity(f3a_default, f3b_default)
+
+    for arm in f3a_default:
+        l3 = arm.config["layer3"]
+        assert l3["use_patch_table_v2"] is True
+        assert l3["patch_table_v2_stratum_supply_mode"] == "layer2_stratum_defaults"
+        assert l3["patch_table_v2_mc_replicate_seed"] == 0
+        assert math.isclose(float(l3["patch_table_v2_t_unit_scale"]), 1.0, rel_tol=1e-12)
+
+    # Uniform-regional ablation threads cleanly through manifests and parity checks.
+    f3a_uniform = build_f3a_primary_heldout_configs(
+        prov,
+        bio_dt_s=60.0,
+        patch_table_v2_stratum_supply_mode="uniform_regional",
+    )
+    f3b_uniform = build_f3b_null_and_purge_configs(
+        prov,
+        bio_dt_s=60.0,
+        patch_table_v2_stratum_supply_mode="uniform_regional",
+    )
+    assert_no_per_benchmark_overrides(f3a_uniform)
+    assert_demographic_null_parity(f3a_uniform, f3b_uniform)
+    assert all(
+        a.config["layer3"]["patch_table_v2_stratum_supply_mode"] == "uniform_regional"
+        for a in f3a_uniform
+    )
+
+    # Cross-mode mismatch between mechanistic and null must fail closed.
+    with pytest.raises(ValueError, match="patch_table_v2_stratum_supply_mode"):
+        assert_demographic_null_parity(f3a_default, f3b_uniform)
+
+    # Invalid stratum supply mode must fail closed.
+    with pytest.raises(ValueError, match="patch_table_v2_stratum_supply_mode"):
+        build_f3a_primary_heldout_configs(
+            prov,
+            bio_dt_s=60.0,
+            patch_table_v2_stratum_supply_mode="invalid_mode",
+        )
+
+    # F3c single-host LHS must emit proportional patch_table_v2_t_unit_scale
+    # and deterministic non-zero MC replicate seeds shared across paired regimes.
+    f3c_arms = build_f3c_global_sensitivity_configs(prov, bio_dt_s=60.0)
+    single_host = [
+        a for a in f3c_arms if a.metadata.get("sensitivity_subblock") == "single_host_mechanistic"
+    ]
+    assert len(single_host) > 0
+    seeds_by_draw: dict[int, set[int]] = {}
+    for arm in single_host:
+        l3 = arm.config["layer3"]
+        draw_idx = int(arm.metadata["lhs_draw_index"])
+        mc_seed = int(l3["patch_table_v2_mc_replicate_seed"])
+        assert mc_seed > 0
+        seeds_by_draw.setdefault(draw_idx, set()).add(mc_seed)
+        expected_scale = float(l3["t_unit_patch_mol_m3"]) / float(prov.t_unit_patch_mol_m3)
+        assert math.isclose(
+            float(l3["patch_table_v2_t_unit_scale"]),
+            expected_scale,
+            rel_tol=1e-12,
+            abs_tol=1e-15,
+        )
+    assert all(len(s) == 1 for s in seeds_by_draw.values())
+    assert len({next(iter(s)) for s in seeds_by_draw.values()}) == len(seeds_by_draw)
+
+    # Prelaunch validator rejects bad patch_table_v2_t_unit_scale.
+    out_dir = tmp_path / "wave_f3_branch_c"
+    write_wave_f3_manifests(
+        out_dir,
+        prov,
+        sub_waves=("F3a_primary_heldout",),
+        bio_dt_s=60.0,
+        skip_aws=True,
+        patch_table_v2_stratum_supply_mode="uniform_regional",
+    )
+    manifest_path = out_dir / "manifest_f3a_primary_heldout.json"
+    pre = validate_f3_prelaunch(
+        manifest_path,
+        config_root=out_dir,
+        require_calibrated=False,
+        skip_aws=True,
+    )
+    assert pre["valid"] is True
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["patch_table_v2_stratum_supply_mode"] == "uniform_regional"
+
+    target_entry = manifest["arms"][0]
+    cfg_path_arm = out_dir / target_entry["relative_config_path"]
+    bad_cfg = json.loads(cfg_path_arm.read_text(encoding="utf-8"))
+    bad_cfg["layer3"]["patch_table_v2_t_unit_scale"] = -0.5
+    bad_raw = dumps_strict_json(bad_cfg)
+    cfg_path_arm.write_text(bad_raw, encoding="utf-8")
+    target_entry["config_sha256"] = hashlib.sha256(bad_raw.encode("utf-8")).hexdigest()
+    manifest_path.write_text(dumps_strict_json(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="patch_table_v2_t_unit_scale"):
+        validate_f3_prelaunch(
+            manifest_path,
+            config_root=out_dir,
+            require_calibrated=False,
+            skip_aws=True,
+        )

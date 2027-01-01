@@ -19,6 +19,7 @@
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -42,6 +43,17 @@ enum class DepositStratum : uint8_t {
   InnerDirect = 1,  // Barrier-bypassing / invasive test mode only
 };
 [[nodiscard]] const char* deposit_stratum_name(DepositStratum s);
+
+// Branch C (v2.2.0): Stratum supply multiplier policy when coupling
+// PatchTableV2 into Track C ColicinEcologyEngine.
+enum class PatchTableV2StratumSupplyMode : uint8_t {
+  Layer2StratumDefaults = 0,  // Layer-2 stratum supply_mult {2.0, 1.0, 0.5}
+  UniformRegional = 1,        // Uniform regional patch_supply_scale (1.0x)
+};
+[[nodiscard]] const char* patch_table_v2_stratum_supply_mode_name(
+    PatchTableV2StratumSupplyMode mode);
+[[nodiscard]] std::optional<PatchTableV2StratumSupplyMode>
+patch_table_v2_stratum_supply_mode_from_string(std::string_view s);
 
 struct StratumObservables {
   Real inner_cells = 0.0;
@@ -357,6 +369,14 @@ struct Layer3Config {
   bool use_patch_table_v2 = false;
   std::string patch_table_v2_path;
   bool allow_reference_patch_table_v2 = false;
+  // Branch C (v2.2.0): PatchTableV2 -> ColicinEcologyEngine coupling knobs.
+  PatchTableV2StratumSupplyMode patch_table_v2_stratum_supply_mode =
+      PatchTableV2StratumSupplyMode::Layer2StratumDefaults;
+  bool has_patch_table_v2_stratum_supply_mode = false;
+  uint64_t patch_table_v2_mc_replicate_seed = 0;
+  bool has_patch_table_v2_mc_replicate_seed = false;
+  Real patch_table_v2_t_unit_scale = 1.0;
+  bool has_patch_table_v2_t_unit_scale = false;
   bool use_dualzone_150um_stratum = false;
   std::vector<uint8_t> guild_id_by_strain;
   DepositStratum deposit_stratum = DepositStratum::Outer;

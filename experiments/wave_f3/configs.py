@@ -127,6 +127,15 @@ F3B_PURGE_SEED_BASE: int = 830800
 F3B_PURGE_N_REPLICATES: int = 20
 F3B_COORDINATED_POST_PURGE_F_ECOLI: float = 0.02
 
+# Branch C (v2.2.0) PatchTableV2-to-ColicinEcologyEngine coupling defaults
+PATCH_TABLE_V2_STRATUM_SUPPLY_MODES: tuple[str, ...] = (
+    "layer2_stratum_defaults",
+    "uniform_regional",
+)
+DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE: str = "layer2_stratum_defaults"
+# Deterministic non-zero PatchTableV2 MC replicate seed base for F3c single-host LHS
+F3C_PATCH_TABLE_V2_MC_SEED_BASE: int = 931000
+
 # F3d Lysogen Campaign paired seed bases (strictly disjoint from F3a-F3c seeds)
 F3D_HUMAN_SEED_BASE: int = 834100
 F3D_MURINE_SEED_BASE: int = 834200
@@ -288,6 +297,8 @@ FROZEN_INVARIANT_LAYER3_KEYS: tuple[str, ...] = (
     "spatial_hetero_overlap",
     "toxin_protease_decay_s",
     "t_unit_patch_mol_m3",
+    "patch_table_v2_stratum_supply_mode",
+    "patch_table_v2_t_unit_scale",
     "prophage_inducible_hazard_per_s",
 )
 FROZEN_INVARIANT_F3D_LAYER3_KEYS: tuple[str, ...] = tuple(
@@ -745,9 +756,22 @@ def _build_base_layer3_config(
     lysogen_strain_types: frozenset[int] = frozenset(),
     prophage_hazard_override: float | None = None,
     extra_prophage_provenance: Mapping[str, Any] | None = None,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
+    patch_table_v2_mc_replicate_seed: int = 0,
 ) -> dict[str, Any]:
     dt = validate_bio_dt(bio_dt_s)
     total_time_s = float(total_days) * 86400.0
+    if patch_table_v2_stratum_supply_mode not in PATCH_TABLE_V2_STRATUM_SUPPLY_MODES:
+        raise ValueError(
+            f"Invalid patch_table_v2_stratum_supply_mode={patch_table_v2_stratum_supply_mode!r}; "
+            f"expected one of {PATCH_TABLE_V2_STRATUM_SUPPLY_MODES}"
+        )
+    if isinstance(patch_table_v2_mc_replicate_seed, bool) or int(patch_table_v2_mc_replicate_seed) < 0:
+        raise ValueError(
+            f"patch_table_v2_mc_replicate_seed must be a non-negative integer, "
+            f"got {patch_table_v2_mc_replicate_seed!r}"
+        )
+    mc_rep_seed = int(patch_table_v2_mc_replicate_seed)
 
     if demographic_null:
         l3_eco: dict[str, Any] = {
@@ -777,6 +801,7 @@ def _build_base_layer3_config(
             "spatial_hetero_overlap": 0.0,
             "toxin_protease_decay_s": float(DEMOGRAPHIC_NULL_PARAMS["toxin_protease_decay_s"]),
             "t_unit_patch_mol_m3": 0.0,
+            "patch_table_v2_t_unit_scale": 1.0,
             "t_unit_recalibration_status": provenance.t_unit_recalibration_status,
             "prophage_inducible_hazard_per_s": 0.0,
             "prophage_recalibration_status": provenance.prophage_recalibration_status,
@@ -819,6 +844,7 @@ def _build_base_layer3_config(
             "spatial_hetero_overlap": float(provenance.spatial_hetero_overlap),
             "toxin_protease_decay_s": float(FROZEN_GLOBAL_MECHANISTIC_PARAMS["toxin_protease_decay_s"]),
             "t_unit_patch_mol_m3": float(provenance.t_unit_patch_mol_m3),
+            "patch_table_v2_t_unit_scale": 1.0,
             "t_unit_recalibration_status": provenance.t_unit_recalibration_status,
             "prophage_inducible_hazard_per_s": float(provenance.prophage_inducible_hazard_per_s),
             "prophage_recalibration_status": provenance.prophage_recalibration_status,
@@ -863,6 +889,11 @@ def _build_base_layer3_config(
                 eff_copro_bolus = fval
             elif key == "coprophagy_pellet_halflife_h" and int(cohousing_n_hosts) > 1:
                 eff_copro_halflife_h = fval
+            elif key == "t_unit_patch_mol_m3":
+                l3_eco["t_unit_patch_mol_m3"] = fval
+                l3_eco["patch_table_v2_t_unit_scale"] = (
+                    fval / float(provenance.t_unit_patch_mol_m3)
+                )
             elif key in l3_eco:
                 l3_eco[key] = fval
             else:
@@ -878,6 +909,8 @@ def _build_base_layer3_config(
         "mucosal_ph_mode": "juxtamucosal_hco3_buffered",
         "use_patch_table_v2": True,
         "patch_table_v2_path": provenance.patch_table_v2_path,
+        "patch_table_v2_stratum_supply_mode": patch_table_v2_stratum_supply_mode,
+        "patch_table_v2_mc_replicate_seed": mc_rep_seed,
         "allow_reference_patch_table_v2": bool(provenance.dry_run_fixture),
         "allow_deprecated_mucus_accessibility": False,
         "n_patches_per_region": 400,
@@ -1022,6 +1055,7 @@ def _build_cohort_arms(
     provenance: CalibrationProvenance,
     bio_dt_s: float,
     demographic_null: bool,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     variant = "demographic_null" if demographic_null else "mechanistic_frozen"
     suffix = "null" if demographic_null else "mech"
@@ -1042,6 +1076,7 @@ def _build_cohort_arms(
                 demographic_null=demographic_null,
                 immigration_enabled=bp["immigration_enabled"],
                 mutation_enabled=bp["mutation_enabled"],
+                patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -1079,6 +1114,7 @@ def _build_cohort_arms(
                 demographic_null=demographic_null,
                 immigration_enabled=False,
                 mutation_enabled=False,
+                patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -1123,6 +1159,7 @@ def _build_cohort_arms(
             coprophagy_pellet_halflife_h=COL07_COPROPHAGY_PELLET_HALFLIFE_H,
             cohousing_n_hosts=COL07_COHOUSING_N_HOSTS,
             cohousing_initial_host_strains=COL07_INITIAL_HOST_STRAINS,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
         )
         arms.append(
             WaveF3ArmSpec(
@@ -1155,6 +1192,7 @@ def build_f3a_primary_heldout_configs(
     provenance: CalibrationProvenance,
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Build Sub-Wave F3a (91 CPU arms): frozen mechanistic Held-Out + Train diagnostic arms."""
     return _build_cohort_arms(
@@ -1162,6 +1200,7 @@ def build_f3a_primary_heldout_configs(
         provenance=provenance,
         bio_dt_s=bio_dt_s,
         demographic_null=False,
+        patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
     )
 
 
@@ -1169,6 +1208,7 @@ def build_f3b_null_and_purge_configs(
     provenance: CalibrationProvenance,
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Build Sub-Wave F3b (131 CPU arms): matched 3-param demographic null + PurgeProtocol."""
     arms = _build_cohort_arms(
@@ -1176,6 +1216,7 @@ def build_f3b_null_and_purge_configs(
         provenance=provenance,
         bio_dt_s=bio_dt_s,
         demographic_null=True,
+        patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
     )
 
     purge_protocols = (
@@ -1214,6 +1255,7 @@ def build_f3b_null_and_purge_configs(
                     "mucosa_shear_mult": shear_mult,
                     "f_ecoli_post_purge": f_post,
                 },
+                patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -1242,6 +1284,7 @@ def build_f3b_purge_controls_configs(
     provenance: CalibrationProvenance,
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Build Sub-Wave F3b_purge_controls (20 CPU arms): mechanical-only purge negative control.
 
@@ -1276,6 +1319,7 @@ def build_f3b_purge_controls_configs(
                 "mucosa_shear_mult": 6.0,
                 "f_ecoli_post_purge": -1.0,
             },
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
         )
         arms.append(
             WaveF3ArmSpec(
@@ -1310,6 +1354,7 @@ def build_f3c_global_sensitivity_configs(
     n_lhs_draws: int = DEFAULT_LHS_DRAWS,
     n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Build Sub-Wave F3c (<=150 CPU arms): single-host LHS + COL-07 coupling sensitivity."""
     if n_lhs_draws < MIN_LHS_DRAWS:
@@ -1340,6 +1385,10 @@ def build_f3c_global_sensitivity_configs(
     arms: list[WaveF3ArmSpec] = []
     for draw_idx, draw_row in enumerate(design["draws"]):
         layer3_overrides = {k: float(v) for k, v in draw_row.items()}
+        # Deterministic non-zero PatchTableV2 MC replicate seed shared across
+        # the paired human/murine arms for this LHS draw so Layer-2 knot
+        # posterior uncertainty propagates into PRCC/Sobol cleanly.
+        mc_replicate_seed = F3C_PATCH_TABLE_V2_MC_SEED_BASE + draw_idx + 1
         for regime_idx, (regime_name, host_preset, is_csr, days) in enumerate(regimes):
             seed = 831000 + draw_idx * 4 + regime_idx
             arm_id = f"f3c_lhs_{draw_idx:03d}_{regime_name}"
@@ -1355,6 +1404,8 @@ def build_f3c_global_sensitivity_configs(
                 immigration_enabled=not is_csr,
                 mutation_enabled=not is_csr,
                 sensitivity_overrides=layer3_overrides,
+                patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
+                patch_table_v2_mc_replicate_seed=mc_replicate_seed,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -1370,6 +1421,7 @@ def build_f3c_global_sensitivity_configs(
                     metadata={
                         "lhs_draw_index": draw_idx,
                         "lhs_seed": int(lhs_seed),
+                        "patch_table_v2_mc_replicate_seed": mc_replicate_seed,
                         "regime": regime_name,
                         "sensitivity_subblock": "single_host_mechanistic",
                         "lhs_parameters": dict(draw_row),
@@ -1405,6 +1457,7 @@ def build_f3c_global_sensitivity_configs(
                 cohousing_n_hosts=COL07_COHOUSING_N_HOSTS,
                 cohousing_initial_host_strains=COL07_INITIAL_HOST_STRAINS,
                 sensitivity_overrides=coupling_overrides,
+                patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -1611,6 +1664,7 @@ def _build_f3d_cells(
     provenance: CalibrationProvenance,
     bio_dt_s: float,
     n_paired_seeds: int = F3D_PAIRED_SEEDS_PER_CELL,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     if n_paired_seeds < 2:
         raise ValueError(f"Wave F3d requires n_paired_seeds >= 2, got {n_paired_seeds}")
@@ -1662,6 +1716,7 @@ def _build_f3d_cells(
                 lysogen_strain_types=frozenset({1}),
                 prophage_hazard_override=hazard,
                 extra_prophage_provenance=extra_prov,
+                patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
             )
             arms.append(
                 WaveF3ArmSpec(
@@ -1699,6 +1754,7 @@ def build_f3d_human_lysogen_configs(
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     n_paired_seeds: int = F3D_PAIRED_SEEDS_PER_CELL,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Build Sub-Wave F3d_human_lysogen (140 CPU arms <= 150): D1 (60) + D3 (40) + D4 (40)."""
     return _build_f3d_cells(
@@ -1708,6 +1764,7 @@ def build_f3d_human_lysogen_configs(
         provenance=provenance,
         bio_dt_s=bio_dt_s,
         n_paired_seeds=n_paired_seeds,
+        patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
     )
 
 
@@ -1716,6 +1773,7 @@ def build_f3d_murine_lysogen_configs(
     *,
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     n_paired_seeds: int = F3D_PAIRED_SEEDS_PER_CELL,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Build Sub-Wave F3d_murine_lysogen (80 CPU arms <= 150): D2 murine + human comparator."""
     return _build_f3d_cells(
@@ -1725,6 +1783,7 @@ def build_f3d_murine_lysogen_configs(
         provenance=provenance,
         bio_dt_s=bio_dt_s,
         n_paired_seeds=n_paired_seeds,
+        patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
     )
 
 
@@ -1736,14 +1795,27 @@ def build_wave_f3_sub_wave(
     n_lhs_draws: int = DEFAULT_LHS_DRAWS,
     n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> list[WaveF3ArmSpec]:
     """Dispatch builder for one bounded Wave F3 sub-wave."""
     if sub_wave == "F3a_primary_heldout":
-        return build_f3a_primary_heldout_configs(provenance, bio_dt_s=bio_dt_s)
+        return build_f3a_primary_heldout_configs(
+            provenance,
+            bio_dt_s=bio_dt_s,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
+        )
     if sub_wave == "F3b_null_and_purge":
-        return build_f3b_null_and_purge_configs(provenance, bio_dt_s=bio_dt_s)
+        return build_f3b_null_and_purge_configs(
+            provenance,
+            bio_dt_s=bio_dt_s,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
+        )
     if sub_wave == "F3b_purge_controls":
-        return build_f3b_purge_controls_configs(provenance, bio_dt_s=bio_dt_s)
+        return build_f3b_purge_controls_configs(
+            provenance,
+            bio_dt_s=bio_dt_s,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
+        )
     if sub_wave == "F3c_global_sensitivity":
         return build_f3c_global_sensitivity_configs(
             provenance,
@@ -1751,11 +1823,20 @@ def build_wave_f3_sub_wave(
             n_lhs_draws=n_lhs_draws,
             n_cohousing_draws=n_cohousing_draws,
             lhs_seed=lhs_seed,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
         )
     if sub_wave == "F3d_human_lysogen":
-        return build_f3d_human_lysogen_configs(provenance, bio_dt_s=bio_dt_s)
+        return build_f3d_human_lysogen_configs(
+            provenance,
+            bio_dt_s=bio_dt_s,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
+        )
     if sub_wave == "F3d_murine_lysogen":
-        return build_f3d_murine_lysogen_configs(provenance, bio_dt_s=bio_dt_s)
+        return build_f3d_murine_lysogen_configs(
+            provenance,
+            bio_dt_s=bio_dt_s,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
+        )
     raise ValueError(f"Unknown Wave F3 sub-wave: {sub_wave!r}")
 
 
@@ -1795,7 +1876,13 @@ def _assert_single_mechanistic_arm_invariants(
                     f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
                     f"for {key}: expected {ref_val!r}, got {val!r}"
                 )
-        elif not isinstance(val, (int, float)) or not math.isclose(
+        elif isinstance(ref_val, str):
+            if not isinstance(val, str) or val != ref_val:
+                raise ValueError(
+                    f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
+                    f"for {key}: expected {ref_val!r}, got {val!r}"
+                )
+        elif isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isclose(
             float(val), float(ref_val), rel_tol=1.0e-12, abs_tol=1.0e-15
         ):
             raise ValueError(
@@ -1899,4 +1986,18 @@ def assert_demographic_null_parity(
         if l3.get("cohousing_initial_host_strains") != mech_l3.get("cohousing_initial_host_strains"):
             raise ValueError(
                 f"Demographic-null arm {null_arm.arm_id} cohousing_initial_host_strains mismatch vs mechanistic pair"
+            )
+        if l3.get("patch_table_v2_stratum_supply_mode") != mech_l3.get(
+            "patch_table_v2_stratum_supply_mode"
+        ):
+            raise ValueError(
+                f"Demographic-null arm {null_arm.arm_id} patch_table_v2_stratum_supply_mode "
+                "mismatch vs mechanistic pair"
+            )
+        if int(l3.get("patch_table_v2_mc_replicate_seed", 0)) != int(
+            mech_l3.get("patch_table_v2_mc_replicate_seed", 0)
+        ):
+            raise ValueError(
+                f"Demographic-null arm {null_arm.arm_id} patch_table_v2_mc_replicate_seed "
+                "mismatch vs mechanistic pair"
             )

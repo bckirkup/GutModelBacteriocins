@@ -159,6 +159,33 @@ uint64_t parse_config_uint64(std::string_view key, const std::string& val) {
   }
 }
 
+uint64_t parse_strict_config_uint64(std::string_view key,
+                                    const std::string& val) {
+  const std::string trimmed = trim_config(val);
+  if (trimmed.empty() || trimmed.front() == '-' || trimmed.front() == '+') {
+    throw ConfigError("config key '" + std::string(key) +
+                      "' must be a non-negative 64-bit integer, got '" + val +
+                      "'");
+  }
+  try {
+    size_t consumed = 0;
+    const uint64_t result = std::stoull(trimmed, &consumed);
+    if (consumed != trimmed.size()) {
+      throw ConfigError("config key '" + std::string(key) +
+                        "' must be a non-negative 64-bit integer, got '" + val +
+                        "'");
+    }
+    return result;
+  } catch (const std::invalid_argument&) {
+    throw ConfigError("config key '" + std::string(key) +
+                      "' must be a non-negative 64-bit integer, got '" + val +
+                      "'");
+  } catch (const std::out_of_range&) {
+    throw ConfigError("config key '" + std::string(key) +
+                      "' out of uint64_t range, got '" + val + "'");
+  }
+}
+
 Int parse_positive_config_int(std::string_view key, const std::string& val) {
   const Int result = parse_config_int(key, val);
   if (result < 1) {
@@ -3477,6 +3504,27 @@ bool apply_layer3_option_b_key(Layer3Config& c,
   }
   if (sub == "allow_reference_patch_table_v2") {
     c.allow_reference_patch_table_v2 = parse_bool_config(val);
+    return true;
+  }
+  if (sub == "patch_table_v2_stratum_supply_mode") {
+    const auto parsed = patch_table_v2_stratum_supply_mode_from_string(val);
+    if (!parsed.has_value()) {
+      throw ConfigError(
+          "invalid layer3.patch_table_v2_stratum_supply_mode: '" + val +
+          "' (expected layer2_stratum_defaults or uniform_regional)");
+    }
+    c.patch_table_v2_stratum_supply_mode = *parsed;
+    c.has_patch_table_v2_stratum_supply_mode = true;
+    return true;
+  }
+  if (sub == "patch_table_v2_mc_replicate_seed") {
+    c.patch_table_v2_mc_replicate_seed = parse_strict_config_uint64(key, val);
+    c.has_patch_table_v2_mc_replicate_seed = true;
+    return true;
+  }
+  if (sub == "patch_table_v2_t_unit_scale") {
+    c.patch_table_v2_t_unit_scale = parse_nonneg_config_real(key, val);
+    c.has_patch_table_v2_t_unit_scale = true;
     return true;
   }
   if (sub == "use_dualzone_150um_stratum") {

@@ -38,6 +38,7 @@ from wave_f3 import (
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
     DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
+    DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
     F4A_MURINE_H_1PM_UNSHIELDED_PER_S,
     F4A_MURINE_H_1UM_SHIELDED_PER_S,
     LOCKED_F4A_EVALUATION_PATH,
@@ -758,6 +759,7 @@ def build_sub_wave_manifest(
     n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
     upstream_git_sha: str | None = None,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> tuple[dict[str, Any], list[WaveF3ArmSpec]]:
     """Build and fail-closed validate one bounded Wave F3 sub-wave manifest."""
     dt_s = validate_bio_dt(bio_dt_s)
@@ -768,6 +770,7 @@ def build_sub_wave_manifest(
         n_lhs_draws=n_lhs_draws,
         n_cohousing_draws=n_cohousing_draws,
         lhs_seed=lhs_seed,
+        patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
     )
     if len(arms) > MAX_ARMS_PER_SUB_WAVE:
         raise ValueError(
@@ -876,6 +879,7 @@ def build_sub_wave_manifest(
         "partition_arm_counts": partition_counts,
         "train_benchmarks_excluded_from_heldout": list(TRAIN_CALIBRATION_BENCHMARKS),
         "per_benchmark_cost_override_prohibited": True,
+        "patch_table_v2_stratum_supply_mode": patch_table_v2_stratum_supply_mode,
         "bio_dt_s": dt_s,
         "ready_for_launch": ready_for_launch,
         "launch_blockers": launch_blockers,
@@ -914,6 +918,7 @@ def write_wave_f3_manifests(
     n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
     upstream_git_sha: str | None = None,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> dict[str, Any]:
     """Write per-arm Layer-3 JSON configs and bounded Wave F3 sub-wave manifests."""
     base = Path(output_dir)
@@ -935,6 +940,7 @@ def write_wave_f3_manifests(
             n_cohousing_draws=n_cohousing_draws,
             lhs_seed=lhs_seed,
             upstream_git_sha=upstream_git_sha,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
         )
         for arm, entry in zip(arms, manifest["arms"], strict=True):
             cfg_text = dumps_strict_json(arm.config)

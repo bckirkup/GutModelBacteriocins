@@ -325,6 +325,14 @@ class PatchTableV2 {
       GeometryStratum geometry_stratum,
       OxygenRegime oxygen_regime) const noexcept;
 
+  // Returns true if at least one populated supply knot for
+  // (geometry_stratum, oxygen_regime) carries a positive measured
+  // colicin_t_unit_mol_m3 distribution (distinguishing measured-knot
+  // monotone-clamped regimes from scalar-fallback regimes).
+  [[nodiscard]] bool has_measured_colicin_t_unit(
+      GeometryStratum geometry_stratum,
+      OxygenRegime oxygen_regime) const noexcept;
+
   // Strictly basal-area (L_x * L_y) carrying capacity helpers, invariant to L_z.
   [[nodiscard]] static double patch_area_mm2_from_meters(
       double lx_m,

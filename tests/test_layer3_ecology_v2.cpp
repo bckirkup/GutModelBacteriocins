@@ -31,10 +31,13 @@
 #include "input_parser.h"
 #include "interfaces_v2.h"
 #include "lumen.h"
+#include "patch_table_v2.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <numeric>
@@ -780,6 +783,445 @@ void test_8_quarantine_fail_closed_and_murine_stratification() {
   }
 }
 
+
+std::string resolve_locked_patch_table_path() {
+  for (const char* cand : {"data/patch_table_v2_locked.json",
+                           "../data/patch_table_v2_locked.json",
+                           "../../data/patch_table_v2_locked.json"}) {
+    if (std::filesystem::exists(cand)) {
+      return cand;
+    }
+  }
+  return "";
+}
+
+// ── Test 9: Branch C PatchTableV2 coupled demographics, additive shedding & provenance ──
+void test_9_patch_table_v2_coupled_demographics_and_provenance() {
+  const std::string locked_path = resolve_locked_patch_table_path();
+  check(!locked_path.empty(),
+        "T9: data/patch_table_v2_locked.json accessible for Branch C test");
+  if (locked_path.empty()) return;
+
+  const auto ref_pt = layer2::PatchTableV2::load_and_verify(
+      locked_path, layer2::PatchTableV2::kReferenceYieldCarbon,
+      layer2::PatchTableV2::kReferenceAcidInhibition,
+      layer2::PatchTableV2::kReferenceOxygenPresetHash);
+  SimulationConfig cfg = make_base_track_c_config("human_mri_v2", 909);
+  cfg.layer3.use_patch_table_v2 = true;
+  cfg.layer3.patch_table_v2_path = locked_path;
+  cfg.layer3.patch_table_v2_stratum_supply_mode =
+      PatchTableV2StratumSupplyMode::Layer2StratumDefaults;
+  cfg.layer3.colicin_enabled = true;
+  cfg.layer3.t_unit_patch_mol_m3 = ref_pt.colicin_defaults().T_unit_patch_mol_m3;
+  cfg.layer3.t_unit_recalibration_status = "CALIBRATED_POST_WAVE_F1";
+  cfg.layer3.n_patches_per_region = 400;
+  cfg.initial_strains = {
+      make_strain(0, "C", "B2", 0, "C", "BtuB", true, 1.0, 0.006, 0.0, true,
+                  false, 50),
+      make_strain(1, "S", "A", 1, "S", "BtuB", false, 1.0, 0.0, 0.0, false,
+                  false, 50),
+  };
+
+  const std::filesystem::path tmp_dir =
+      std::filesystem::temp_directory_path() / "gutibm_branch_c_t9";
+  std::filesystem::create_directories(tmp_dir);
+  const std::filesystem::path prov_path = tmp_dir / "t9_provenance.json";
+  cfg.layer3.provenance_file = prov_path.string();
+  cfg.time.bio_dt = 60.0;
+  cfg.time.total_time = 12.0 * 3600.0;
+
+  ColonicChain ch;
+  ch.init(cfg);
+  const ColicinEcologyEngine* eco = ch.ecology_v2();
+  check(eco != nullptr && eco->patch_table_v2_coupled(),
+        "T9: ColicinEcologyEngine reports patch_table_v2_coupled == true");
+  check(std::string(eco->patch_table_version()) ==
+            "patch_table_v2_coupled_ecology_v2",
+        "T9: patch_table_version == patch_table_v2_coupled_ecology_v2");
+
+  const Real area_mm2 = layer2::PatchTableV2::patch_area_mm2_from_meters(
+      cfg.layer2.patch_lateral_m, cfg.layer2.patch_lateral_m);
+  check(approx(area_mm2, 0.09, 1e-12), "T9: basal patch area == 0.09 mm^2");
+  const std::array<layer2::GeometryStratum, 3> strata{
+      layer2::GeometryStratum::Crypt,
+      layer2::GeometryStratum::ExposedProximal,
+      layer2::GeometryStratum::ExposedDistal,
+  };
+  const std::array<Real, 3> l2_mults{
+      cfg.layer2.crypt.supply_mult,
+      cfg.layer2.exposed_proximal.supply_mult,
+      cfg.layer2.exposed_distal.supply_mult,
+  };
+  for (size_t st = 0; st < 3; ++st) {
+    const auto expected_entry = ref_pt.lookup(
+        cfg.layer3.cecum.patch_supply_scale * l2_mults[st],
+        layer2::OxygenRegime::TissueRobinHealthy, strata[st]);
+    const auto& sp = eco->stratum_params(0, st);
+    check(approx(sp.K_cells, expected_entry.k_micro_per_mm2_stat.mean * area_mm2,
+                 1e-9),
+          "T9: exact area-normalized K_cells for cecum stratum " +
+              std::to_string(st));
+    check(approx(sp.mu_gross_per_s, expected_entry.mu_gross_stat.mean, 1e-12),
+          "T9: exact mu_gross_per_s for cecum stratum " + std::to_string(st));
+    check(approx(sp.shed_passive_per_s, 0.0, 1e-15),
+          "T9: locked table shed_passive_per_s == 0.0 for stratum " +
+              std::to_string(st));
+  }
+
+  for (Int r = 0; r < kRegionCount; ++r) {
+    const auto rex = ch.region_micro_ecology(static_cast<size_t>(r));
+    check(rex.patch_table_version == "patch_table_v2_coupled_ecology_v2",
+          "T9: region_micro_ecology emits patch_table_v2_coupled_ecology_v2");
+  }
+
+  // Run 12 h via run() to also emit provenance JSON
+  const int rc = ch.run();
+  check(rc >= 0, "T9: chain.run() completed cleanly");
+  check(ch.ledger_rel_err() <= 1.0e-12,
+        "T9: Branch C coupled ledger closure <= 1e-12");
+  check(eco->ledger().mucosal_births > 0.0,
+        "T9: coupled mucosal births > 0");
+  check(eco->region_last_shed_rate(0) > 0.0,
+        "T9: additive shedding keeps mucosal-to-luminal shedding > 0 despite 0 passive shed");
+
+  std::ifstream pin(prov_path);
+  std::string ptext((std::istreambuf_iterator<char>(pin)),
+                    std::istreambuf_iterator<char>());
+  check(ptext.find("\"patch_table_version\": \"patch_table_v2_coupled_ecology_v2\"") !=
+            std::string::npos,
+        "T9: provenance JSON contains patch_table_v2_coupled_ecology_v2");
+  check(ptext.find("\"patch_table_v2_provenance\"") != std::string::npos &&
+            ptext.find("\"t_unit_source\": \"measured_knot_monotone_clamped\"") !=
+                std::string::npos &&
+            ptext.find("\"biosafety_scope_boundaries\"") != std::string::npos,
+        "T9: provenance JSON contains structured patch_table_v2_provenance block");
+  std::filesystem::remove_all(tmp_dir);
+}
+
+// ── Test 10: Prefix-balanced small-host Crypt guarantee & flush resize stability ──
+void test_10_prefix_balanced_small_host_crypt_guarantee() {
+  const std::array<Real, 3> w{0.10, 0.45, 0.45};
+  const auto strata = build_prefix_balanced_strata(400, w);
+  check(strata.size() == 400, "T10: schedule length == 400");
+
+  auto count_crypt = [&](size_t k) {
+    Int c = 0;
+    for (size_t i = 0; i < k; ++i) {
+      if (strata[i] == 0) ++c;
+    }
+    return c;
+  };
+  check(count_crypt(12) == 1, "T10: prefix k=12 has exact 1 Crypt patch");
+  check(count_crypt(18) == 2, "T10: prefix k=18 has exact 2 Crypt patches");
+  check(count_crypt(28) == 3, "T10: prefix k=28 has exact 3 Crypt patches");
+  check(count_crypt(33) == 3, "T10: prefix k=33 has exact 3 Crypt patches");
+  check(count_crypt(50) == 5, "T10: prefix k=50 has exact 5 Crypt patches");
+  check(count_crypt(400) == 40, "T10: prefix k=400 has exact 40 Crypt patches");
+
+  std::array<Int, 3> running{0, 0, 0};
+  bool prefix_balanced_all = true;
+  for (size_t p = 0; p < strata.size(); ++p) {
+    ++running[strata[p]];
+    const Real k = static_cast<Real>(p + 1);
+    for (size_t j = 0; j < 3; ++j) {
+      if (std::abs(static_cast<Real>(running[j]) - k * w[j]) >= 1.0 + 1e-9) {
+        prefix_balanced_all = false;
+      }
+    }
+  }
+  check(prefix_balanced_all,
+        "T10: |count_j(k) - k*w_j| < 1 holds for every prefix k in [1, 400]");
+
+  // Run murine_conventional_spf + CoordinatedMucosalFlush resize under Branch C
+  SimulationConfig cfg = make_base_track_c_config("murine_conventional_spf", 1010);
+  cfg.layer3.use_patch_table_v2 = true;
+  cfg.layer3.allow_reference_patch_table_v2 = true;
+  cfg.layer3.purge.enabled = true;
+  cfg.layer3.purge.protocol =
+      interfaces_v2::PurgeProtocol::CoordinatedMucosalFlush;
+  cfg.layer3.purge.trigger_time_h = 2.0;
+  cfg.layer3.purge.duration_h = 2.0;
+  cfg.layer3.purge.lumen_wash_mult = 5.0;
+  cfg.layer3.purge.mucosa_shear_mult = 2.5;
+  cfg.layer3.purge.f_ecoli_post_purge = 0.02;
+  cfg.initial_strains = {
+      make_strain(0, "N0", "A", 0, "N", "", false, 1.0, 0.0, 0.0, false, false,
+                  100),
+  };
+  ColonicChain ch;
+  ch.init(cfg);
+  for (int h = 0; h < 8; ++h) ch.step(3600.0);
+  check(ch.ledger().purged > 0.0,
+        "T10: Branch C CoordinatedMucosalFlush records purged cells");
+  check(ch.ledger_rel_err() <= 1.0e-12,
+        "T10: Branch C CoordinatedMucosalFlush resize ledger closure <= 1e-12");
+}
+
+// ── Test 11: Per-stratum T_unit clamping, scaling, anoxic fallback & acid guard ──
+void test_11_patch_table_v2_t_unit_clamping_and_acid_guard() {
+  const std::string locked_path = resolve_locked_patch_table_path();
+  check(!locked_path.empty(), "T11: locked patch table path resolved");
+  if (locked_path.empty()) return;
+
+  // 11a: Healthy tissue_robin_healthy_dtn measured knots + proportional scale
+  SimulationConfig cfg_h = make_base_track_c_config("human_mri_v2", 1101);
+  cfg_h.layer3.use_patch_table_v2 = true;
+  cfg_h.layer3.patch_table_v2_path = locked_path;
+  cfg_h.layer3.colicin_enabled = true;
+  cfg_h.layer3.t_unit_patch_mol_m3 = 1.4370106621732902e-8;
+  cfg_h.layer3.t_unit_recalibration_status = "CALIBRATED_POST_WAVE_F1";
+  cfg_h.layer2.live_oxygen_preset = "tissue_robin_healthy_dtn";
+  cfg_h.initial_strains = {
+      make_strain(0, "C", "B2", 0, "C", "BtuB", true, 1.0, 0.006, 0.0, true,
+                  false, 100),
+  };
+  ColonicChain ch_h;
+  ch_h.init(cfg_h);
+  const auto& sp_crypt = ch_h.ecology_v2()->stratum_params(0, 0);
+  const auto& sp_dist = ch_h.ecology_v2()->stratum_params(0, 2);
+  check(sp_crypt.t_unit_from_measured_knot && sp_dist.t_unit_from_measured_knot,
+        "T11a: healthy regime resolves T_unit_patch from measured knots");
+  check(sp_crypt.t_unit_patch_mol_m3 > sp_dist.t_unit_patch_mol_m3 * 1.5,
+        "T11a: Crypt (s=2.0) T_unit_patch exceeds ExposedDistal (s=0.5)");
+  check(approx(ch_h.ecology_v2()->region_mucosal_acid_factor(0), 1.0, 1e-12),
+        "T11a: mucosal acid factor is 1.0 when runtime acid_inhibition_enabled=false");
+
+  // 11b: patch_table_v2_t_unit_scale scales measured-knot strata proportionally
+  SimulationConfig cfg_sc = cfg_h;
+  cfg_sc.layer3.patch_table_v2_t_unit_scale = 2.0;
+  ColonicChain ch_sc;
+  ch_sc.init(cfg_sc);
+  check(approx(ch_sc.ecology_v2()->stratum_params(0, 0).t_unit_patch_mol_m3,
+               2.0 * sp_crypt.t_unit_patch_mol_m3, 1e-18),
+        "T11b: patch_table_v2_t_unit_scale scales measured-knot T_unit proportionally");
+
+  // 11c: Anoxic scalar fallback uses injected t_unit_patch_mol_m3 without double-scaling
+  SimulationConfig cfg_anox = cfg_h;
+  cfg_anox.layer2.live_oxygen_preset = "anoxic";
+  cfg_anox.layer3.t_unit_patch_mol_m3 = 2.2e-8;
+  cfg_anox.layer3.patch_table_v2_t_unit_scale = 2.0;
+  ColonicChain ch_anox;
+  ch_anox.init(cfg_anox);
+  check(!ch_anox.ecology_v2()->stratum_params(0, 0).t_unit_from_measured_knot,
+        "T11c: anoxic regime uses scalar fallback (t_unit_from_measured_knot=false)");
+  check(approx(ch_anox.ecology_v2()->stratum_params(0, 0).t_unit_patch_mol_m3,
+               2.2e-8, 1e-18) &&
+            approx(ch_anox.ecology_v2()->region_lumen_t_unit_patch(0), 2.2e-8,
+                   1e-18),
+        "T11c: anoxic scalar fallback receives exact override without double-scaling");
+
+  // 11d: Explicit t_unit_patch_mol_m3 == 0.0 (demographic null) succeeds cleanly
+  SimulationConfig cfg_zero = cfg_h;
+  cfg_zero.layer3.colicin_enabled = false;
+  cfg_zero.layer3.t_unit_patch_mol_m3 = 0.0;
+  ColonicChain ch_zero;
+  ch_zero.init(cfg_zero);
+  check(approx(ch_zero.ecology_v2()->stratum_params(0, 0).t_unit_patch_mol_m3,
+               0.0, 1e-18) &&
+            approx(ch_zero.ecology_v2()->region_lumen_t_unit_patch(0), 0.0,
+                   1e-18),
+        "T11d: explicit t_unit_patch_mol_m3=0.0 succeeds and zeroes T_unit cleanly");
+
+  // 11e: Acid-inhibition non-double-counting guard when table already bakes acid
+  std::string acid_json = layer2::PatchTableV2::make_reference_json_for_tests();
+  const std::string needle = "\"acid_inhibition_enabled\": false";
+  const size_t pos = acid_json.find(needle);
+  check(pos != std::string::npos,
+        "T11e: located acid_inhibition_enabled in synthetic reference table");
+  if (pos != std::string::npos) {
+    acid_json.replace(pos, needle.size(), "\"acid_inhibition_enabled\": true");
+    const std::filesystem::path tmp_dir =
+        std::filesystem::temp_directory_path() / "gutibm_branch_c_t11";
+    std::filesystem::create_directories(tmp_dir);
+    const std::filesystem::path acid_path = tmp_dir / "acid_baked_pt.json";
+    {
+      std::ofstream out(acid_path);
+      out << acid_json;
+    }
+    SimulationConfig cfg_acid = make_base_track_c_config("human_mri_v2", 1105);
+    cfg_acid.fixes.metabolism.acid_inhibition_enabled = true;
+    cfg_acid.layer3.use_patch_table_v2 = true;
+    cfg_acid.layer3.patch_table_v2_path = acid_path.string();
+    cfg_acid.initial_strains = {
+        make_strain(0, "N0", "A", 0, "N", "", false, 1.0, 0.0, 0.0, false,
+                    false, 100),
+    };
+    ColonicChain ch_acid;
+    ch_acid.init(cfg_acid);
+    check(approx(ch_acid.ecology_v2()->region_mucosal_acid_factor(0), 1.0,
+                 1e-12),
+          "T11e: acid-baked table suppresses runtime mucosal_acid_fac_ (== 1.0)");
+    check(approx(ch_acid.region_coupling_observables(0).mucosal_acid_inhibition,
+                 0.0, 1e-12),
+          "T11e: region_coupling_observables reports 0.0 additional mucosal acid block");
+    SimulationConfig cfg_acid_once = make_base_track_c_config("human_mri_v2", 1106);
+    cfg_acid_once.fixes.metabolism.acid_inhibition_enabled = true;
+    cfg_acid_once.layer3.use_patch_table_v2 = true;
+    cfg_acid_once.layer3.allow_reference_patch_table_v2 = true;
+    cfg_acid_once.layer3.patch_table_v2_path.clear();
+    cfg_acid_once.initial_strains = cfg_acid.initial_strains;
+    ColonicChain ch_acid_once;
+    ch_acid_once.init(cfg_acid_once);
+    check(ch_acid_once.ecology_v2()->region_mucosal_acid_factor(0) < 1.0 &&
+              ch_acid_once.region_coupling_observables(0).mucosal_acid_inhibition >
+                  0.0,
+          "T11e: acid inhibition applied once when runtime=true and table acid_inhibition_enabled=false");
+    std::filesystem::remove_all(tmp_dir);
+  }
+}
+
+// ── Test 12: MC replicate uncertainty, supply modes, parser & G3 invariance ──
+void test_12_patch_table_v2_mc_replicate_and_g3_invariance() {
+  const std::string locked_path = resolve_locked_patch_table_path();
+  check(!locked_path.empty(), "T12: locked patch table path resolved");
+  if (locked_path.empty()) return;
+
+  auto make_coupled_cfg = [&](uint64_t mc_seed,
+                              PatchTableV2StratumSupplyMode mode) {
+    SimulationConfig cfg = make_base_track_c_config("human_mri_v2", 1212);
+    cfg.layer3.use_patch_table_v2 = true;
+    cfg.layer3.patch_table_v2_path = locked_path;
+    cfg.layer3.patch_table_v2_stratum_supply_mode = mode;
+    cfg.layer3.patch_table_v2_mc_replicate_seed = mc_seed;
+    cfg.layer3.colicin_enabled = true;
+    cfg.layer3.t_unit_patch_mol_m3 = 1.4370106621732902e-8;
+    cfg.layer3.t_unit_recalibration_status = "CALIBRATED_POST_WAVE_F1";
+    cfg.layer3.n_patches_per_region = 40;
+    cfg.initial_strains = {
+        make_strain(0, "C", "B2", 0, "C", "BtuB", true, 1.0, 0.006, 0.0, true,
+                    false, 50),
+        make_strain(1, "S", "A", 1, "S", "BtuB", false, 1.0, 0.0, 0.0, false,
+                    false, 50),
+    };
+    return cfg;
+  };
+
+  const SimulationConfig cfg_det =
+      make_coupled_cfg(0, PatchTableV2StratumSupplyMode::Layer2StratumDefaults);
+  const SimulationConfig cfg_mc1a =
+      make_coupled_cfg(101, PatchTableV2StratumSupplyMode::Layer2StratumDefaults);
+  const SimulationConfig cfg_mc1b =
+      make_coupled_cfg(101, PatchTableV2StratumSupplyMode::Layer2StratumDefaults);
+  const SimulationConfig cfg_mc2 =
+      make_coupled_cfg(202, PatchTableV2StratumSupplyMode::Layer2StratumDefaults);
+  const SimulationConfig cfg_unif =
+      make_coupled_cfg(0, PatchTableV2StratumSupplyMode::UniformRegional);
+  ColonicChain c_det, c_mc1a, c_mc1b, c_mc2, c_unif;
+  c_det.init(cfg_det);
+  c_mc1a.init(cfg_mc1a);
+  c_mc1b.init(cfg_mc1b);
+  c_mc2.init(cfg_mc2);
+  c_unif.init(cfg_unif);
+
+  for (int h = 0; h < 6; ++h) {
+    c_det.step(3600.0);
+    c_mc1a.step(3600.0);
+    c_mc1b.step(3600.0);
+    c_mc2.step(3600.0);
+    c_unif.step(3600.0);
+  }
+  check(c_mc1a.ecology_v2()->fingerprint() == c_mc1b.ecology_v2()->fingerprint(),
+        "T12a: identical mc_replicate_seed produces bitwise identical trajectory");
+  check(c_mc1a.ecology_v2()->fingerprint() != c_mc2.ecology_v2()->fingerprint() &&
+            c_mc1a.ecology_v2()->fingerprint() != c_det.ecology_v2()->fingerprint(),
+        "T12a: distinct mc_replicate_seed values produce distinct trajectories");
+  check(approx(c_unif.ecology_v2()->stratum_params(0, 0).supply_mult_effective,
+               c_unif.ecology_v2()->stratum_params(0, 2).supply_mult_effective,
+               1e-12),
+        "T12b: uniform_regional applies identical supply_mult across strata");
+  check(c_det.ecology_v2()->stratum_params(0, 0).supply_mult_effective >
+            c_det.ecology_v2()->stratum_params(0, 2).supply_mult_effective * 3.0,
+        "T12b: layer2_stratum_defaults applies 4x Crypt/ExposedDistal supply ratio");
+
+  // G3 region-permutation invariance on Branch C coupled engine
+  SimulationConfig cfg_g3 =
+      make_coupled_cfg(303, PatchTableV2StratumSupplyMode::Layer2StratumDefaults);
+  std::vector<Layer3RegionConfig> regs{cfg_g3.layer3.cecum,
+                                       cfg_g3.layer3.transverse,
+                                       cfg_g3.layer3.descending};
+  ColicinEcologyEngine e012, e210, e120;
+  e012.init(cfg_g3, regs);
+  e210.init(cfg_g3, regs);
+  e120.init(cfg_g3, regs);
+  for (int h = 0; h < 6; ++h) {
+    e012.step(3600.0, {0, 1, 2});
+    e210.step(3600.0, {2, 1, 0});
+    e120.step(3600.0, {1, 2, 0});
+  }
+  check(e012.fingerprint() == e210.fingerprint() &&
+            e012.fingerprint() == e120.fingerprint(),
+        "T12c: Branch C coupled engine preserves bit-exact G3 region permutation invariance");
+  check(e012.ledger_rel_err() <= 1.0e-12,
+        "T12c: Branch C G3 engine ledger closure <= 1e-12");
+
+  // Parser roundtrip & fail-closed validation on Branch C JSON keys
+  const std::string valid_json = R"({
+    "layer3": {
+      "enabled": true,
+      "ecology_v2_enabled": true,
+      "use_patch_table_v2": true,
+      "allow_reference_patch_table_v2": true,
+      "patch_table_v2_stratum_supply_mode": "uniform_regional",
+      "patch_table_v2_mc_replicate_seed": 777123,
+      "patch_table_v2_t_unit_scale": 1.25
+    }
+  })";
+  SimulationConfig parsed = InputParser::default_config();
+  ConfigJson::parse_document(parsed, valid_json);
+  check(parsed.layer3.patch_table_v2_stratum_supply_mode ==
+            PatchTableV2StratumSupplyMode::UniformRegional &&
+            parsed.layer3.patch_table_v2_mc_replicate_seed == 777123ULL &&
+            approx(parsed.layer3.patch_table_v2_t_unit_scale, 1.25, 1e-12),
+        "T12d: JSON parser ingests all 3 Branch C keys accurately");
+
+  for (const std::string& bad_json : {
+           std::string(R"({"layer3": {"patch_table_v2_stratum_supply_mode": "invalid_mode"}})"),
+           std::string(R"({"layer3": {"patch_table_v2_mc_replicate_seed": "-5"}})"),
+           std::string(R"({"layer3": {"patch_table_v2_t_unit_scale": -0.1}})"),
+       }) {
+    bool threw = false;
+    try {
+      SimulationConfig bad_cfg = InputParser::default_config();
+      ConfigJson::parse_document(bad_cfg, bad_json);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    check(threw, "T12d: invalid Branch C key fails closed with ConfigError");
+  }
+}
+
+// ── Test 13: Legacy Track C (use_patch_table_v2 = false) bitwise compatibility ──
+void test_13_legacy_track_c_bitwise_regression() {
+  SimulationConfig cfg = make_base_track_c_config("human_mri_v2", 1313);
+  cfg.layer3.use_patch_table_v2 = false;
+  cfg.layer3.colicin_enabled = true;
+  cfg.layer3.t_unit_patch_mol_m3 = kTestInjectedTUnitPatchMolM3;
+  cfg.initial_strains = {
+      make_strain(0, "C", "B2", 0, "C", "BtuB", true, 1.0, 0.006, 0.0, true,
+                  false, 50),
+      make_strain(1, "S", "A", 1, "S", "BtuB", false, 1.0, 0.0, 0.0, false,
+                  false, 50),
+  };
+  ColonicChain ch1, ch2;
+  ch1.init(cfg);
+  ch2.init(cfg);
+  for (int h = 0; h < 6; ++h) {
+    ch1.step(3600.0);
+    ch2.step(3600.0);
+  }
+  check(!ch1.ecology_v2()->patch_table_v2_coupled(),
+        "T13: use_patch_table_v2=false stays on legacy ladder path");
+  check(std::string(ch1.ecology_v2()->patch_table_version()) ==
+            "track_c_ecology_v2",
+        "T13: legacy Track C emits track_c_ecology_v2");
+  check(ch1.region_micro_ecology(0).patch_table_version == "track_c_ecology_v2",
+        "T13: region_micro_ecology emits track_c_ecology_v2 on legacy path");
+  check(ch1.ecology_v2()->fingerprint() == ch2.ecology_v2()->fingerprint(),
+        "T13: legacy Track C determinism preserved");
+  check(ch1.ledger_rel_err() <= 1.0e-12,
+        "T13: legacy Track C ledger closure <= 1e-12");
+}
+
 }  // namespace
 
 int main() {
@@ -792,6 +1234,11 @@ int main() {
   test_6_windowed_and_legacy_purge();
   test_7_substepping_parity_60s_vs_3600s();
   test_8_quarantine_fail_closed_and_murine_stratification();
+  test_9_patch_table_v2_coupled_demographics_and_provenance();
+  test_10_prefix_balanced_small_host_crypt_guarantee();
+  test_11_patch_table_v2_t_unit_clamping_and_acid_guard();
+  test_12_patch_table_v2_mc_replicate_and_g3_invariance();
+  test_13_legacy_track_c_bitwise_regression();
   if (g_failures > 0) {
     std::cerr << g_failures << " Track C ecology check(s) FAILED.\n";
     return 1;

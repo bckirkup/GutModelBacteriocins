@@ -103,6 +103,7 @@ from wave_f3.configs import (
     F3D_HUMAN_SEED_BASE,
     F3D_MURINE_CELL_ORDER,
     F3D_MURINE_SEED_BASE,
+    PATCH_TABLE_V2_STRATUM_SUPPLY_MODES,
     TRAIN_CALIBRATION_BENCHMARKS,
     UPSTREAM_QUARANTINED_TRAIN_BENCHMARKS,
     WaveF3ArmSpec,
@@ -1501,6 +1502,33 @@ def _load_and_validate_arm_prelaunch(
             raise ValueError(
                 f"Arm {arm_entry['arm_id']} cohousing_initial_host_strains length "
                 f"({len(host_strains)}) != cohousing_n_hosts ({cohousing_n_hosts})"
+            )
+
+    if "patch_table_v2_stratum_supply_mode" in l3:
+        supply_mode = l3["patch_table_v2_stratum_supply_mode"]
+        if supply_mode not in PATCH_TABLE_V2_STRATUM_SUPPLY_MODES:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} invalid patch_table_v2_stratum_supply_mode="
+                f"{supply_mode!r}; expected one of {PATCH_TABLE_V2_STRATUM_SUPPLY_MODES}"
+            )
+    if "patch_table_v2_mc_replicate_seed" in l3:
+        mc_seed = l3["patch_table_v2_mc_replicate_seed"]
+        if isinstance(mc_seed, bool) or not isinstance(mc_seed, int) or mc_seed < 0:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} patch_table_v2_mc_replicate_seed must be a "
+                f"non-negative integer, got {mc_seed!r}"
+            )
+    if "patch_table_v2_t_unit_scale" in l3:
+        t_scale = l3["patch_table_v2_t_unit_scale"]
+        if (
+            isinstance(t_scale, bool)
+            or not isinstance(t_scale, (int, float))
+            or not math.isfinite(float(t_scale))
+            or float(t_scale) < 0.0
+        ):
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} patch_table_v2_t_unit_scale must be finite and >= 0, "
+                f"got {t_scale!r}"
             )
 
     return WaveF3ArmSpec(

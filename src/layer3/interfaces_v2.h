@@ -245,6 +245,7 @@ enum class TUnitRecalibrationStatus : uint8_t {
   Unset = 0,
   PendingPostTrackDRecalibration = 1,
   CalibratedPostTrackD = 2,
+  CalibratedPostWaveF1 = 3,
 };
 
 [[nodiscard]] inline constexpr std::string_view to_string(
@@ -256,6 +257,8 @@ enum class TUnitRecalibrationStatus : uint8_t {
       return "PENDING_POST_TRACK_D_RECALIBRATION";
     case TUnitRecalibrationStatus::CalibratedPostTrackD:
       return "CALIBRATED_POST_TRACK_D";
+    case TUnitRecalibrationStatus::CalibratedPostWaveF1:
+      return "CALIBRATED_POST_WAVE_F1";
   }
   return "UNSET";
 }
@@ -267,6 +270,9 @@ t_unit_recalibration_status_from_string(std::string_view name) noexcept {
   }
   if (name == "CALIBRATED_POST_TRACK_D") {
     return TUnitRecalibrationStatus::CalibratedPostTrackD;
+  }
+  if (name == "CALIBRATED_POST_WAVE_F1") {
+    return TUnitRecalibrationStatus::CalibratedPostWaveF1;
   }
   return std::nullopt;
 }
