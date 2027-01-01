@@ -24,6 +24,17 @@ for var in PRACTICE_JOB_TIMEOUT_SECONDS CAMPAIGN_JOB_TIMEOUT_SECONDS; do
     || fail "env.ps1 does not default ${var}"
 done
 
+# CPU Batch job timeout default must be at least 6 h (21600 s) and bounded <= 48 h.
+cpu_timeout="$(sed -nE 's/^export CPU_JOB_TIMEOUT_SECONDS="\$\{CPU_JOB_TIMEOUT_SECONDS:-([0-9]+)\}"$/\1/p' \
+  "${AWS_DIR}/env.sh")"
+[[ -n "${cpu_timeout}" ]] || fail "env.sh does not default CPU_JOB_TIMEOUT_SECONDS"
+(( cpu_timeout >= 21600 )) || fail "CPU_JOB_TIMEOUT_SECONDS default is below 6 h (21600 s): ${cpu_timeout}"
+(( cpu_timeout <= 172800 )) || fail "CPU_JOB_TIMEOUT_SECONDS default exceeds 48 h: ${cpu_timeout}"
+cpu_timeout_ps1="$(sed -nE 's/.*\$env:CPU_JOB_TIMEOUT_SECONDS = "([0-9]+)".*/\1/p' \
+  "${AWS_DIR}/env.ps1")"
+[[ -n "${cpu_timeout_ps1}" ]] || fail "env.ps1 does not default CPU_JOB_TIMEOUT_SECONDS"
+(( cpu_timeout_ps1 >= 21600 )) || fail "env.ps1 CPU_JOB_TIMEOUT_SECONDS default is below 6 h (21600 s): ${cpu_timeout_ps1}"
+
 check_stack() {
   local script="$1" timeout_var="$2"
   local path="${AWS_DIR}/${script}"
@@ -56,5 +67,14 @@ grep -Fq "PRACTICE_JOB_TIMEOUT_SECONDS" "${AWS_DIR}/02_setup_practice_stack.ps1"
   || fail "02_setup_practice_stack.ps1 has no attempt timeout"
 grep -Fq "CAMPAIGN_JOB_TIMEOUT_SECONDS" "${AWS_DIR}/05_setup_campaign_stack.ps1" \
   || fail "05_setup_campaign_stack.ps1 has no attempt timeout"
+
+# CPU release promotion script must default JOBDEF_TIMEOUT_SECONDS to >= 21600 s
+# and honor CPU_JOB_TIMEOUT_SECONDS when set.
+promote_script="${ROOT}/experiments/wave_f2/promote_release_image.sh"
+promote_timeout="$(sed -nE 's/.*attemptDurationSeconds="\$\{JOBDEF_TIMEOUT_SECONDS:-\$\{CPU_JOB_TIMEOUT_SECONDS:-([0-9]+)\}\}".*/\1/p' \
+  "${promote_script}")"
+[[ -n "${promote_timeout}" ]] || fail "promote_release_image.sh does not default JOBDEF_TIMEOUT_SECONDS via CPU_JOB_TIMEOUT_SECONDS"
+(( promote_timeout >= 21600 )) || fail "promote_release_image.sh default timeout is below 6 h (21600 s): ${promote_timeout}"
+(( promote_timeout <= 172800 )) || fail "promote_release_image.sh default timeout exceeds 48 h: ${promote_timeout}"
 
 echo "PASS: AWS GPU job definitions are timeout-bounded and scale to zero"

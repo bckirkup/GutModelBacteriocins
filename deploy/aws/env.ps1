@@ -55,6 +55,8 @@ if (-not $env:CAMPAIGN_MAX_VCPUS)       { $env:CAMPAIGN_MAX_VCPUS       = "16" }
 if (-not $env:CAMPAIGN_ONDEMAND_FALLBACK) { $env:CAMPAIGN_ONDEMAND_FALLBACK = "0" }
 # Budget guardrail: per-attempt wall clock (24 h); checkpoint/restart resumes.
 if (-not $env:CAMPAIGN_JOB_TIMEOUT_SECONDS) { $env:CAMPAIGN_JOB_TIMEOUT_SECONDS = "86400" }
+# Budget guardrail: per-attempt wall clock (6 h) for CPU Batch job definitions.
+if (-not $env:CPU_JOB_TIMEOUT_SECONDS) { $env:CPU_JOB_TIMEOUT_SECONDS = "21600" }
 
 Write-Host "AWS_REGION=$($env:AWS_REGION)"
 Write-Host "ACCOUNT=$ACCOUNT"

@@ -58,6 +58,8 @@ export CAMPAIGN_ONDEMAND_FALLBACK="${CAMPAIGN_ONDEMAND_FALLBACK:-0}"
 # means a timed-out attempt resumes from S3 rather than restarting the horizon,
 # so no single unmonitored GPU container bills past a day.
 export CAMPAIGN_JOB_TIMEOUT_SECONDS="${CAMPAIGN_JOB_TIMEOUT_SECONDS:-86400}"
+# Budget guardrail: per-attempt wall clock for CPU Batch job definitions (>= 6 h).
+export CPU_JOB_TIMEOUT_SECONDS="${CPU_JOB_TIMEOUT_SECONDS:-21600}"
 
 echo "AWS_REGION=${AWS_REGION}"
 echo "ACCOUNT=${ACCOUNT}"
