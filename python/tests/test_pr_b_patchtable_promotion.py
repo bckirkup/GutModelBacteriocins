@@ -19,12 +19,12 @@ Closes ADV-051, ADV-033, and ADV-039 by verifying:
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
-import jsonschema
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +55,7 @@ HANDOFF_PATH = (
 if str(REPO_ROOT / "experiments" / "wave_f2") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "experiments" / "wave_f2"))
 
-from patch_table_gate import validate_patch_table_v2_locked  # noqa: E402
+from patch_table_gate import validate_patch_table_v2_locked
 
 
 def _load_json(path: Path) -> dict:
@@ -120,11 +120,12 @@ def test_promoted_locked_and_measured_tables_synchronized_and_schema_valid() -> 
         "experiments/wave_f2/production_20261231/patch_table_v2_colicin_measured.json "
         "must remain byte/object synchronized"
     )
-    jsonschema.Draft202012Validator(schema).validate(locked)
-
     report = validate_patch_table_v2_locked(locked, schema_path=SCHEMA_PATH)
     assert report["passed"] is True
     assert report["failures"] == []
+
+    jsonschema = pytest.importorskip("jsonschema")
+    jsonschema.Draft202012Validator(schema).validate(locked)
 
 
 def test_zero_stale_prophage_status_and_f4b_handoff_linkage() -> None:
@@ -180,7 +181,7 @@ def test_monotone_measured_colicin_t_unit_and_zero_clamping_inversions() -> None
                 f"Expected strictly increasing measured t_unit in {block['stratum']}: {means}"
             )
             curve = _clamped_t_unit_curve(knots, fallback_t, query_grid)
-            inversions = sum(1 for a, b in zip(curve, curve[1:]) if b + 1e-18 < a)
+            inversions = sum(1 for a, b in itertools.pairwise(curve) if b + 1e-18 < a)
             assert inversions == 0
             assert math.isclose(curve[0], means[0], rel_tol=1e-12)
             assert math.isclose(curve[-1], means[-1], rel_tol=1e-12)
@@ -250,6 +251,7 @@ def test_colicin_kernel_readout_prose_sign_fixed_and_counts_honest() -> None:
 
 
 def test_schema_v2_accepts_wave_f4_and_rejects_invalid_status_or_biosafety() -> None:
+    jsonschema = pytest.importorskip("jsonschema")
     schema = _load_json(SCHEMA_PATH)
     validator = jsonschema.Draft202012Validator(schema)
     base = _load_json(LOCKED_PATH)
