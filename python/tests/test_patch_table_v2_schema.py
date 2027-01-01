@@ -732,6 +732,16 @@ def test_colicin_knot_escalation_gates_on_t_unit_cv_only() -> None:
             _kernel_probe_records(wild_tu, tight_kps),
         )
 
+    # escalation planning mirrors the gate: high kills_per_sos spread with
+    # tight t_unit must not emit escalation jobs either
+    probe_recs = _kernel_probe_records(tight_tu, wild_kps)
+    for i, r in enumerate(probe_recs):
+        r["seed"] = i
+    key = ("Crypt", "tissue_robin_healthy_dtn", 1.0)
+    cv_map, seeds_map = mod._colicin_knot_cv_and_seeds({key: probe_recs})
+    assert cv_map[key] <= mod.CV_ESCALATION_THRESHOLD
+    assert mod.build_colicin_escalation_jobs(cv_map, seeds_map) == []
+
 
 def test_implied_t_unit_inversion_roundtrip(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "experiments"))

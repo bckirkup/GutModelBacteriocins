@@ -1770,9 +1770,11 @@ def _colicin_knot_cv_and_seeds(
         # CV estimation for escalation planning must tolerate partial knots
         # (2-9 verified seeds): the min-seed gate in _compute_kernel_knot_stat
         # is a knot-acceptance contract, not a property of the CV estimator.
+        # Escalation planning mirrors the knot-acceptance gate: only the
+        # consumed t_unit observable gates; kills_per_sos cross-seed spread is
+        # intrinsic replicate divergence and must not emit escalation jobs.
         t_vals = [float(r["implied_t_unit_mol_m3"]) for r in recs]
-        kps_vals = [float(r["kills_per_sos"]) for r in recs]
-        cv_map[key] = max(_cv_of(t_vals), _cv_of(kps_vals))
+        cv_map[key] = _cv_of(t_vals)
     return cv_map, seeds_map
 
 
