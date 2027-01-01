@@ -41,7 +41,10 @@
         "generated_utc": "2027-01-01T04:28:58Z",
         "scope": "measured_colicin_t_unit_and_kills_per_sos_9_knots_tissue_robin_healthy_dtn_s_0.5_1.0_2.0_n10"
       },
-      "note": "Promoted table combines v2.1.0 demographic/validation knot records (release-v2.1.0-40da7e09) with v2.1.1 Wave F2 colicin-kernel probe measurements (release-v2.1.1-f648ea04; 90 arms, window [24, 92] h)."
+      "minimum_compatible_release": "v2.1.3",
+      "superseded_locked_table_sha256": "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5",
+      "coupled_takeover_revalidation_status": "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE",
+      "note": "Promoted table combines v2.1.0 demographic/validation knot records (release-v2.1.0-40da7e09) with v2.1.1 Wave F2 colicin-kernel probe measurements (release-v2.1.1-f648ea04; 90 arms, window [24, 92] h). Loader compatibility: requires v2.1.3+ C++ PatchTableV2 loader; legacy v2.1.0/v2.1.1 Batch loaders reject unknown keys and must pin superseded_locked_table_sha256 (cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5) in S3 for replay, while v2.1.3+ uses this promoted table. Coupled takeover validation scope: the prior v2.1.0 coupled takeover report applies only to superseded_locked_table_sha256 and does not cover this promoted table's updated measured colicin_t_unit_mol_m3 knots (coupled_takeover_revalidation_status=REQUIRED_FOR_V2_1_3_PROMOTED_TABLE)."
     }
   },
   "stage0_oxygen_contract": {

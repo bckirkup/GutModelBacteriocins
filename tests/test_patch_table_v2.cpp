@@ -954,6 +954,16 @@ void test_monotone_nearest_measured_knot_clamping_and_wave_f4_status() {
     assert(locked.biosafety_scope_boundaries()->conjugation_modeled == 0);
     assert(!locked.biosafety_scope_boundaries()->transduction_modeled);
     assert(locked.biosafety_scope_boundaries()->orthogonal_kill_switch_required);
+    assert(locked.provenance().split_campaign_provenance.has_value());
+    const auto& split = *locked.provenance().split_campaign_provenance;
+    assert(split.demographic_knots.release_version == "v2.1.0");
+    assert(split.colicin_kernel_knots.release_version == "v2.1.1");
+    assert(split.minimum_compatible_release == "v2.1.3");
+    assert(split.superseded_locked_table_sha256 ==
+           "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5");
+    assert(split.coupled_takeover_revalidation_status ==
+           "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE");
+    assert(!split.note.empty());
     for (const GeometryStratum st :
          {GeometryStratum::Crypt, GeometryStratum::ExposedProximal,
           GeometryStratum::ExposedDistal}) {
@@ -972,6 +982,115 @@ void test_monotone_nearest_measured_knot_clamping_and_wave_f4_status() {
   }
 
   std::cout << "[PASS] MonotoneNearestMeasuredKnotClampingAndWaveF4Status\n";
+}
+
+void test_split_campaign_compatibility_and_revalidation_gates() {
+  const double yield_c = PatchTableV2::kReferenceYieldCarbon;
+  const bool acid_en = PatchTableV2::kReferenceAcidInhibition;
+  const std::string_view o2_hash = PatchTableV2::kReferenceOxygenPresetHash;
+  const std::string base = PatchTableV2::make_reference_json_for_tests();
+
+  auto with_split = [&](std::string_view split_body) {
+    const std::string anchor = R"("wave_f0_signed_pass": true)";
+    return replace_once(
+        base, anchor,
+        std::string(anchor) + ",\n    \"split_campaign_provenance\": {\n" +
+            std::string(split_body) + "\n    }");
+  };
+
+  const std::string valid_split_body = R"(      "demographic_knots": {
+        "release_version": "v2.1.0",
+        "ecr_archival_tag": "release-v2.1.0-40da7e09",
+        "gutibm_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+        "generated_utc": "2026-12-31T11:13:11Z",
+        "scope": "demographic_knots"
+      },
+      "colicin_kernel_knots": {
+        "release_version": "v2.1.1",
+        "ecr_archival_tag": "release-v2.1.1-f648ea04",
+        "gutibm_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+        "generated_utc": "2027-01-01T04:28:58Z",
+        "scope": "colicin_kernel_knots"
+      },
+      "minimum_compatible_release": "v2.1.3",
+      "superseded_locked_table_sha256": "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5",
+      "coupled_takeover_revalidation_status": "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE",
+      "note": "Legacy v2.1.0/v2.1.1 replay pins superseded_locked_table_sha256; v2.1.3+ uses promoted table.")";
+
+  const std::string valid_json = with_split(valid_split_body);
+  const PatchTableV2 loaded =
+      PatchTableV2::load_from_json_string(valid_json, yield_c, acid_en, o2_hash);
+  assert(loaded.provenance().split_campaign_provenance.has_value());
+  assert(loaded.provenance().split_campaign_provenance->minimum_compatible_release ==
+         "v2.1.3");
+  assert(loaded.provenance().split_campaign_provenance->superseded_locked_table_sha256 ==
+         "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5");
+  assert(loaded.provenance()
+             .split_campaign_provenance->coupled_takeover_revalidation_status ==
+         "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE");
+
+  // Also accepts VALIDATED_FOR_PROMOTED_TABLE once revalidation completes.
+  const std::string validated_json = replace_once(
+      valid_json,
+      R"("coupled_takeover_revalidation_status": "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE")",
+      R"("coupled_takeover_revalidation_status": "VALIDATED_FOR_PROMOTED_TABLE")");
+  const PatchTableV2 validated_tbl =
+      PatchTableV2::load_from_json_string(validated_json, yield_c, acid_en, o2_hash);
+  assert(validated_tbl.provenance()
+             .split_campaign_provenance->coupled_takeover_revalidation_status ==
+         "VALIDATED_FOR_PROMOTED_TABLE");
+
+  // Malformed minimum_compatible_release MUST throw.
+  expect_throws_config_error(
+      [&]() {
+        const std::string bad = replace_once(
+            valid_json, R"("minimum_compatible_release": "v2.1.3")",
+            R"("minimum_compatible_release": "2.1.3")");
+        (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en, o2_hash);
+      },
+      "invalid minimum_compatible_release");
+
+  // Non-64-hex superseded_locked_table_sha256 MUST throw.
+  expect_throws_config_error(
+      [&]() {
+        const std::string bad = replace_once(
+            valid_json,
+            R"("superseded_locked_table_sha256": "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5")",
+            R"("superseded_locked_table_sha256": "cfa61502")");
+        (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en, o2_hash);
+      },
+      "short superseded_locked_table_sha256");
+
+  // Invalid coupled_takeover_revalidation_status MUST throw.
+  expect_throws_config_error(
+      [&]() {
+        const std::string bad = replace_once(
+            valid_json,
+            R"("coupled_takeover_revalidation_status": "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE")",
+            R"("coupled_takeover_revalidation_status": "INHERITED_FROM_V2_1_0")");
+        (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en, o2_hash);
+      },
+      "invalid coupled_takeover_revalidation_status");
+
+  // Missing required compatibility/revalidation keys MUST throw.
+  for (const std::string_view line_to_remove : {
+           std::string_view{R"(      "minimum_compatible_release": "v2.1.3",)" "\n"},
+           std::string_view{
+               R"(      "superseded_locked_table_sha256": "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5",)"
+               "\n"},
+           std::string_view{
+               R"(      "coupled_takeover_revalidation_status": "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE",)"
+               "\n"},
+       }) {
+    expect_throws_config_error(
+        [&]() {
+          const std::string bad = replace_once(valid_json, line_to_remove, "");
+          (void)PatchTableV2::load_from_json_string(bad, yield_c, acid_en, o2_hash);
+        },
+        "missing required split_campaign_provenance key");
+  }
+
+  std::cout << "[PASS] SplitCampaignCompatibilityAndRevalidationGates\n";
 }
 
 int main(int argc, char** argv) {
@@ -993,6 +1112,7 @@ int main(int argc, char** argv) {
   test_heldout_zero_mean_and_inv_a2_recompute();
   test_measured_colicin_t_unit_survives_override();
   test_monotone_nearest_measured_knot_clamping_and_wave_f4_status();
+  test_split_campaign_compatibility_and_revalidation_gates();
   std::cout << "All PatchTableV2 tests passed.\n";
   return 0;
 }

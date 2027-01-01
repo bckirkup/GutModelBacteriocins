@@ -19,6 +19,7 @@ Closes ADV-051, ADV-033, and ADV-039 by verifying:
 from __future__ import annotations
 
 import copy
+import hashlib
 import itertools
 import json
 import math
@@ -50,6 +51,16 @@ HANDOFF_PATH = (
     / "cycle8_ops"
     / "f4b_production_launch_20261227T202256Z"
     / "F4B_PROPHAGE_HAZARD_HANDOFF.json"
+)
+TAKEOVER_LAUNCH_PATH = (
+    REPO_ROOT
+    / "experiments"
+    / "wave_f2"
+    / "production_20261231"
+    / "takeover_launch_record.json"
+)
+SUPERSEDED_LOCKED_TABLE_SHA256 = (
+    "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5"
 )
 
 if str(REPO_ROOT / "experiments" / "wave_f2") not in sys.path:
@@ -206,6 +217,21 @@ def test_split_provenance_group_b_quarantine_fallback_policy_and_biosafety_bound
     assert split["colicin_kernel_knots"]["release_version"] == "v2.1.1"
     assert split["colicin_kernel_knots"]["ecr_archival_tag"] == "release-v2.1.1-f648ea04"
     assert split["colicin_kernel_knots"]["gutibm_git_sha"] == "f648ea04f547204bc5cf92feb8d85fbc8e4a1018"
+    assert split["minimum_compatible_release"] == "v2.1.3"
+    assert split["superseded_locked_table_sha256"] == SUPERSEDED_LOCKED_TABLE_SHA256
+    assert split["coupled_takeover_revalidation_status"] == "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE"
+
+    takeover_launch = _load_json(TAKEOVER_LAUNCH_PATH)
+    assert takeover_launch["patch_table_v2"]["sha256"] == SUPERSEDED_LOCKED_TABLE_SHA256
+    promoted_sha256 = hashlib.sha256(LOCKED_PATH.read_bytes()).hexdigest()
+    assert promoted_sha256 != SUPERSEDED_LOCKED_TABLE_SHA256
+
+    split_note = split["note"]
+    assert "v2.1.0/v2.1.1" in split_note
+    assert "v2.1.3+" in split_note
+    assert SUPERSEDED_LOCKED_TABLE_SHA256 in split_note
+    assert "coupled takeover" in split_note.lower()
+    assert "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE" in split_note
 
     col = locked["colicin_and_prophage_binding"]
     q = col["group_b_fepa_quarantine"]
@@ -265,3 +291,38 @@ def test_schema_v2_accepts_wave_f4_and_rejects_invalid_status_or_biosafety() -> 
     bad_biosafety["biosafety_scope_boundaries"]["orthogonal_kill_switch_required"] = False
     with pytest.raises(jsonschema.ValidationError):
         validator.validate(bad_biosafety)
+
+    validated_takeover = copy.deepcopy(base)
+    validated_takeover["provenance"]["split_campaign_provenance"][
+        "coupled_takeover_revalidation_status"
+    ] = "VALIDATED_FOR_PROMOTED_TABLE"
+    validator.validate(validated_takeover)
+
+    bad_release = copy.deepcopy(base)
+    bad_release["provenance"]["split_campaign_provenance"]["minimum_compatible_release"] = "2.1.3"
+    with pytest.raises(jsonschema.ValidationError):
+        validator.validate(bad_release)
+
+    bad_superseded = copy.deepcopy(base)
+    bad_superseded["provenance"]["split_campaign_provenance"][
+        "superseded_locked_table_sha256"
+    ] = "cfa61502"
+    with pytest.raises(jsonschema.ValidationError):
+        validator.validate(bad_superseded)
+
+    bad_reval = copy.deepcopy(base)
+    bad_reval["provenance"]["split_campaign_provenance"][
+        "coupled_takeover_revalidation_status"
+    ] = "INHERITED_FROM_V2_1_0"
+    with pytest.raises(jsonschema.ValidationError):
+        validator.validate(bad_reval)
+
+    for required_key in (
+        "minimum_compatible_release",
+        "superseded_locked_table_sha256",
+        "coupled_takeover_revalidation_status",
+    ):
+        missing_key = copy.deepcopy(base)
+        del missing_key["provenance"]["split_campaign_provenance"][required_key]
+        with pytest.raises(jsonschema.ValidationError):
+            validator.validate(missing_key)

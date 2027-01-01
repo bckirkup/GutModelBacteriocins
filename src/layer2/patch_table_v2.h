@@ -92,6 +92,23 @@ struct BiosafetyScopeBoundariesV2 {
   bool orthogonal_kill_switch_required = true;
 };
 
+struct SplitCampaignLineageV2 {
+  std::string release_version;
+  std::string ecr_archival_tag;
+  std::string gutibm_git_sha;
+  std::string generated_utc;
+  std::string scope;
+};
+
+struct SplitCampaignProvenanceV2 {
+  SplitCampaignLineageV2 demographic_knots;
+  SplitCampaignLineageV2 colicin_kernel_knots;
+  std::string minimum_compatible_release;
+  std::string superseded_locked_table_sha256;
+  std::string coupled_takeover_revalidation_status;
+  std::string note;
+};
+
 struct UncertaintyPropagationV2 {
   std::string mode = "layer3_monte_carlo_knot_sampling";
   std::string sampling_distribution = "lognormal_moment_matched";
@@ -142,6 +159,7 @@ struct PatchTableProvenance {
   double max_all_species_clip_to_flux_ratio = 0.0;
   bool wave_f0_signed_pass = false;
   std::string created_utc;
+  std::optional<SplitCampaignProvenanceV2> split_campaign_provenance;
   bool is_legacy_v1 = false;
 };
 

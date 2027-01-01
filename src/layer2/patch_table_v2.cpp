@@ -505,6 +505,22 @@ bool is_valid_hex_string(std::string_view s,
   return std::ranges::all_of(s, is_hex_lower);
 }
 
+bool is_valid_release_version(std::string_view ver) noexcept {
+  if (ver.size() < 6 || ver.front() != 'v') return false;
+  const std::string_view semver = ver.substr(1);
+  std::size_t pos = 0;
+  for (int part = 0; part < 3; ++part) {
+    const std::size_t start = pos;
+    while (pos < semver.size() && is_digit_char(semver[pos])) ++pos;
+    if (pos == start) return false;
+    if (part < 2) {
+      if (pos >= semver.size() || semver[pos] != '.') return false;
+      ++pos;
+    }
+  }
+  return pos == semver.size();
+}
+
 // Exact match for Schema v2 ecr_archival_tag pattern:
 //   ^(?:campaign-[a-z0-9][a-z0-9._-]{1,48}-[0-9a-f]{8}-[0-9]{8}
 //      |release-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{8})$
@@ -921,31 +937,104 @@ PatchTableProvenance parse_v2_provenance(const JsonObject& root_obj) {
     const JsonObject& split =
         it->second.as_object("provenance.split_campaign_provenance");
     static const KeySet kSplitKeys = {
-        "demographic_knots", "colicin_kernel_knots", "note"};
+        "demographic_knots",
+        "colicin_kernel_knots",
+        "minimum_compatible_release",
+        "superseded_locked_table_sha256",
+        "coupled_takeover_revalidation_status",
+        "note",
+    };
     reject_unknown_keys(split, kSplitKeys, "provenance.split_campaign_provenance");
     static const KeySet kCampaignKeys = {
         "release_version", "ecr_archival_tag", "gutibm_git_sha",
         "generated_utc", "scope"};
-    for (const char* sub_key : {"demographic_knots", "colicin_kernel_knots"}) {
+    SplitCampaignProvenanceV2 split_prov;
+    auto parse_lineage = [&](const char* sub_key) -> SplitCampaignLineageV2 {
       const JsonObject& sub =
           require_field(split, sub_key, "provenance.split_campaign_provenance")
               .as_object(sub_key);
-      reject_unknown_keys(sub, kCampaignKeys,
-                          std::string("provenance.split_campaign_provenance.") + sub_key);
-      const std::string& sha =
+      reject_unknown_keys(
+          sub, kCampaignKeys,
+          std::string("provenance.split_campaign_provenance.") + sub_key);
+      SplitCampaignLineageV2 lin;
+      lin.release_version =
+          require_field(sub, "release_version", sub_key).as_string("release_version");
+      if (lin.release_version.empty()) {
+        throw ConfigError(std::string("PatchTableV2: empty split_campaign_provenance.") +
+                          sub_key + ".release_version");
+      }
+      lin.ecr_archival_tag =
+          require_field(sub, "ecr_archival_tag", sub_key).as_string("ecr_archival_tag");
+      if (!is_valid_ecr_archival_tag(lin.ecr_archival_tag)) {
+        throw ConfigError(std::string("PatchTableV2: invalid split_campaign_provenance.") +
+                          sub_key + ".ecr_archival_tag");
+      }
+      lin.gutibm_git_sha =
           require_field(sub, "gutibm_git_sha", sub_key).as_string("gutibm_git_sha");
-      if (!is_valid_git_sha(sha)) {
+      if (!is_valid_git_sha(lin.gutibm_git_sha)) {
         throw ConfigError(std::string("PatchTableV2: invalid split_campaign_provenance.") +
                           sub_key + ".gutibm_git_sha");
       }
-      (void)require_field(sub, "release_version", sub_key).as_string("release_version");
-      (void)require_field(sub, "ecr_archival_tag", sub_key).as_string("ecr_archival_tag");
-      (void)require_field(sub, "generated_utc", sub_key).as_string("generated_utc");
-      (void)require_field(sub, "scope", sub_key).as_string("scope");
+      lin.generated_utc =
+          require_field(sub, "generated_utc", sub_key).as_string("generated_utc");
+      if (lin.generated_utc.empty()) {
+        throw ConfigError(std::string("PatchTableV2: empty split_campaign_provenance.") +
+                          sub_key + ".generated_utc");
+      }
+      lin.scope = require_field(sub, "scope", sub_key).as_string("scope");
+      if (lin.scope.empty()) {
+        throw ConfigError(std::string("PatchTableV2: empty split_campaign_provenance.") +
+                          sub_key + ".scope");
+      }
+      return lin;
+    };
+    split_prov.demographic_knots = parse_lineage("demographic_knots");
+    split_prov.colicin_kernel_knots = parse_lineage("colicin_kernel_knots");
+
+    split_prov.minimum_compatible_release =
+        require_field(split, "minimum_compatible_release",
+                      "provenance.split_campaign_provenance")
+            .as_string("minimum_compatible_release");
+    if (!is_valid_release_version(split_prov.minimum_compatible_release)) {
+      throw ConfigError(
+          "PatchTableV2: invalid provenance.split_campaign_provenance."
+          "minimum_compatible_release '" +
+          split_prov.minimum_compatible_release + "'");
     }
+
+    split_prov.superseded_locked_table_sha256 =
+        require_field(split, "superseded_locked_table_sha256",
+                      "provenance.split_campaign_provenance")
+            .as_string("superseded_locked_table_sha256");
+    if (!is_valid_hex_string(split_prov.superseded_locked_table_sha256, 64, 64)) {
+      throw ConfigError(
+          "PatchTableV2: provenance.split_campaign_provenance."
+          "superseded_locked_table_sha256 must be a 64-char lowercase hex SHA-256");
+    }
+
+    split_prov.coupled_takeover_revalidation_status =
+        require_field(split, "coupled_takeover_revalidation_status",
+                      "provenance.split_campaign_provenance")
+            .as_string("coupled_takeover_revalidation_status");
+    if (split_prov.coupled_takeover_revalidation_status !=
+            "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE" &&
+        split_prov.coupled_takeover_revalidation_status !=
+            "VALIDATED_FOR_PROMOTED_TABLE") {
+      throw ConfigError(
+          "PatchTableV2: invalid provenance.split_campaign_provenance."
+          "coupled_takeover_revalidation_status '" +
+          split_prov.coupled_takeover_revalidation_status + "'");
+    }
+
     if (auto note_it = split.find("note"); note_it != split.end()) {
-      (void)note_it->second.as_string("provenance.split_campaign_provenance.note");
+      split_prov.note =
+          note_it->second.as_string("provenance.split_campaign_provenance.note");
+      if (split_prov.note.empty()) {
+        throw ConfigError(
+            "PatchTableV2: provenance.split_campaign_provenance.note must be non-empty");
+      }
     }
+    prov.split_campaign_provenance = std::move(split_prov);
   }
   return prov;
 }
