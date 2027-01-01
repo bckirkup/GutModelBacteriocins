@@ -6,6 +6,7 @@ Subcommands:
 - ``generate-manifests``: build and write bounded ``<= 150``-arm sub-wave manifests
 - ``validate-prelaunch``: fail-closed prelaunch validation (quarantine, ECR, numerics, anti-circularity)
 - ``evaluate``: score Pillar 2/3/4/Purge outputs via PR-C2 forward_ops & demographic-null tests
+- ``evaluate-f3d``: score the 220-arm host-matched Wave F3d lysogen campaign (ledger, burst routing, Holm-Bonferroni & TOST)
 - ``analyze-sensitivity``: run deterministic LHS/PRCC/Sobol/VIF global sensitivity audit
 """
 
@@ -29,8 +30,18 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
 
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
-from wave_f3 import DEFAULT_BIO_DT_S, DEFAULT_LHS_DRAWS, WAVE_F3_SUB_WAVES
-from wave_f3.evaluators import evaluate_wave_f3_suite, validate_f3_prelaunch
+from wave_f3 import (
+    DEFAULT_BIO_DT_S,
+    DEFAULT_LHS_DRAWS,
+    F3D_PAIRED_SEEDS_PER_CELL,
+    F3D_TOST_MARGIN_LOG10,
+    WAVE_F3_SUB_WAVES,
+)
+from wave_f3.evaluators import (
+    evaluate_wave_f3_suite,
+    evaluate_wave_f3d_lysogen,
+    validate_f3_prelaunch,
+)
 from wave_f3.manifests import (
     build_calibration_provenance,
     dumps_strict_json,
@@ -68,8 +79,19 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Path to locked wave_f4b_prophage_hazard_handoff.v1 JSON",
     )
+    gen.add_argument(
+        "--f4a-artifact",
+        default=None,
+        help="Optional path to locked Wave F4a murine evaluation JSON (defaults to locked F4a murine readout)",
+    )
     gen.add_argument("--t-unit-artifact-sha256", default=None)
-    gen.add_argument("--prophage-artifact-sha256", default=None)
+    gen.add_argument(
+        "--prophage-artifact-sha256",
+        "--f4b-artifact-sha256",
+        dest="prophage_artifact_sha256",
+        default=None,
+    )
+    gen.add_argument("--f4a-artifact-sha256", default=None)
     gen.add_argument(
         "--dry-run-fixture",
         action="store_true",
@@ -107,6 +129,23 @@ def _build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--output", default=None, help="Optional output JSON evaluation report path")
     ev.add_argument("--n-bootstrap", type=int, default=2000)
     ev.add_argument("--seed", type=int, default=20280301)
+
+    ev_f3d = sub.add_parser(
+        "evaluate-f3d",
+        help="Evaluate Wave F3d lysogen campaign (ChainLedger, burst routing, uniqueness, Holm-Bonferroni & TOST)",
+    )
+    ev_f3d.add_argument("--f3d-inputs", required=True, help="JSON payload of Wave F3d cell outputs")
+    ev_f3d.add_argument("--output", default=None, help="Optional output JSON evaluation report path")
+    ev_f3d.add_argument("--tost-margin-log10", type=float, default=F3D_TOST_MARGIN_LOG10)
+    ev_f3d.add_argument("--alpha", type=float, default=0.05)
+    ev_f3d.add_argument("--require-complete-design", action="store_true")
+    ev_f3d.add_argument(
+        "--expected-seeds-per-cell",
+        "--expected-replicates-per-cell",
+        dest="expected_seeds_per_cell",
+        type=int,
+        default=None,
+    )
 
     sens = sub.add_parser(
         "analyze-sensitivity",
@@ -150,8 +189,10 @@ def _cmd_generate_manifests(args: argparse.Namespace) -> int:
         patch_table_v2_path=args.patch_table_v2,
         t_unit_artifact_path=args.t_unit_artifact,
         prophage_artifact_path=args.prophage_artifact,
+        f4a_artifact_path=args.f4a_artifact,
         t_unit_artifact_sha256=args.t_unit_artifact_sha256,
         prophage_artifact_sha256=args.prophage_artifact_sha256,
+        f4a_artifact_sha256=args.f4a_artifact_sha256,
         dry_run_fixture=bool(args.dry_run_fixture),
     )
     ecr = None if args.skip_aws else _live_ecr_client(args.image)
@@ -204,6 +245,33 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 0 if report["exit_gate"]["passed"] else 2
 
 
+def _cmd_evaluate_f3d(args: argparse.Namespace) -> int:
+    if (
+        args.require_complete_design
+        and args.expected_seeds_per_cell is not None
+        and int(args.expected_seeds_per_cell) != F3D_PAIRED_SEEDS_PER_CELL
+    ):
+        raise ValueError(
+            f"--require-complete-design conflicts with "
+            f"--expected-replicates-per-cell={args.expected_seeds_per_cell}; "
+            f"complete Wave F3d design requires exactly {F3D_PAIRED_SEEDS_PER_CELL} seeds per cell"
+        )
+    in_path = validate_input_path(args.f3d_inputs)
+    f3d_inputs = json.loads(in_path.read_text(encoding="utf-8"))
+    report = evaluate_wave_f3d_lysogen(
+        f3d_inputs,
+        tost_margin_log10=float(args.tost_margin_log10),
+        alpha=float(args.alpha),
+        require_complete_design=bool(args.require_complete_design),
+        expected_seeds_per_cell=args.expected_seeds_per_cell,
+    )
+    rendered = dumps_strict_json(report)
+    if args.output:
+        write_text_file(Path(args.output), rendered + "\n", allow_external=True)
+    print(rendered)
+    return 0 if report["passed"] else 2
+
+
 def _cmd_analyze_sensitivity(args: argparse.Namespace) -> int:
     in_path = validate_input_path(args.sensitivity_inputs)
     payload: dict[str, Any] = json.loads(in_path.read_text(encoding="utf-8"))
@@ -244,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_validate_prelaunch(args)
     if args.command == "evaluate":
         return _cmd_evaluate(args)
+    if args.command == "evaluate-f3d":
+        return _cmd_evaluate_f3d(args)
     if args.command == "analyze-sensitivity":
         return _cmd_analyze_sensitivity(args)
     parser.error(f"Unsupported command: {args.command}")
