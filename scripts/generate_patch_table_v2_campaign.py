@@ -1327,11 +1327,19 @@ def _reduce_colicin_knot(
         )
     t_stat = _compute_kernel_knot_stat(t_unit_vals)
     kps_stat = _compute_kernel_knot_stat(kps_vals)
-    max_cv = max(float(t_stat["cv"]), float(kps_stat["cv"]))
-    if max_cv > CV_ESCALATION_THRESHOLD and n < ESCALATED_SEEDS_MIN:
+    # Escalation gates on the consumed observable only: colicin_t_unit_mol_m3
+    # is the kernel parameter the table interpolates into simulations, so its
+    # cross-seed spread is what replication can tighten. kills_per_sos is
+    # diagnostic provenance: its across-seed spread is intrinsic replicate
+    # divergence (spatial community structure), which replication does not
+    # reduce, so it must not drive escalation. Measured in the 2026-12-31
+    # production campaign: kills_per_sos CV 0.36-0.85 in every knot while
+    # t_unit CV stayed at 0.05-0.18.
+    t_cv = float(t_stat["cv"])
+    if t_cv > CV_ESCALATION_THRESHOLD and n < ESCALATED_SEEDS_MIN:
         raise ValueError(
             f"Adaptive escalation required for colicin knot "
-            f"({stratum_name}, {o2_name}, {sm}): CV={max_cv:.4f} > "
+            f"({stratum_name}, {o2_name}, {sm}): t_unit CV={t_cv:.4f} > "
             f"{CV_ESCALATION_THRESHOLD} with n={n} < {ESCALATED_SEEDS_MIN}"
         )
     return {

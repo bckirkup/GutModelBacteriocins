@@ -1,0 +1,18 @@
+{
+  "failures": [],
+  "n_failures": 0,
+  "n_written": 2,
+  "rows": [
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    }
+  ],
+  "schema": "wave_f2a_colicin_record_extraction_v1"
+}

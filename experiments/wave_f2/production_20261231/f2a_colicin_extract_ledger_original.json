@@ -1,0 +1,187 @@
+{
+  "failures": [
+    "colicin_Crypt_s2p0_seed20262002: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262003: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262004: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262005: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262006: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262007: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262008: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262009: batch status FAILED",
+    "colicin_Crypt_s2p0_seed20262010: collected h5 missing at /home/ubuntu/wavef2_production/f2a_colicin_collect/original/h5/f2a_knots_val_colicin/029.h5",
+    "colicin_ExposedProximal_s0p5_seed20262001: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262002: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262004: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262005: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262006: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262007: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262008: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262009: batch status FAILED",
+    "colicin_ExposedProximal_s0p5_seed20262010: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262001: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262002: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262003: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262004: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262005: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262006: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262007: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262008: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262009: batch status FAILED",
+    "colicin_ExposedProximal_s1p0_seed20262010: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262001: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262002: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262003: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262004: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262005: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262006: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262007: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262008: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262009: batch status FAILED",
+    "colicin_ExposedProximal_s2p0_seed20262010: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262001: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262002: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262003: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262004: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262005: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262006: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262007: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262008: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262009: batch status FAILED",
+    "colicin_ExposedDistal_s0p5_seed20262010: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262001: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262002: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262003: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262004: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262005: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262006: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262007: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262008: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262009: batch status FAILED",
+    "colicin_ExposedDistal_s1p0_seed20262010: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262001: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262002: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262003: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262004: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262005: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262006: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262007: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262008: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262009: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262010: batch status FAILED"
+  ],
+  "n_failures": 68,
+  "n_written": 22,
+  "rows": [
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_Crypt_s0p5_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_Crypt_s1p0_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    }
+  ],
+  "schema": "wave_f2a_colicin_record_extraction_v1"
+}
