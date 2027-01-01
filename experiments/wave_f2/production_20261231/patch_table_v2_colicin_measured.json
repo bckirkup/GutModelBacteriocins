@@ -25,7 +25,27 @@
     "strict_zero_reaction_clip_violations": 0,
     "max_all_species_clip_to_flux_ratio": 0.0,
     "wave_f0_signed_pass": true,
-    "acid_inhibition_enabled": false
+    "acid_inhibition_enabled": false,
+    "split_campaign_provenance": {
+      "demographic_knots": {
+        "release_version": "v2.1.0",
+        "ecr_archival_tag": "release-v2.1.0-40da7e09",
+        "gutibm_git_sha": "40da7e096649084341a703ed917a0b04020e4e3e",
+        "generated_utc": "2026-12-31T11:13:11Z",
+        "scope": "demographic_and_validation_knots_all_4_oxygen_regimes_x_3_strata_n10"
+      },
+      "colicin_kernel_knots": {
+        "release_version": "v2.1.1",
+        "ecr_archival_tag": "release-v2.1.1-f648ea04",
+        "gutibm_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+        "generated_utc": "2027-01-01T04:28:58Z",
+        "scope": "measured_colicin_t_unit_and_kills_per_sos_9_knots_tissue_robin_healthy_dtn_s_0.5_1.0_2.0_n10"
+      },
+      "minimum_compatible_release": "v2.1.3",
+      "superseded_locked_table_sha256": "cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5",
+      "coupled_takeover_revalidation_status": "REQUIRED_FOR_V2_1_3_PROMOTED_TABLE",
+      "note": "Promoted table combines v2.1.0 demographic/validation knot records (release-v2.1.0-40da7e09) with v2.1.1 Wave F2 colicin-kernel probe measurements (release-v2.1.1-f648ea04; 90 arms, window [24, 92] h). Loader compatibility: requires v2.1.3+ C++ PatchTableV2 loader; legacy v2.1.0/v2.1.1 Batch loaders reject unknown keys and must pin superseded_locked_table_sha256 (cfa61502e0c49368d420007cbcb2b5f58bd4b1dbdfab4c290221362b64c71ac5) in S3 for replay, while v2.1.3+ uses this promoted table. Coupled takeover validation scope: the prior v2.1.0 coupled takeover report applies only to superseded_locked_table_sha256 and does not cover this promoted table's updated measured colicin_t_unit_mol_m3 knots (coupled_takeover_revalidation_status=REQUIRED_FOR_V2_1_3_PROMOTED_TABLE)."
+    }
   },
   "stage0_oxygen_contract": {
     "stage0_lock_status": "LOCKED_WITH_SUBAGENT_6A_PR_S0_2",
@@ -177,7 +197,7 @@
     "cira_kd_lin_feent_mol_m3": 0.0073,
     "cira_linearized_fraction": 0.3,
     "prophage_inducible_hazard_decoupled_from_sos": true,
-    "prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
     "mucus_retardation_by_region": {
       "cecum": 1.5,
       "transverse": 3.5,
@@ -187,7 +207,54 @@
     "rho_half_colicin_per_mm2": 20000.0,
     "hill_exponent": 2.0,
     "t_unit_patch_mol_m3": 1.4370106621732902e-08,
-    "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+    "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D",
+    "prophage_handoff_provenance": {
+      "handoff_artifact": "experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+      "schema_version": "wave_f4b_prophage_hazard_handoff.v1",
+      "status": "CALIBRATED_POST_WAVE_F4",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "upstream_git_sha": "5cef4d3617f26aee4b050fcdf96b39324a9a55b6",
+      "ecr_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "group_b_fepa_quarantine": {
+      "status": "QUARANTINED_GROUP_B",
+      "advisory_id": "ADV-033",
+      "benchmark_id": "WS2A-ColB-FepA",
+      "parameter": "fepa_kd_colb_mol_m3",
+      "locked_value_mol_m3": 2e-06,
+      "literature_kd_range_mol_m3": [
+        2e-08,
+        1.85e-07
+      ],
+      "literature_reference": "Payne et al. 1997, J Biol Chem (DOI: 10.1074/jbc.272.35.21950, PMID: 9268330); ColB-FepA Kd 20-185 nM",
+      "rationale": "fepa_kd_colb_mol_m3 remains const-locked at 2.0e-6 mol/m^3 (2000 nM) for read-only C++ receptor-table parity (cpp_head_fix_receptor_0438578_read_only). Group B benchmark WS2A-ColB-FepA is quarantined (not a primary confirmatory gate) pending FepA Kd recalibration and low-Fe washout resolution (Wave F1a 60 low-Fe arms classified WASHED_OUT_LOW_FE_HIGH_D)."
+    },
+    "colicin_t_unit_regime_policy": {
+      "measured_regimes": [
+        "tissue_robin_healthy_dtn"
+      ],
+      "measured_supply_knots": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "boundary_clamping_policy": "monotone_nearest_measured_knot",
+      "scalar_fallback_regimes": [
+        "anoxic",
+        "tissue_robin_antibiotic_dtn",
+        "tissue_robin_inflamed_dtn"
+      ],
+      "scalar_fallback_t_unit_mol_m3": 1.4370106621732902e-08,
+      "disclosure": "Measured per-knot colicin_t_unit_mol_m3 values exist for tissue_robin_healthy_dtn across Crypt, ExposedProximal, and ExposedDistal at supply_mult in {0.5, 1.0, 2.0}. Unmeasured boundary supplies within tissue_robin_healthy_dtn clamp monotonically to the nearest measured knot (s < 0.5 -> s = 0.5; s > 2.0 -> s = 2.0) in PatchTableV2 rather than jumping discontinuously to scalar t_unit_patch_mol_m3 (eliminating the prior 2.34x upward jump at Crypt s = 0.25). Oxygen regimes with zero measured colicin knots (anoxic, tissue_robin_antibiotic_dtn, tissue_robin_inflamed_dtn) use the calibrated scalar fallback t_unit_patch_mol_m3 = 1.4370106621732902e-8 mol/m^3 transparently."
+    }
   },
   "uncertainty_propagation": {
     "mode": "layer3_monte_carlo_knot_sampling",
@@ -3026,5 +3093,10 @@
     "all_knots_n_ge_10": true,
     "inv_a2_outer_ge_inner_pass": true,
     "validation_passed": true
+  },
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
   }
 }
