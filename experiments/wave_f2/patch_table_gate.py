@@ -23,12 +23,13 @@ structural fallback) and enforces every Wave F2 quantitative acceptance rule:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -71,6 +72,9 @@ REQUIRED_KNOT_STAT_KEYS: tuple[str, ...] = (
 PRIMARY_CI_GATED_STAT_KEYS: tuple[str, ...] = ("k_micro_per_mm2", "mu_gross_per_s")
 DEFAULT_TAKEOVER_LOG10_CFU_ML_CEILING: float = 7.5
 DEFAULT_MUCOSA_FRAC_OF_1E8_CEILING: float = 0.05
+DEFAULT_MUCOSA_FRAC_OF_1E8_FLOOR: float = 1.0e-3
+DEFAULT_FOCAL_MUCOSA_CELLS_FLOOR: float = 100.0
+_SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
 def _is_finite_number(val: Any) -> bool:
@@ -94,13 +98,56 @@ def _recompute_ci95_half_width_pct(mean: float, sd: float, n: int, mod: Any) -> 
     return float((mod._t95_crit(n) * cv / math.sqrt(n)) * 100.0)
 
 
+def _normalize_sha256(val: Any) -> str | None:
+    if not isinstance(val, str):
+        return None
+    stripped = val.strip().lower()
+    return stripped if _SHA256_HEX_RE.fullmatch(stripped) else None
+
+
+def _extract_mapping_table_sha256(
+    payload: Mapping[str, Any],
+    *,
+    context: str,
+) -> tuple[str | None, list[str]]:
+    """Extract and validate an optional executed ``patch_table_sha256`` from a dict."""
+    errors: list[str] = []
+    candidates: list[str] = []
+    raw_direct = payload.get("patch_table_sha256")
+    if raw_direct is not None:
+        norm = _normalize_sha256(raw_direct)
+        if norm is None:
+            errors.append(f"{context}: invalid patch_table_sha256={raw_direct!r}")
+        else:
+            candidates.append(norm)
+    pt_block = payload.get("patch_table_v2")
+    if isinstance(pt_block, Mapping) and pt_block.get("sha256") is not None:
+        norm = _normalize_sha256(pt_block.get("sha256"))
+        if norm is None:
+            errors.append(f"{context}: invalid patch_table_v2.sha256={pt_block.get('sha256')!r}")
+        else:
+            candidates.append(norm)
+    unique = sorted(set(candidates))
+    if len(unique) > 1:
+        errors.append(
+            f"{context}: conflicting patch_table_sha256 values {unique}"
+        )
+        return None, errors
+    return (unique[0] if unique else None), errors
+
+
 def _evaluate_coupled_takeover_check(
-    coupled_records: Sequence[dict[str, Any]] | None,
+    coupled_records: Sequence[dict[str, Any]] | Mapping[str, Any] | None,
     *,
     require_coupled_check: bool,
     min_seeds: int = MIN_COUPLED_TAKEOVER_SEEDS,
     lumen_log10_ceiling: float = DEFAULT_TAKEOVER_LOG10_CFU_ML_CEILING,
     mucosa_frac_ceiling: float = DEFAULT_MUCOSA_FRAC_OF_1E8_CEILING,
+    mucosa_frac_floor: float = DEFAULT_MUCOSA_FRAC_OF_1E8_FLOOR,
+    focal_mucosa_cells_floor: float = DEFAULT_FOCAL_MUCOSA_CELLS_FLOOR,
+    expected_patch_table_sha256: str | None = None,
+    coupled_takeover_table_sha256: str | None = None,
+    require_table_digest_match: bool = False,
 ) -> tuple[dict[str, Any], list[str]]:
     if coupled_records is None:
         report = {
@@ -108,6 +155,11 @@ def _evaluate_coupled_takeover_check(
             "required": require_coupled_check,
             "n_unique_seeds": 0,
             "n_supercritical_takeovers": None,
+            "n_mucosal_collapses": None,
+            "expected_patch_table_sha256": _normalize_sha256(expected_patch_table_sha256),
+            "executed_patch_table_sha256": None,
+            "table_digest_match_required": require_table_digest_match,
+            "table_digest_matched": None,
             "passed": not require_coupled_check,
         }
         failures = (
@@ -117,14 +169,44 @@ def _evaluate_coupled_takeover_check(
         )
         return report, failures
 
+    failures: list[str] = []
+    envelope_digests: set[str] = set()
+    if coupled_takeover_table_sha256 is not None:
+        norm_arg = _normalize_sha256(coupled_takeover_table_sha256)
+        if norm_arg is None:
+            failures.append(
+                f"invalid coupled_takeover_table_sha256={coupled_takeover_table_sha256!r}"
+            )
+        else:
+            envelope_digests.add(norm_arg)
+
+    if isinstance(coupled_records, Mapping):
+        env_sha, env_errs = _extract_mapping_table_sha256(
+            coupled_records, context="coupled takeover report"
+        )
+        failures.extend(env_errs)
+        if env_sha is not None:
+            envelope_digests.add(env_sha)
+        raw_records = coupled_records.get("records")
+        if not isinstance(raw_records, list):
+            failures.append("coupled takeover report mapping missing list 'records'")
+            records_iter: Sequence[Any] = ()
+        else:
+            records_iter = raw_records
+    else:
+        records_iter = coupled_records
+
     seen_seeds: set[int] = set()
     duplicate_seeds: list[int] = []
     takeover_seeds: list[int] = []
-    failures: list[str] = []
+    collapse_seeds: list[int] = []
+    missing_terminal_seeds: list[int] = []
+    record_digests: set[str] = set()
+    missing_record_digest_seeds: list[int] = []
 
-    for idx, rec in enumerate(coupled_records):
-        if not isinstance(rec, dict) or "seed" not in rec:
-            failures.append(f"coupled takeover record #{idx} missing 'seed'")
+    for idx, rec in enumerate(records_iter):
+        if not isinstance(rec, Mapping) or "seed" not in rec or isinstance(rec["seed"], bool):
+            failures.append(f"coupled takeover record #{idx} missing integer 'seed'")
             continue
         seed = int(rec["seed"])
         if seed in seen_seeds:
@@ -132,18 +214,42 @@ def _evaluate_coupled_takeover_check(
             continue
         seen_seeds.add(seed)
 
-        flag = rec.get("supercritical_takeover")
-        triggered = bool(flag is True)
+        rec_sha, rec_sha_errs = _extract_mapping_table_sha256(
+            rec, context=f"coupled takeover seed {seed}"
+        )
+        failures.extend(rec_sha_errs)
+        if rec_sha is not None:
+            record_digests.add(rec_sha)
+        elif not rec_sha_errs:
+            missing_record_digest_seeds.append(seed)
+
+        triggered = bool(rec.get("supercritical_takeover") is True)
         if "lumen_log10_cfu_ml" in rec and rec["lumen_log10_cfu_ml"] is not None:
-            val = float(rec["lumen_log10_cfu_ml"])
-            if not math.isfinite(val) or val >= lumen_log10_ceiling:
+            raw_lumen = rec["lumen_log10_cfu_ml"]
+            if not _is_finite_number(raw_lumen) or float(raw_lumen) >= lumen_log10_ceiling:
                 triggered = True
         if "mucosa_frac_of_1e8" in rec and rec["mucosa_frac_of_1e8"] is not None:
-            frac = float(rec["mucosa_frac_of_1e8"])
-            if not math.isfinite(frac) or frac > mucosa_frac_ceiling:
+            raw_muc = rec["mucosa_frac_of_1e8"]
+            if not _is_finite_number(raw_muc) or float(raw_muc) > mucosa_frac_ceiling:
                 triggered = True
         if triggered:
             takeover_seeds.append(seed)
+
+        collapsed = bool(rec.get("mucosal_collapse") is True)
+        term_frac = rec.get("terminal_mucosa_frac_of_1e8")
+        term_focal = rec.get("terminal_raw_focal_mucosa_cells")
+        if (term_frac is None or term_focal is None) and require_coupled_check:
+            missing_terminal_seeds.append(seed)
+        if term_frac is not None and (
+            not _is_finite_number(term_frac) or float(term_frac) < mucosa_frac_floor
+        ):
+            collapsed = True
+        if term_focal is not None and (
+            not _is_finite_number(term_focal) or float(term_focal) < focal_mucosa_cells_floor
+        ):
+            collapsed = True
+        if collapsed:
+            collapse_seeds.append(seed)
 
     if duplicate_seeds:
         failures.append(f"coupled takeover check has duplicate seeds: {sorted(duplicate_seeds)}")
@@ -157,6 +263,61 @@ def _evaluate_coupled_takeover_check(
             f"supercritical Layer-2->Layer-3 takeover detected in {len(takeover_seeds)} seed(s): "
             f"{sorted(takeover_seeds)}"
         )
+    if collapse_seeds:
+        failures.append(
+            f"mucosal collapse detected in {len(collapse_seeds)} seed(s): "
+            f"{sorted(collapse_seeds)}"
+        )
+    if missing_terminal_seeds:
+        failures.append(
+            "coupled takeover check missing required terminal mucosal floor fields "
+            "(terminal_mucosa_frac_of_1e8, terminal_raw_focal_mucosa_cells) in "
+            f"{len(missing_terminal_seeds)} seed(s): {sorted(missing_terminal_seeds)}"
+        )
+
+    expected_sha = (
+        _normalize_sha256(expected_patch_table_sha256)
+        if expected_patch_table_sha256 is not None
+        else None
+    )
+    if expected_patch_table_sha256 is not None and expected_sha is None:
+        failures.append(f"invalid expected_patch_table_sha256={expected_patch_table_sha256!r}")
+
+    all_digests = envelope_digests | record_digests
+    executed_sha: str | None = None
+    table_digest_matched: bool | None = None
+    if len(all_digests) > 1:
+        failures.append(
+            f"coupled takeover provenance mixes multiple patch_table_sha256 digests: "
+            f"{sorted(all_digests)}"
+        )
+        table_digest_matched = False
+    elif len(all_digests) == 1:
+        executed_sha = next(iter(all_digests))
+        if not envelope_digests and missing_record_digest_seeds:
+            failures.append(
+                "coupled takeover check mixes stamped and unstamped records; missing "
+                f"patch_table_sha256 on seed(s): {sorted(missing_record_digest_seeds)}"
+            )
+            table_digest_matched = False
+        elif expected_sha is not None:
+            table_digest_matched = executed_sha == expected_sha
+            if not table_digest_matched:
+                failures.append(
+                    f"coupled takeover executed patch_table_sha256={executed_sha} does not match "
+                    f"validated patch table sha256={expected_sha}"
+                )
+        elif require_table_digest_match:
+            failures.append(
+                "strict coupled takeover table digest match requested without expected_patch_table_sha256"
+            )
+            table_digest_matched = False
+    elif require_table_digest_match:
+        failures.append(
+            "coupled takeover report missing executed patch_table_sha256 provenance required "
+            "to match the validated patch table"
+        )
+        table_digest_matched = False
 
     passed = len(failures) == 0
     return (
@@ -167,8 +328,17 @@ def _evaluate_coupled_takeover_check(
             "min_required_seeds": min_seeds,
             "n_supercritical_takeovers": len(takeover_seeds),
             "supercritical_seeds": sorted(takeover_seeds),
+            "n_mucosal_collapses": len(collapse_seeds),
+            "mucosal_collapse_seeds": sorted(collapse_seeds),
+            "missing_terminal_mucosa_seeds": sorted(missing_terminal_seeds),
             "lumen_log10_ceiling": lumen_log10_ceiling,
             "mucosa_frac_ceiling": mucosa_frac_ceiling,
+            "mucosa_frac_floor": mucosa_frac_floor,
+            "focal_mucosa_cells_floor": focal_mucosa_cells_floor,
+            "expected_patch_table_sha256": expected_sha,
+            "executed_patch_table_sha256": executed_sha,
+            "table_digest_match_required": require_table_digest_match,
+            "table_digest_matched": table_digest_matched,
             "passed": passed,
         },
         failures,
@@ -284,8 +454,11 @@ def validate_patch_table_v2_locked(
     table: dict[str, Any],
     *,
     schema_path: str | Path = LIVE_SCHEMA_V2_PATH,
-    coupled_takeover_check: Sequence[dict[str, Any]] | None = None,
+    coupled_takeover_check: Sequence[dict[str, Any]] | Mapping[str, Any] | None = None,
+    expected_patch_table_sha256: str | None = None,
+    coupled_takeover_table_sha256: str | None = None,
     require_coupled_takeover_check: bool = False,
+    require_coupled_takeover_table_match: bool = False,
     require_calibrated_t_unit: bool = True,
     max_ci95_half_width_pct: float = MAX_KNOT_CI95_REL_HALF_WIDTH_PCT,
     max_midpoint_rel_err_pct: float = MAX_MIDPOINT_INTERP_REL_ERR_PCT,
@@ -524,10 +697,18 @@ def validate_patch_table_v2_locked(
             f"got {sorted(seen_midpoints)}"
         )
 
-    # 6. 10-seed coupled Layer-2 -> Layer-3 supercritical takeover check
+    # 6. 10-seed coupled Layer-2 -> Layer-3 supercritical takeover + mucosal floor check
+    resolved_expected_sha = (
+        expected_patch_table_sha256
+        if expected_patch_table_sha256 is not None
+        else hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+    )
     takeover_report, takeover_failures = _evaluate_coupled_takeover_check(
         coupled_takeover_check,
         require_coupled_check=require_coupled_takeover_check,
+        expected_patch_table_sha256=resolved_expected_sha,
+        coupled_takeover_table_sha256=coupled_takeover_table_sha256,
+        require_table_digest_match=require_coupled_takeover_table_match,
     )
     failures.extend(takeover_failures)
 
@@ -536,6 +717,7 @@ def validate_patch_table_v2_locked(
         "passed": passed,
         "validator": validator_used,
         "upstream_schema_status": None if upstream_report is None else upstream_report["status"],
+        "patch_table_sha256": _normalize_sha256(resolved_expected_sha),
         "oxygen_preset_hash": prov.get("oxygen_preset_hash"),
         "ecr_archival_tag": prov.get("ecr_archival_tag"),
         "wave_f0_signed_pass": prov.get("wave_f0_signed_pass"),
@@ -624,8 +806,10 @@ def assemble_and_validate_patch_table_v2(
     wave_f0_signoff: str | Path,
     git_sha: str,
     ecr_archival_tag: str,
-    coupled_takeover_check: Sequence[dict[str, Any]] | None = None,
+    coupled_takeover_check: Sequence[dict[str, Any]] | Mapping[str, Any] | None = None,
+    coupled_takeover_table_sha256: str | None = None,
     require_coupled_takeover_check: bool = True,
+    require_coupled_takeover_table_match: bool = False,
     schema_path: str | Path = LIVE_SCHEMA_V2_PATH,
     output_path: str | Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -673,11 +857,16 @@ def assemble_and_validate_patch_table_v2(
     if resolved_bio_dt is not None:
         table["provenance"]["bio_dt_s"] = resolved_bio_dt
 
+    serialized_table = dumps_strict_json(table)
+    table_sha256 = hashlib.sha256(serialized_table.encode("utf-8")).hexdigest()
     gate_report = validate_patch_table_v2_locked(
         table,
         schema_path=schema_path,
         coupled_takeover_check=coupled_takeover_check,
+        expected_patch_table_sha256=table_sha256,
+        coupled_takeover_table_sha256=coupled_takeover_table_sha256,
         require_coupled_takeover_check=require_coupled_takeover_check,
+        require_coupled_takeover_table_match=require_coupled_takeover_table_match,
         require_calibrated_t_unit=True,
         raise_on_failure=True,
     )
@@ -690,6 +879,6 @@ def assemble_and_validate_patch_table_v2(
     }
 
     if output_path is not None:
-        write_text_file(output_path, dumps_strict_json(table), allow_external=True)
+        write_text_file(output_path, serialized_table, allow_external=True)
 
     return table, gate_report

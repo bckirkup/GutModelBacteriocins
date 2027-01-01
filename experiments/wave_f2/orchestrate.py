@@ -28,9 +28,16 @@ from wave_f2 import (
     DEFAULT_BIO_DT_S,
     TIER2_MIN_PAIRED_SEEDS,
     WAVE_F2_SUB_WAVES,
+    WAVE_F2B_SUB_WAVE,
 )
-from wave_f2.configs import TUnitPatchInjection, load_post_wave_f1_t_unit_patch
+from wave_f2.configs import (
+    WAVE_F2_ALL_SUB_WAVES,
+    WAVE_F2B_UNIFORM_Z_SUB_WAVE,
+    TUnitPatchInjection,
+    load_post_wave_f1_t_unit_patch,
+)
 from wave_f2.evaluators import (
+    F2B_EVALUATION_SUB_WAVES,
     evaluate_f2a_patch_table,
     evaluate_f2b_spat_microscopy,
     evaluate_f2c_b4_v2,
@@ -66,9 +73,9 @@ def _add_sub_wave_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--sub-waves",
         nargs="+",
-        choices=list(WAVE_F2_SUB_WAVES),
+        choices=list(WAVE_F2_ALL_SUB_WAVES),
         default=list(WAVE_F2_SUB_WAVES),
-        help="Subset of bounded Wave F2 sub-waves (<= 150 arms each).",
+        help="Subset of bounded Wave F2 base or extended sub-waves (<= 150 arms each).",
     )
 
 
@@ -166,6 +173,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
     ev = sub.add_parser("evaluate", help="Evaluate F2a, F2b (SPAT-08/09/03), or F2c (B4 v2) outputs")
     ev.add_argument("--wave", choices=["F2a", "F2b", "F2c"], required=True)
+    ev.add_argument(
+        "--sub-wave",
+        choices=list(F2B_EVALUATION_SUB_WAVES),
+        default=WAVE_F2B_SUB_WAVE,
+        help="Wave F2b microscopy sub-wave to evaluate (default: F2b_spat_microscopy)",
+    )
     ev.add_argument("--arms-index", default=None, help="JSON index of F2b or F2c arm outputs")
     ev.add_argument("--patch-table", default=None, help="Compiled PatchTableV2 JSON (for F2a)")
     ev.add_argument("--coupled-takeover-json", default=None, help="10-seed takeover JSON (for F2a)")
@@ -324,13 +337,15 @@ def _cmd_validate_prelaunch(args: argparse.Namespace) -> int:
     return 0
 
 
-def _load_coupled_takeover(path: str | None) -> list[dict[str, Any]] | None:
+def _load_coupled_takeover(path: str | None) -> dict[str, Any] | list[dict[str, Any]] | None:
     if path is None:
         return None
     raw = json.loads(validate_input_path(path).read_text(encoding="utf-8"))
-    if isinstance(raw, dict) and "records" in raw:
-        return list(raw["records"])
-    return list(raw)
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, list):
+        return raw
+    raise ValueError(f"coupled takeover JSON must be a list or ledger object, got {type(raw).__name__}")
 
 
 def _cmd_validate_patch_table(args: argparse.Namespace) -> int:
@@ -344,6 +359,7 @@ def _cmd_validate_patch_table(args: argparse.Namespace) -> int:
         ecr_archival_tag=args.ecr_archival_tag,
         coupled_takeover_check=coupled,
         require_coupled_takeover_check=args.require_coupled_takeover,
+        require_coupled_takeover_table_match=args.require_coupled_takeover,
         schema_path=args.schema,
         output_patch_table_path=args.output_patch_table,
     )
@@ -369,7 +385,16 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
         records = payload.get("arms", payload) if isinstance(payload, dict) else payload
         expected_ids = _load_expected_arm_ids(args.manifest)
         if args.wave == "F2b":
-            report = evaluate_f2b_spat_microscopy(records, expected_arm_ids=expected_ids)
+            min_seeds = (
+                args.min_paired_seeds if args.sub_wave == WAVE_F2B_UNIFORM_Z_SUB_WAVE else None
+            )
+            report = evaluate_f2b_spat_microscopy(
+                records,
+                sub_wave=args.sub_wave,
+                expected_arm_ids=expected_ids,
+                min_seeds_per_condition=min_seeds,
+                n_bootstrap=args.n_bootstrap,
+            )
             if isinstance(payload, dict) and payload.get("exclusions"):
                 # Disclose index-build exclusions so a pass can never silently
                 # omit arms; the evaluation itself remains fail-closed on the

@@ -32,6 +32,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import sys
 import time
 from datetime import UTC, datetime
@@ -76,12 +77,29 @@ CANONICAL_IMAGE_RE_DIGEST_LEN = 64
 
 TAKEOVER_SEEDS: tuple[int, ...] = tuple(range(20264001, 20264011))
 TAKEOVER_HORIZON_S = 345600.0  # 96 h, matching the calibration horizon
+N_REGIONS = 3
 N_PATCHES_PER_REGION = 20
+N_PATCHES_TOTAL = N_REGIONS * N_PATCHES_PER_REGION
 PATCH_LATERAL_M = 60.0e-6
 PATCH_DEPTH_M = 150.0e-6
 HUMAN_MRI_TOTAL_LUMEN_VOLUME_L = 0.203 + 0.198 + 0.160
+# Adult human MRI regional mucosal surface areas (src/layer3/chain.cpp:73-74): 0.300 m^2
+HUMAN_MRI_TOTAL_MUCOSAL_AREA_M2 = 0.087 + 0.098 + 0.115
+# Locked human E. coli sparse microcolony occupancy fraction (PatchTableV2 contract)
+F_ECOLI_DEFAULT_HUMAN = 0.003
+SIMULATED_BIOPSY_AREA_M2 = N_PATCHES_TOTAL * (PATCH_LATERAL_M * PATCH_LATERAL_M)
+# Focal biopsy -> whole-colon upscaling factor (f_ecoli * A_colon / A_sim = 4166.6667)
+WHOLE_COLON_MUCOSA_UPSCALE_FACTOR = (
+    F_ECOLI_DEFAULT_HUMAN * HUMAN_MRI_TOTAL_MUCOSAL_AREA_M2 / SIMULATED_BIOPSY_AREA_M2
+)
+MUCOSA_WHOLE_COLON_REF_CELLS = 1.0e8
 LUMEN_LOG10_CEILING = 7.5
 MUCOSA_FRAC_CEILING = 0.05
+# Explicit non-collapse lower bounds (ADV-048) paired with MUCOSA_FRAC_CEILING:
+#   - whole-colon upscaled terminal mucosal population >= 1.0e5 cells (1e-3 of 1e8; 2% of ceiling)
+#   - raw focal 60-patch terminal census >= 100 cells (~463 cells/mm^2)
+MUCOSA_FRAC_FLOOR = 1.0e-3
+FOCAL_MUCOSA_CELLS_FLOOR = 100.0
 
 
 def build_takeover_config(
@@ -344,17 +362,41 @@ def _download_s3(s3: Any, uri: str, dest: Path) -> bool:
     return True
 
 
-def extract_takeover_metrics(ts_csv: Path) -> dict[str, Any]:
-    """Extract max-over-time lumen density and mucosal fraction from a chain timeseries."""
-    rows = list(csv.DictReader(ts_csv.open(encoding="utf-8")))
-    if not rows:
-        raise ValueError(f"{ts_csv}: empty chain timeseries")
-    # Rows are per-(step, region); aggregate to whole-chain totals per step.
-    lumen_volume_ml = HUMAN_MRI_TOTAL_LUMEN_VOLUME_L * 1000.0
+def compute_mucosa_area_upscale_factor(
+    *,
+    n_patches_total: int = N_PATCHES_TOTAL,
+    patch_lateral_m: float = PATCH_LATERAL_M,
+    host_mucosal_area_m2: float = HUMAN_MRI_TOTAL_MUCOSAL_AREA_M2,
+    f_ecoli: float = F_ECOLI_DEFAULT_HUMAN,
+) -> float:
+    """Return ``f_ecoli * A_colon / A_sim`` mapping focal patch cells to whole-colon scale."""
+    if n_patches_total <= 0:
+        raise ValueError(f"n_patches_total must be > 0, got {n_patches_total}")
+    if not math.isfinite(patch_lateral_m) or patch_lateral_m <= 0.0:
+        raise ValueError(f"patch_lateral_m must be finite and > 0, got {patch_lateral_m!r}")
+    if not math.isfinite(host_mucosal_area_m2) or host_mucosal_area_m2 <= 0.0:
+        raise ValueError(
+            f"host_mucosal_area_m2 must be finite and > 0, got {host_mucosal_area_m2!r}"
+        )
+    if not math.isfinite(f_ecoli) or f_ecoli <= 0.0 or f_ecoli > 1.0:
+        raise ValueError(f"f_ecoli must lie in (0, 1], got {f_ecoli!r}")
+    sim_area_m2 = float(n_patches_total) * (float(patch_lateral_m) ** 2)
+    return float(f_ecoli) * float(host_mucosal_area_m2) / sim_area_m2
+
+
+def _step_sort_key(step_label: str) -> tuple[int, float, str]:
+    try:
+        return (0, float(step_label), step_label)
+    except ValueError:
+        return (1, 0.0, step_label)
+
+
+def _aggregate_chain_steps(rows: list[dict[str, str]]) -> dict[str, dict[str, float]]:
+    """Aggregate per-(step, region) chain timeseries rows to whole-chain totals per step."""
     by_step: dict[str, dict[str, float]] = {}
     for row in rows:
         step = str(row.get("step", ""))
-        acc = by_step.setdefault(step, {"lumen": 0.0, "mucosa": 0.0, "regions": 0.0})
+        acc = by_step.setdefault(step, {"lumen": 0.0, "mucosa": 0.0, "finite_mucosa_rows": 0.0})
         lumen_cells = float(row.get("lumen_cells", "nan") or "nan")
         mucosa_inner = float(row.get("mucosa_inner_cells", "nan") or "nan")
         mucosa_outer = float(row.get("mucosa_outer_cells", "nan") or "nan")
@@ -362,22 +404,124 @@ def extract_takeover_metrics(ts_csv: Path) -> dict[str, Any]:
             acc["lumen"] += lumen_cells
         if math.isfinite(mucosa_inner) and math.isfinite(mucosa_outer):
             acc["mucosa"] += mucosa_inner + mucosa_outer
-        acc["regions"] += 1.0
-    if not by_step:
-        raise ValueError(f"{ts_csv}: no parseable step rows")
-    max_lumen_log10 = 0.0  # zero luminal colonization is floor-level, not a takeover
-    max_mucosa_frac = float("-inf")
-    for acc in by_step.values():
-        if acc["lumen"] > 0.0:
-            max_lumen_log10 = max(max_lumen_log10, math.log10(acc["lumen"] / lumen_volume_ml))
-        max_mucosa_frac = max(max_mucosa_frac, acc["mucosa"] / 1.0e8)
-    if max_mucosa_frac == float("-inf"):
+            acc["finite_mucosa_rows"] += 1.0
+    return by_step
+
+
+def extract_takeover_metrics(
+    ts_csv: Path,
+    *,
+    n_patches_total: int = N_PATCHES_TOTAL,
+    patch_lateral_m: float = PATCH_LATERAL_M,
+    host_mucosal_area_m2: float = HUMAN_MRI_TOTAL_MUCOSAL_AREA_M2,
+    f_ecoli: float = F_ECOLI_DEFAULT_HUMAN,
+) -> dict[str, Any]:
+    """Extract lumen density and area-upscaled whole-colon mucosal metrics from a chain timeseries.
+
+    ``ColonicChain::region_phenotype_census()`` (``src/layer3/chain.cpp:2159-2162``)
+    writes raw unscaled focal patch counts across the simulated biopsy panel
+    (``60`` patches x ``60 um x 60 um = 0.216 mm^2``).  ``mucosa_frac_of_1e8``
+    applies the ``PatchTableV2`` sparse-microcolony area upscaling factor
+    ``f_ecoli * A_colon / A_sim`` before dividing by ``1.0e8`` (ADV-048).
+    """
+    with ts_csv.open(encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    if not rows:
+        raise ValueError(f"{ts_csv}: empty chain timeseries")
+    upscale_factor = compute_mucosa_area_upscale_factor(
+        n_patches_total=n_patches_total,
+        patch_lateral_m=patch_lateral_m,
+        host_mucosal_area_m2=host_mucosal_area_m2,
+        f_ecoli=f_ecoli,
+    )
+    by_step = _aggregate_chain_steps(rows)
+    lumen_volume_ml = HUMAN_MRI_TOTAL_LUMEN_VOLUME_L * 1000.0
+    ordered_steps = sorted(by_step.keys(), key=_step_sort_key)
+    lumen_logs = [
+        math.log10(by_step[s]["lumen"] / lumen_volume_ml)
+        for s in ordered_steps
+        if by_step[s]["lumen"] > 0.0
+    ]
+    mucosa_series = [
+        by_step[s]["mucosa"]
+        for s in ordered_steps
+        if by_step[s]["finite_mucosa_rows"] > 0.0
+    ]
+    if not mucosa_series:
         raise ValueError(f"{ts_csv}: no finite mucosal census rows")
+
+    max_raw = max(mucosa_series)
+    min_raw = min(mucosa_series)
+    term_raw = mucosa_series[-1]
+    upscaled_max = max_raw * upscale_factor
     return {
-        "lumen_log10_cfu_ml": max_lumen_log10,
-        "mucosa_frac_of_1e8": max_mucosa_frac,
+        "lumen_log10_cfu_ml": max(lumen_logs, default=0.0),
+        "mucosa_frac_of_1e8": upscaled_max / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "terminal_mucosa_frac_of_1e8": (term_raw * upscale_factor) / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "min_mucosa_frac_of_1e8": (min_raw * upscale_factor) / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "raw_focal_mucosa_cells_max": max_raw,
+        "raw_focal_mucosa_cells_min": min_raw,
+        "terminal_raw_focal_mucosa_cells": term_raw,
+        "raw_focal_mucosa_frac_of_1e8": max_raw / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "upscaled_whole_colon_mucosa_cells_max": upscaled_max,
+        "mucosa_area_upscale_factor": upscale_factor,
         "n_timeseries_rows": len(rows),
     }
+
+
+def evaluate_takeover_record(
+    metrics: dict[str, Any],
+    *,
+    lumen_ceiling: float = LUMEN_LOG10_CEILING,
+    mucosa_ceiling: float = MUCOSA_FRAC_CEILING,
+    mucosa_floor: float = MUCOSA_FRAC_FLOOR,
+    focal_cells_floor: float = FOCAL_MUCOSA_CELLS_FLOOR,
+) -> dict[str, Any]:
+    """Evaluate both supercritical takeover ceiling and mucosal non-collapse floor."""
+    reasons: list[str] = []
+    lumen_val = float(metrics.get("lumen_log10_cfu_ml", float("nan")))
+    mucosa_max = float(metrics.get("mucosa_frac_of_1e8", float("nan")))
+    mucosa_term = float(
+        metrics.get("terminal_mucosa_frac_of_1e8", metrics.get("mucosa_frac_of_1e8", float("nan")))
+    )
+    raw_focal_term = metrics.get("terminal_raw_focal_mucosa_cells")
+
+    takeover = False
+    if not math.isfinite(lumen_val) or lumen_val >= lumen_ceiling:
+        takeover = True
+        reasons.append(f"lumen_log10_cfu_ml={lumen_val!r} >= ceiling {lumen_ceiling}")
+    if not math.isfinite(mucosa_max) or mucosa_max > mucosa_ceiling:
+        takeover = True
+        reasons.append(f"mucosa_frac_of_1e8={mucosa_max!r} > ceiling {mucosa_ceiling}")
+
+    collapse = False
+    if not math.isfinite(mucosa_term) or mucosa_term < mucosa_floor:
+        collapse = True
+        reasons.append(
+            f"terminal_mucosa_frac_of_1e8={mucosa_term!r} < non-collapse floor {mucosa_floor}"
+        )
+    if raw_focal_term is not None:
+        focal_val = float(raw_focal_term)
+        if not math.isfinite(focal_val) or focal_val < focal_cells_floor:
+            collapse = True
+            reasons.append(
+                f"terminal_raw_focal_mucosa_cells={focal_val!r} < floor {focal_cells_floor}"
+            )
+
+    return {
+        "supercritical_takeover": bool(takeover),
+        "mucosal_collapse": bool(collapse),
+        "passed": (not takeover) and (not collapse),
+        "gate_reasons": reasons,
+    }
+
+
+def _validate_patch_table_sha256(raw: Any) -> str:
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", raw.strip()):
+        raise ValueError(
+            f"launch record carries missing or invalid patch_table_v2.sha256: {raw!r}"
+        )
+    return raw.strip().lower()
 
 
 def cmd_collect(args: argparse.Namespace) -> int:
@@ -389,6 +533,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
     parent = str(record.get("parent_job_id", ""))
     if not parent:
         raise ValueError("launch record carries no parent_job_id (dry-run?)")
+    pt_block = record.get("patch_table_v2")
+    executed_table_sha = _validate_patch_table_sha256(
+        pt_block.get("sha256") if isinstance(pt_block, dict) else None
+    )
+    executed_table_s3_uri = pt_block.get("s3_uri") if isinstance(pt_block, dict) else None
 
     ids = list_array_children(batch, parent)
     described = describe_jobs(batch, ids)
@@ -426,31 +575,53 @@ def cmd_collect(args: argparse.Namespace) -> int:
         except ValueError as exc:
             failures.append(f"{arm_id}: {exc}")
             continue
-        takeover = (
-            metrics["lumen_log10_cfu_ml"] >= LUMEN_LOG10_CEILING
-            or metrics["mucosa_frac_of_1e8"] > MUCOSA_FRAC_CEILING
-        )
+        gate_eval = evaluate_takeover_record(metrics)
+        if gate_eval["supercritical_takeover"]:
+            failures.append(f"{arm_id}: supercritical takeover ({'; '.join(gate_eval['gate_reasons'])})")
+        if gate_eval["mucosal_collapse"]:
+            failures.append(f"{arm_id}: mucosal collapse ({'; '.join(gate_eval['gate_reasons'])})")
         records.append({
             "seed": seed,
             "arm_id": arm_id,
-            "supercritical_takeover": bool(takeover),
+            "patch_table_sha256": executed_table_sha,
+            "supercritical_takeover": gate_eval["supercritical_takeover"],
+            "mucosal_collapse": gate_eval["mucosal_collapse"],
             **metrics,
         })
 
+    n_takeovers = sum(1 for r in records if r["supercritical_takeover"])
+    n_collapses = sum(1 for r in records if r["mucosal_collapse"])
     ledger = {
         "schema": f"{SCHEMA_VERSION}_collection",
         "collected_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "parent_job_id": parent,
         "execution_sha": record.get("execution_sha"),
+        "patch_table_sha256": executed_table_sha,
+        "patch_table_v2": {
+            "s3_uri": executed_table_s3_uri,
+            "sha256": executed_table_sha,
+        },
         "n_succeeded": len(records),
         "n_failures": len(failures),
+        "n_supercritical_takeovers": n_takeovers,
+        "n_mucosal_collapses": n_collapses,
         "failures": failures,
         "ceilings": {
             "lumen_log10_cfu_ml": LUMEN_LOG10_CEILING,
             "mucosa_frac_of_1e8": MUCOSA_FRAC_CEILING,
         },
+        "floors": {
+            "mucosa_frac_of_1e8": MUCOSA_FRAC_FLOOR,
+            "focal_mucosa_cells": FOCAL_MUCOSA_CELLS_FLOOR,
+        },
+        "mucosa_area_upscale_factor": WHOLE_COLON_MUCOSA_UPSCALE_FACTOR,
         "records": records,
-        "overall_pass": len(failures) == 0 and len(records) >= 10,
+        "overall_pass": (
+            len(failures) == 0
+            and len(records) >= 10
+            and n_takeovers == 0
+            and n_collapses == 0
+        ),
     }
     write_text_file(
         Path(args.ledger),
@@ -462,7 +633,17 @@ def cmd_collect(args: argparse.Namespace) -> int:
         json.dumps(records, indent=2, sort_keys=True, allow_nan=False) + "\n",
         allow_external=True,
     )
-    print(json.dumps({"succeeded": len(records), "failures": len(failures), "takeovers": sum(1 for r in records if r["supercritical_takeover"])}))
+    print(
+        json.dumps(
+            {
+                "succeeded": len(records),
+                "failures": len(failures),
+                "takeovers": n_takeovers,
+                "mucosal_collapses": n_collapses,
+                "patch_table_sha256": executed_table_sha,
+            }
+        )
+    )
     return 0
 
 
