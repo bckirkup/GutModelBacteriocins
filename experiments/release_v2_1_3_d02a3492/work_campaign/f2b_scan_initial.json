@@ -1,0 +1,346 @@
+{
+  "created_at_utc": "2027-01-01T20:33:46Z",
+  "launch_id": "release-v2.1.3-d02a3492",
+  "schema": "cycle8_batch_scan.v1",
+  "sub_waves": {
+    "F2b_uniform_z_control": {
+      "array_size": 40,
+      "child_count": 40,
+      "jobs": [
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 0,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:0",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 1,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:1",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 2,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:2",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 3,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:3",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 4,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:4",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 5,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:5",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 6,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:6",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 7,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:7",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 8,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:8",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 9,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:9",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 10,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:10",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 11,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:11",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 12,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:12",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 13,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:13",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 14,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:14",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 15,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:15",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 16,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:16",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 17,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:17",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 18,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:18",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 19,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:19",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 20,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:20",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 21,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:21",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 22,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:22",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 23,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:23",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 24,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:24",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 25,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:25",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 26,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:26",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 27,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:27",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 28,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:28",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 29,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:29",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 30,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:30",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 31,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:31",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 32,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:32",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 33,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:33",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 34,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:34",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 35,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:35",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 36,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:36",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 37,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:37",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 38,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:38",
+          "status": "RUNNABLE",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 39,
+          "job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f:39",
+          "status": "RUNNABLE",
+          "status_reason": null
+        }
+      ],
+      "parent_job_id": "aba572e4-d779-48ac-a58b-8889236e1e6f",
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 40,
+        "RUNNING": 0,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 0
+      }
+    }
+  },
+  "terminal_failure_count": 0,
+  "terminal_failures": [],
+  "wave": "f2"
+}
