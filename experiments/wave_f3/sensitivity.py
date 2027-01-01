@@ -75,8 +75,17 @@ class UncertaintyParamSpec:
 
 def build_wave_f3_uncertainty_specs(
     provenance: CalibrationProvenance,
+    *,
+    include_lysogen_hazard: bool = False,
 ) -> list[UncertaintyParamSpec]:
-    """Build Wave F3 uncertainty parameter specs from PatchTableV2 SEs, T_unit CI & frozen bounds."""
+    """Build Wave F3 uncertainty parameter specs from PatchTableV2 SEs, T_unit CI & frozen bounds.
+
+    Non-lysogenic ``F3c`` arms set ``is_lysogen = False`` on all strains, so
+    ``prophage_inducible_hazard_per_s`` has zero causal effect (dead knob with
+    ``PRCC = 0``) and is excluded by default (12 active Layer-3 parameters).
+    Pass ``include_lysogen_hazard=True`` only when building a dedicated lysogenic
+    (``is_lysogen = True``) sensitivity design.
+    """
     k_se = max(0.01, float(provenance.patch_knot_rel_se.get("k_micro_per_mm2", 0.06)))
     mu_se = max(0.01, float(provenance.patch_knot_rel_se.get("mu_gross_per_s", 0.05)))
     supply_se = max(k_se, mu_se)
@@ -193,7 +202,7 @@ def build_wave_f3_uncertainty_specs(
     nominal_hazard = float(provenance.prophage_inducible_hazard_per_s)
     components = dict(provenance.prophage_hazard_components)
     ci = components.get("h_nuclease_1pM_bootstrap_ci95") or {}
-    if nominal_hazard > 0.0 and ci:
+    if include_lysogen_hazard and nominal_hazard > 0.0 and ci:
         background = float(components.get("h_spont_per_s", 0.0)) + float(
             components.get("h_ros_per_s", 0.0)
         )

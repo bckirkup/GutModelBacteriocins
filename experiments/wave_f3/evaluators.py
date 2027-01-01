@@ -28,7 +28,7 @@ from typing import Any
 
 import numpy as np
 from scipy.stats import beta as beta_dist
-from scipy.stats import norm, ttest_rel, wilcoxon
+from scipy.stats import norm, t as student_t, ttest_rel, wilcoxon
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -39,6 +39,12 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
 
 from campaign_numerics import validate_campaign_numerics
 from gut_ibm_tools.forward_ops.capabilities import build_forward_ops_capability_summary
+from gut_ibm_tools.forward_ops.detection import apply_sequencing_relative_abundance_lod
+from gut_ibm_tools.pellet_observation import (
+    PelletAssayConfig,
+    analytical_detection_probability,
+    censor_pellet_sample,
+)
 from gut_ibm_tools.forward_ops.hierarchy import (
     HierarchySpec,
     apply_amplicon_sequencing_to_hierarchy,
@@ -72,14 +78,22 @@ from wave_f3 import (
     EXIT_GATE_MIN_NULL_WINS,
     EXIT_GATE_MIN_SCORED_TARGETS,
     EXIT_GATE_TOTAL_TARGETS,
+    F3D_PAIRED_SEEDS_PER_CELL,
+    F3D_TOST_MARGIN_LOG10,
+    LEDGER_CONSERVATION_MAX_REL_ERR,
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
+    PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    WAVE_F3D_SUB_WAVES,
     WAVE_F3_SUB_WAVES,
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
     DIAGNOSTIC_UNCOUPLED_BENCHMARKS,
     ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
+    F3D_ALL_CELL_IDS,
+    F3D_HUMAN_CELL_ORDER,
+    F3D_MURINE_CELL_ORDER,
     TRAIN_CALIBRATION_BENCHMARKS,
     UPSTREAM_QUARANTINED_TRAIN_BENCHMARKS,
     WaveF3ArmSpec,
@@ -330,6 +344,221 @@ def compare_mechanistic_vs_demographic_null(
     }
 
 
+
+# ---------------------------------------------------------------------------
+# Fail-closed pairwise trajectory-uniqueness guard (distinct seeds)
+# ---------------------------------------------------------------------------
+
+
+def assert_pairwise_trajectory_uniqueness(
+    trajectories: Mapping[Any, Sequence[float] | np.ndarray | float]
+    | Sequence[tuple[Any, Sequence[float] | np.ndarray | float]],
+    *,
+    tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    label: str = "trajectories",
+) -> dict[str, Any]:
+    """Fail closed unless every distinct-seed pair satisfies ``|x_i - x_j| > tol``.
+
+    Accepts scalar endpoints or 1-D/N-D trajectory arrays keyed by distinct seed
+    or arm identifier. Evaluates ``min_{i < j} max_t |x_i(t) - x_j(t)| > tol``
+    (which reduces to ``min_{i < j} |x_i - x_j| > tol`` for scalar trajectories)
+    and raises ``ValueError`` if any two distinct seeds collide within ``tol``.
+    """
+    if not math.isfinite(tol) or tol < 0.0:
+        raise ValueError(f"{label}: uniqueness tolerance must be finite and >= 0; got {tol!r}")
+
+    items = (
+        list(trajectories.items())
+        if isinstance(trajectories, Mapping)
+        else list(trajectories)
+    )
+    if len(items) < 2:
+        raise ValueError(
+            f"{label}: at least 2 distinct-seed trajectories are required for pairwise uniqueness; got {len(items)}"
+        )
+
+    keys: list[str] = []
+    arrays: list[np.ndarray] = []
+    seen_keys: set[str] = set()
+    ref_shape: tuple[int, ...] | None = None
+    for raw_key, raw_vec in items:
+        key_str = str(raw_key)
+        if key_str in seen_keys:
+            raise ValueError(f"{label}: duplicate seed/trajectory key {key_str!r}")
+        seen_keys.add(key_str)
+        arr = np.asarray(raw_vec, dtype=np.float64)
+        if arr.size == 0 or not np.all(np.isfinite(arr)):
+            raise ValueError(f"{label}: trajectory {key_str!r} must be non-empty and finite")
+        flat = arr.ravel()
+        if ref_shape is None:
+            ref_shape = flat.shape
+        elif flat.shape != ref_shape:
+            raise ValueError(
+                f"{label}: trajectory {key_str!r} length {flat.shape[0]} != expected {ref_shape[0]}"
+            )
+        keys.append(key_str)
+        arrays.append(flat)
+
+    min_linf = math.inf
+    min_l2 = math.inf
+    closest_pair: tuple[str, str] | None = None
+    n_pairs = 0
+    for i in range(len(arrays)):
+        for j in range(i + 1, len(arrays)):
+            diff = np.abs(arrays[i] - arrays[j])
+            d_linf = float(np.max(diff))
+            d_l2 = float(np.linalg.norm(diff))
+            n_pairs += 1
+            if d_linf < min_linf:
+                min_linf = d_linf
+                closest_pair = (keys[i], keys[j])
+            if d_l2 < min_l2:
+                min_l2 = d_l2
+
+    if not math.isfinite(min_linf) or min_linf <= tol:
+        raise ValueError(
+            f"{label}: pairwise trajectory-uniqueness guard failed — closest distinct-seed pair "
+            f"{closest_pair!r} has max |x_i - x_j| = {min_linf:.3e} <= {tol:.3e}"
+        )
+
+    return {
+        "passed": True,
+        "label": label,
+        "n_trajectories": len(arrays),
+        "n_pairs": n_pairs,
+        "min_pairwise_max_abs_diff": min_linf,
+        "min_pairwise_l2_diff": min_l2,
+        "closest_pair": list(closest_pair) if closest_pair is not None else [],
+        "tolerance": float(tol),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Finite-pick binomial 1%-LOD & 1-cell/sliver left-censoring operators
+# ---------------------------------------------------------------------------
+
+
+def apply_one_cell_per_sliver_left_censoring(
+    cell_counts: Sequence[float] | np.ndarray,
+    *,
+    min_cells_per_sliver: float = 1.0,
+    sliver_volume_ml: float | None = None,
+    censor_fill_value: float = 0.0,
+) -> dict[str, Any]:
+    """Apply explicit 1-cell/sliver left-censoring to continuous or discrete sliver cell counts.
+
+    Counts strictly below ``min_cells_per_sliver`` (default ``1.0`` cell/sliver)
+    are left-censored to ``censor_fill_value`` (default ``0.0``), preserving the
+    distinction between true absence (``raw == 0``) and positive sub-threshold
+    left-censored sliver abundances (``0 < raw < min_cells_per_sliver``).
+    """
+    if not math.isfinite(min_cells_per_sliver) or min_cells_per_sliver <= 0.0:
+        raise ValueError(f"min_cells_per_sliver must be finite and > 0; got {min_cells_per_sliver!r}")
+    if not math.isfinite(censor_fill_value) or censor_fill_value < 0.0:
+        raise ValueError(f"censor_fill_value must be finite and >= 0; got {censor_fill_value!r}")
+    if sliver_volume_ml is not None and (not math.isfinite(sliver_volume_ml) or sliver_volume_ml <= 0.0):
+        raise ValueError(f"sliver_volume_ml must be finite and > 0; got {sliver_volume_ml!r}")
+
+    raw = np.asarray(cell_counts, dtype=np.float64)
+    if raw.size == 0 or not np.all(np.isfinite(raw)) or np.any(raw < 0.0):
+        raise ValueError("cell_counts must be non-empty, finite, and non-negative")
+
+    detected_mask = raw >= min_cells_per_sliver
+    below_lod_mask = ~detected_mask
+    left_censored_mask = (raw > 0.0) & below_lod_mask
+    observed = np.where(detected_mask, raw, censor_fill_value)
+
+    out: dict[str, Any] = {
+        "operator": "one_cell_per_sliver_left_censoring",
+        "censoring_threshold_cells_per_sliver": float(min_cells_per_sliver),
+        "censor_fill_value": float(censor_fill_value),
+        "n_slivers": int(raw.size),
+        "n_detected": int(np.sum(detected_mask)),
+        "n_below_lod": int(np.sum(below_lod_mask)),
+        "n_left_censored": int(np.sum(left_censored_mask)),
+        "left_censored_fraction": float(np.mean(left_censored_mask)),
+        "raw_counts": raw.tolist(),
+        "observed_counts": observed.tolist(),
+        "detected_mask": detected_mask.tolist(),
+        "left_censored_mask": left_censored_mask.tolist(),
+        "below_lod_mask": below_lod_mask.tolist(),
+    }
+    if sliver_volume_ml is not None:
+        out["sliver_volume_ml"] = float(sliver_volume_ml)
+        out["concentration_lod_cells_per_ml"] = float(min_cells_per_sliver / sliver_volume_ml)
+    return out
+
+
+def apply_finite_pick_binomial_lod(
+    true_fractions: Sequence[float] | np.ndarray,
+    *,
+    n_picks: int = 36,
+    lod_fraction: float = 0.01,
+    min_positive_picks: int = 1,
+    seed: int = 20280301,
+) -> dict[str, Any]:
+    """Apply finite-pick binomial sampling plus 1%-LOD censoring via existing forward_ops helpers.
+
+    Reuses ``gut_ibm_tools.pellet_observation.analytical_detection_probability`` and
+    ``gut_ibm_tools.forward_ops.detection.apply_sequencing_relative_abundance_lod``.
+    """
+    if n_picks < 1:
+        raise ValueError(f"n_picks must be >= 1; got {n_picks}")
+    if not (0.0 <= lod_fraction < 1.0):
+        raise ValueError(f"lod_fraction must lie in [0, 1); got {lod_fraction!r}")
+    if min_positive_picks < 1 or min_positive_picks > n_picks:
+        raise ValueError(
+            f"min_positive_picks must lie in [1, {n_picks}]; got {min_positive_picks}"
+        )
+
+    p = np.asarray(true_fractions, dtype=np.float64).ravel()
+    if p.size == 0 or not np.all(np.isfinite(p)) or np.any(p < 0.0) or np.any(p > 1.0):
+        raise ValueError("true_fractions must be non-empty, finite, and within [0, 1]")
+
+    # Minimum picks needed to satisfy BOTH min_positive_picks and observed fraction >= lod_fraction
+    min_picks_for_lod = max(min_positive_picks, int(math.ceil(lod_fraction * float(n_picks) - 1.0e-12)))
+    min_picks_for_lod = min(n_picks, max(1, min_picks_for_lod))
+    det_probs = analytical_detection_probability(
+        p, n_draws=n_picks, min_positive_draws=min_picks_for_lod
+    )
+
+    rng = np.random.default_rng(seed)
+    sampled_picks = rng.binomial(n_picks, p).astype(np.int64)
+    sampled_fracs = sampled_picks.astype(np.float64) / float(n_picks)
+    seq_outcome = apply_sequencing_relative_abundance_lod(
+        sampled_fracs,
+        lod_fraction=lod_fraction,
+        renormalize=False,
+    )
+    detected_mask = (sampled_picks >= min_positive_picks) & seq_outcome.detected_mask
+    observed_fracs = np.where(detected_mask, seq_outcome.observed_values, 0.0)
+    false_extinction_mask = (p > 0.0) & (~detected_mask)
+    n_det = int(np.sum(detected_mask))
+
+    return {
+        "operator": "finite_pick_binomial_lod",
+        "forward_ops_reused": [
+            "gut_ibm_tools.pellet_observation.analytical_detection_probability",
+            "gut_ibm_tools.forward_ops.detection.apply_sequencing_relative_abundance_lod",
+        ],
+        "n_samples": int(p.size),
+        "n_picks": int(n_picks),
+        "lod_fraction": float(lod_fraction),
+        "min_positive_picks": int(min_positive_picks),
+        "min_picks_for_lod": int(min_picks_for_lod),
+        "true_fractions": p.tolist(),
+        "analytical_detection_prob": det_probs.tolist(),
+        "expected_detection_rate": float(np.mean(det_probs)),
+        "sampled_positive_picks": sampled_picks.tolist(),
+        "observed_fractions": observed_fracs.tolist(),
+        "detected_mask": detected_mask.tolist(),
+        "false_extinction_mask": false_extinction_mask.tolist(),
+        "n_detected": n_det,
+        "n_false_extinctions": int(np.sum(false_extinction_mask)),
+        "observed_detection_wilson": wilson_score_interval(n_det, int(p.size)),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Pillar evaluators wired into PR-C2 forward_ops
 # ---------------------------------------------------------------------------
@@ -355,7 +584,7 @@ def evaluate_pillar2_mucus(
         ratio = float(np.mean(conv["superficial_to_deep_ratio"].value))
         deep_pct = float(np.mean(conv["deep_relative_abundance_percent"].value))
         sup_pct = float(np.mean(conv["superficial_relative_abundance_percent"].value))
-        results["MUC-16S-05"] = {
+        muc05_entry: dict[str, Any] = {
             "partition": BENCHMARK_PARTITION_SPECS["MUC-16S-05"]["partition"],
             "deep_relative_abundance_percent": deep_pct,
             "superficial_relative_abundance_percent": sup_pct,
@@ -363,6 +592,15 @@ def evaluate_pillar2_mucus(
             "scored_valid": bool(math.isfinite(ratio) and ratio > 1.0),
             "forward_operator": "convert_depth_resolved_mucus_16s",
         }
+        if "sliver_cell_counts" in rec:
+            muc05_entry["one_cell_per_sliver_left_censoring"] = (
+                apply_one_cell_per_sliver_left_censoring(
+                    rec["sliver_cell_counts"],
+                    min_cells_per_sliver=float(rec.get("min_cells_per_sliver", 1.0)),
+                    sliver_volume_ml=rec.get("sliver_volume_ml"),
+                )
+            )
+        results["MUC-16S-05"] = muc05_entry
 
     for bench_id in ("MUC-QPCR-02", "MUC-QPCR-03"):
         if bench_id not in pillar2_inputs:
@@ -736,6 +974,13 @@ def _evaluate_col07_transparent(
     wilson = wilson_score_interval(persisted, n_cohorts)
     clopper = clopper_pearson_interval(persisted, n_cohorts)
     logit_ci = logit_bootstrap_ci(day84_c_fracs, n_bootstrap=n_bootstrap, seed=seed)
+    n_colony_picks = int(rec.get("n_colony_picks", 36))
+    finite_pick_lod = apply_finite_pick_binomial_lod(
+        day84_c_fracs,
+        n_picks=n_colony_picks,
+        lod_fraction=threshold,
+        seed=seed,
+    )
 
     spec = BENCHMARK_PARTITION_SPECS["COL-07"]
     eligible = bool(
@@ -769,6 +1014,7 @@ def _evaluate_col07_transparent(
         "persistence_rate_wilson": wilson,
         "persistence_rate_clopper_pearson": clopper,
         "day84_c_fraction_logit_bootstrap": logit_ci,
+        "finite_pick_binomial_lod": finite_pick_lod,
         "colb_negative_control_status": EXCLUDED_LITERATURE["WS2A-ColB-FepA"],
         "transparent_failure_disclosure": bool(persisted == 0),
         "transparent_cohousing_disclosure": disclosure,
@@ -795,6 +1041,32 @@ def _evaluate_col07_transparent(
                 )
         out["mean_pairwise_jsd_7_84d_bits_per_cage"] = pairwise_jsd_bits
         out["mean_pairwise_jsd_7_84d_bits_mean"] = float(np.mean(pairwise_jsd_bits))
+    if "day84_csr_cell_counts" in rec:
+        pellet_cfg = PelletAssayConfig(
+            n_draws=n_colony_picks,
+            lod_fraction=threshold,
+            hosts_per_cage=max(1, n_hosts_per_cage),
+        )
+        pellet_rng = np.random.default_rng(seed + 17)
+        censored_cages = [
+            censor_pellet_sample(counts, config=pellet_cfg, rng=pellet_rng)
+            for counts in rec["day84_csr_cell_counts"]
+        ]
+        out["pellet_multinomial_censoring"] = {
+            "n_cages": len(censored_cages),
+            "n_draws": n_colony_picks,
+            "lod_fraction": threshold,
+            "c_detected_count": int(sum(1 for c in censored_cages if bool(c["detected_mask"][0]))),
+            "c_false_extinction_count": int(
+                sum(1 for c in censored_cages if bool(c["false_extinction_mask"][0]))
+            ),
+        }
+    if "sliver_cell_counts" in rec:
+        out["one_cell_per_sliver_left_censoring"] = apply_one_cell_per_sliver_left_censoring(
+            rec["sliver_cell_counts"],
+            min_cells_per_sliver=float(rec.get("min_cells_per_sliver", 1.0)),
+            sliver_volume_ml=rec.get("sliver_volume_ml"),
+        )
     return out
 
 
@@ -852,6 +1124,18 @@ def evaluate_pillar4_longitudinal_and_kin(
             )
             successes = int(np.sum(props >= float(rec.get("persistence_threshold", 0.05))))
             entry["persistence_wilson"] = wilson_score_interval(successes, int(props.size))
+            entry["finite_pick_binomial_lod"] = apply_finite_pick_binomial_lod(
+                props,
+                n_picks=int(rec.get("n_colony_picks", 100)),
+                lod_fraction=float(rec.get("lod_fraction", 0.01)),
+                seed=seed,
+            )
+        if "sliver_cell_counts" in rec:
+            entry["one_cell_per_sliver_left_censoring"] = apply_one_cell_per_sliver_left_censoring(
+                rec["sliver_cell_counts"],
+                min_cells_per_sliver=float(rec.get("min_cells_per_sliver", 1.0)),
+                sliver_volume_ml=rec.get("sliver_volume_ml"),
+            )
         entry["scored_valid"] = bool(
             "stool_export" in entry or "proportion_logit_bootstrap" in entry
         )
@@ -917,21 +1201,61 @@ def evaluate_pillar4_longitudinal_and_kin(
 def evaluate_purge_protocol(
     purge_inputs: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """Evaluate lumen-only vs. coordinated mucosal flush purge recovery with bounded [0, 1] CIs."""
+    """Evaluate lumen-only, coordinated mucosal flush, and mechanical-only purge control arms."""
     results: dict[str, Any] = {}
     partition = BENCHMARK_PARTITION_SPECS["PurgeProtocol"]["partition"]
-    for arm_key in ("lumen_only", "coordinated_mucosal_flush", "PURGE-LUMEN-ONLY", "PURGE-MUCOSAL-FLUSH"):
+    arm_keys = (
+        "lumen_only",
+        "coordinated_mucosal_flush",
+        "mechanical_only_purge_control",
+        "PURGE-LUMEN-ONLY",
+        "PURGE-MUCOSAL-FLUSH",
+        "PURGE-MECHANICAL-ONLY-CONTROL",
+    )
+    for arm_key in arm_keys:
         if arm_key not in purge_inputs:
             continue
         rec = purge_inputs[arm_key]
         rebound = np.asarray(rec["rebound_indicators"], dtype=int)
         n = int(rebound.size)
         k = int(np.sum(rebound > 0))
-        results[arm_key] = {
+        entry: dict[str, Any] = {
             "partition": partition,
             "rebound_wilson": wilson_score_interval(k, n),
             "rebound_clopper_pearson": clopper_pearson_interval(k, n),
             "scored_valid": bool(n > 0),
+        }
+        if "mechanical" in arm_key.lower():
+            entry["control_role"] = "mechanical_only_purge_negative_control"
+            entry["eligible_for_exit_gate"] = False
+        if "sliver_cell_counts" in rec:
+            entry["one_cell_per_sliver_left_censoring"] = apply_one_cell_per_sliver_left_censoring(
+                rec["sliver_cell_counts"],
+                min_cells_per_sliver=float(rec.get("min_cells_per_sliver", 1.0)),
+                sliver_volume_ml=rec.get("sliver_volume_ml"),
+            )
+        results[arm_key] = entry
+
+    coord_key = (
+        "coordinated_mucosal_flush"
+        if "coordinated_mucosal_flush" in results
+        else ("PURGE-MUCOSAL-FLUSH" if "PURGE-MUCOSAL-FLUSH" in results else None)
+    )
+    ctrl_key = (
+        "mechanical_only_purge_control"
+        if "mechanical_only_purge_control" in results
+        else ("PURGE-MECHANICAL-ONLY-CONTROL" if "PURGE-MECHANICAL-ONLY-CONTROL" in results else None)
+    )
+    if coord_key is not None and ctrl_key is not None:
+        coord_est = float(results[coord_key]["rebound_wilson"]["estimate"])
+        ctrl_est = float(results[ctrl_key]["rebound_wilson"]["estimate"])
+        results["coordinated_vs_mechanical_control"] = {
+            "partition": "negative_control_diagnostic",
+            "eligible_for_exit_gate": False,
+            "coordinated_rebound_rate": coord_est,
+            "mechanical_control_rebound_rate": ctrl_est,
+            "rebound_rate_delta_coord_minus_ctrl": coord_est - ctrl_est,
+            "scored_valid": True,
         }
     return results
 
@@ -969,6 +1293,14 @@ def evaluate_wave_f3_suite(
                 )
     if arm_specs is not None:
         assert_no_per_benchmark_overrides(arm_specs)
+
+    trajectory_uniqueness_audit: dict[str, Any] = {}
+    for group_name, group_trajs in suite_inputs.get("seed_trajectories", {}).items():
+        trajectory_uniqueness_audit[str(group_name)] = assert_pairwise_trajectory_uniqueness(
+            group_trajs,
+            tol=PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+            label=f"wave_f3:{group_name}",
+        )
 
     p2 = evaluate_pillar2_mucus(suite_inputs.get("pillar2", {}))
     p3 = evaluate_pillar3_hosts(suite_inputs.get("pillar3", {}))
@@ -1082,6 +1414,7 @@ def evaluate_wave_f3_suite(
         "pillar4_longitudinal_and_kin": p4,
         "purge_protocol": purge,
         "paired_demographic_null_comparisons": null_comparisons,
+        "trajectory_uniqueness_audit": trajectory_uniqueness_audit,
         "proportion_ci_audit": {
             "n_intervals_audited": len(ci_checks),
             "n_outside_unit_interval": 0,
@@ -1191,22 +1524,84 @@ def _load_and_validate_arm_prelaunch(
     )
 
 
+def _validate_sub_wave_structural_contracts(
+    arm_specs: Sequence[WaveF3ArmSpec],
+    sub_wave: str,
+    manifest: Mapping[str, Any],
+) -> None:
+    """Verify PR-D structural invariants across F3b_purge_controls, F3c, and F3d."""
+    expected_biosafety = dict(BIOSAFETY_SCOPE_BOUNDARIES)
+    f3d_cells = (manifest.get("f3d_campaign_summary") or {}).get("cells") or {}
+
+    for spec in arm_specs:
+        cfg = spec.config
+        arm_id = spec.arm_id
+        if cfg.get("_prophage_biosafety_scope_boundaries") != expected_biosafety:
+            raise ValueError(
+                f"Arm {arm_id} biosafety scope boundaries must equal canonical 4-key contract"
+            )
+        strains_list = cfg.get("initial_strains", [])
+        any_lysogen = any(bool(s.get("is_lysogen", False)) for s in strains_list)
+        if sub_wave == "F3c_global_sensitivity":
+            lhs_params = spec.metadata.get("lhs_parameters") or spec.metadata.get("lhs_draw") or {}
+            if not any_lysogen and "prophage_inducible_hazard_per_s" in lhs_params:
+                raise ValueError(
+                    f"Non-lysogenic F3c arm {arm_id} perturbs dead knob 'prophage_inducible_hazard_per_s'"
+                )
+        elif sub_wave == "F3b_purge_controls":
+            if spec.model_variant != "purge_protocol_control":
+                raise ValueError(
+                    f"Arm {arm_id} in F3b_purge_controls must have model_variant='purge_protocol_control'"
+                )
+            purge_cfg = cfg.get("layer3", {}).get("purge") or {}
+            if purge_cfg.get("protocol") != "coordinated_mucosal_flush":
+                raise ValueError(
+                    f"Arm {arm_id} mechanical purge control must use protocol='coordinated_mucosal_flush'"
+                )
+            f_post = float(purge_cfg.get("f_ecoli_post_purge", 1.0))
+            if f_post > 0.0:
+                raise ValueError(
+                    f"Arm {arm_id} mechanical-only purge control must hold f_ecoli_post_purge <= 0 (got {f_post!r})"
+                )
+        elif sub_wave in WAVE_F3D_SUB_WAVES:
+            if spec.model_variant != "lysogen_hazard_sweep":
+                raise ValueError(
+                    f"Arm {arm_id} in {sub_wave} must have model_variant='lysogen_hazard_sweep'"
+                )
+            target_strains = [s for s in strains_list if int(s.get("type", -1)) == 1]
+            if not target_strains or not all(bool(s.get("is_lysogen", False)) for s in target_strains):
+                raise ValueError(
+                    f"Arm {arm_id} in {sub_wave} must set is_lysogen=true on target strain (type==1)"
+                )
+            cell_id = str(spec.metadata.get("f3d_cell_id", ""))
+            if cell_id not in f3d_cells:
+                raise ValueError(f"Arm {arm_id} references unknown F3d cell_id {cell_id!r}")
+            expected_h = float(f3d_cells[cell_id]["hazard_per_s"])
+            actual_h = float(cfg["layer3"].get("prophage_inducible_hazard_per_s", math.nan))
+            if not math.isclose(actual_h, expected_h, rel_tol=1.0e-9, abs_tol=1.0e-18):
+                raise ValueError(
+                    f"Arm {arm_id} ({cell_id}) hazard {actual_h!r} != expected {expected_h!r}"
+                )
+            handoff = cfg.get("_prophage_hazard_handoff_provenance") or {}
+            if handoff.get("f3d_cell_id") != cell_id:
+                raise ValueError(f"Arm {arm_id} provenance f3d_cell_id mismatch")
+            if not handoff.get("f4b_artifact_sha256") or not handoff.get("f4a_artifact_sha256"):
+                raise ValueError(f"Arm {arm_id} missing locked F4b/F4a artifact SHA-256 provenance")
+
+
 def _validate_prophage_handoff_propagation(
     arm_specs: Sequence[WaveF3ArmSpec],
     sub_wave: str,
     provenance: Mapping[str, Any],
+    *,
+    manifest: Mapping[str, Any] | None = None,
 ) -> None:
-    """Verify the locked F4b scalar/components and biosafety boundary in every arm config."""
+    """Verify the locked F4b/F4a scalar/components and biosafety boundary in every arm config."""
     nominal = float(provenance.get("prophage_inducible_hazard_per_s", math.nan))
     components = dict(provenance.get("prophage_hazard_components") or {})
-    ci = dict(components.get("h_nuclease_1pM_bootstrap_ci95") or {})
-    background = float(components.get("h_spont_per_s", 0.0)) + float(
-        components.get("h_ros_per_s", 0.0)
-    )
-    sensitivity_low = background + float(ci.get("ci_low", math.nan))
-    sensitivity_high = background + float(ci.get("ci_high", math.nan))
-    expected_biosafety = dict(provenance.get("prophage_biosafety_scope_boundaries") or {})
+    expected_biosafety = dict(BIOSAFETY_SCOPE_BOUNDARIES)
     expected_sha = provenance.get("prophage_artifact_sha256")
+    f3d_cells = ((manifest or {}).get("f3d_campaign_summary") or {}).get("cells") or {}
 
     for spec in arm_specs:
         cfg = spec.config
@@ -1222,7 +1617,7 @@ def _validate_prophage_handoff_propagation(
             raise ValueError(f"Arm {arm_id} prophage handoff status is not CALIBRATED_POST_WAVE_F4")
         if handoff.get("layer3_scalar_source") != "h_total_1pM_per_s":
             raise ValueError(f"Arm {arm_id} must consume h_total_1pM_per_s as the Layer-3 scalar")
-        if handoff.get("b12_shielded_1uM_components_directly_consumed") is not False:
+        if sub_wave not in WAVE_F3D_SUB_WAVES and handoff.get("b12_shielded_1uM_components_directly_consumed") is not False:
             raise ValueError(f"Arm {arm_id} must not directly consume B12-shielded 1uM components")
         component_keys = (
             "h_nuclease_1pM_per_s",
@@ -1247,11 +1642,19 @@ def _validate_prophage_handoff_propagation(
         if spec.model_variant == "demographic_null":
             if hazard > 0.0:
                 raise ValueError(f"Arm {arm_id} demographic-null hazard must be exactly zero")
-        elif sub_wave == "F3c_global_sensitivity":
-            if not (sensitivity_low <= hazard <= sensitivity_high):
+        elif sub_wave in WAVE_F3D_SUB_WAVES:
+            cell_id = str(spec.metadata.get("f3d_cell_id", ""))
+            expected_h = float(f3d_cells[cell_id]["hazard_per_s"])
+            if not math.isclose(hazard, expected_h, rel_tol=1.0e-9, abs_tol=1.0e-18):
                 raise ValueError(
-                    f"Arm {arm_id} F3c hazard {hazard!r} outside F4b bootstrap bounds "
-                    f"[{sensitivity_low!r}, {sensitivity_high!r}]"
+                    f"Arm {arm_id} F3d hazard {hazard!r} != expected {expected_h!r} for {cell_id}"
+                )
+        elif sub_wave == "F3c_global_sensitivity":
+            # Non-lysogenic F3c arms must hold prophage_inducible_hazard_per_s fixed at nominal
+            # (dead knob stripped per ADV-050).
+            if not math.isclose(hazard, nominal, rel_tol=1.0e-12, abs_tol=1.0e-20):
+                raise ValueError(
+                    f"Arm {arm_id} non-lysogenic F3c hazard {hazard!r} drifted from nominal {nominal!r}"
                 )
         elif hazard != nominal:
             raise ValueError(
@@ -1333,8 +1736,9 @@ def validate_f3_prelaunch(
         )
         for arm in arms
     ]
+    _validate_sub_wave_structural_contracts(arm_specs, sub_wave, manifest)
     if prov.get("dry_run_fixture") is not True:
-        _validate_prophage_handoff_propagation(arm_specs, sub_wave, prov)
+        _validate_prophage_handoff_propagation(arm_specs, sub_wave, prov, manifest=manifest)
     assert_no_per_benchmark_overrides(arm_specs)
 
     return {
@@ -1348,4 +1752,400 @@ def validate_f3_prelaunch(
         "biosafety_scope_boundaries_verified": True,
         "quarantine_scan_clean": True,
         "synthetic_patch_table_allowed": synthetic_table_allowed,
+    }
+# ---------------------------------------------------------------------------
+# Wave F3d Host-Matched Lysogen Campaign Evaluator (220 arms, 11 cells x 20)
+# ---------------------------------------------------------------------------
+
+
+F3D_PRESPECIFIED_CONTRASTS: tuple[tuple[str, str, str, str], ...] = (
+    # (contrast_id, block, treatment_cell_id, reference_cell_id)
+    ("D1_1pM_vs_ctrl_0", "D1_human_90d", "D1_f4b_1pM_unshielded", "D1_ctrl_0"),
+    ("D1_1uM_vs_ctrl_0", "D1_human_90d", "D1_f4b_1uM_shielded", "D1_ctrl_0"),
+    ("D1_1pM_vs_1uM_shielding", "D1_human_90d", "D1_f4b_1pM_unshielded", "D1_f4b_1uM_shielded"),
+    ("D2_murine_1pM_vs_ctrl_0", "D2_murine_30d", "D2_f4a_murine_1pM_unshielded", "D2_ctrl_0"),
+    ("D2_murine_1uM_vs_ctrl_0", "D2_murine_30d", "D2_f4a_murine_1uM_shielded", "D2_ctrl_0"),
+    (
+        "D2_murine_1pM_vs_1uM_shielding",
+        "D2_murine_30d",
+        "D2_f4a_murine_1pM_unshielded",
+        "D2_f4a_murine_1uM_shielded",
+    ),
+    (
+        "D2_murine_1pM_vs_human_1pM_scale_gap",
+        "D2_murine_30d",
+        "D2_f4a_murine_1pM_unshielded",
+        "D2_human_1pM_comparator",
+    ),
+    (
+        "D2_human_1pM_comparator_vs_ctrl_0",
+        "D2_murine_30d",
+        "D2_human_1pM_comparator",
+        "D2_ctrl_0",
+    ),
+    ("D3_pro04_5x_vs_ctrl_0", "D3_human_pro04_90d", "D3_pro04_5x", "D1_ctrl_0"),
+    ("D3_pro04_11x_vs_ctrl_0", "D3_human_pro04_90d", "D3_pro04_11x", "D1_ctrl_0"),
+    ("D3_pro04_5x_vs_D1_1pM", "D3_human_pro04_90d", "D3_pro04_5x", "D1_f4b_1pM_unshielded"),
+    ("D3_pro04_11x_vs_D1_1pM", "D3_human_pro04_90d", "D3_pro04_11x", "D1_f4b_1pM_unshielded"),
+    ("D4_ci95_low_vs_D1_1pM", "D4_human_ci95_90d", "D4_f4b_ci95_low", "D1_f4b_1pM_unshielded"),
+    ("D4_ci95_high_vs_D1_1pM", "D4_human_ci95_90d", "D4_f4b_ci95_high", "D1_f4b_1pM_unshielded"),
+    ("D4_ci95_high_vs_ci95_low", "D4_human_ci95_90d", "D4_f4b_ci95_high", "D4_f4b_ci95_low"),
+)
+
+
+def _holm_bonferroni_adjust(p_values: Sequence[float]) -> list[float]:
+    """Step-down Holm-Bonferroni family-wise error rate adjustment."""
+    m = len(p_values)
+    if m == 0:
+        return []
+    indexed = sorted(enumerate(float(p) for p in p_values), key=lambda kv: kv[1])
+    adjusted = [0.0] * m
+    running_max = 0.0
+    for rank, (orig_idx, p_val) in enumerate(indexed):
+        val = min(1.0, max(0.0, p_val) * float(m - rank))
+        running_max = max(running_max, val)
+        adjusted[orig_idx] = min(1.0, running_max)
+    return adjusted
+
+
+def _paired_difference_and_tost(
+    treat_by_seed: Mapping[int, float],
+    ref_by_seed: Mapping[int, float],
+    *,
+    tost_margin_log10: float = F3D_TOST_MARGIN_LOG10,
+    alpha: float = 0.05,
+    label: str = "",
+) -> dict[str, Any]:
+    """Paired two-sided difference tests (t + Wilcoxon) and paired TOST (+/- margin log10)."""
+    treat_seeds = sorted(treat_by_seed.keys())
+    ref_seeds = sorted(ref_by_seed.keys())
+    if treat_seeds != ref_seeds:
+        raise ValueError(
+            f"{label}: paired seed mismatch between treatment ({len(treat_seeds)} seeds) "
+            f"and reference ({len(ref_seeds)} seeds)"
+        )
+    n = len(treat_seeds)
+    if n < 2:
+        raise ValueError(f"{label}: at least 2 paired seeds required; got {n}")
+
+    x_t = np.asarray([float(treat_by_seed[s]) for s in treat_seeds], dtype=np.float64)
+    x_r = np.asarray([float(ref_by_seed[s]) for s in ref_seeds], dtype=np.float64)
+    diff = x_t - x_r
+    if not np.all(np.isfinite(diff)):
+        raise ValueError(f"{label}: non-finite paired differences encountered")
+
+    mean_diff = float(np.mean(diff))
+    median_diff = float(np.median(diff))
+    sd_diff = float(np.std(diff, ddof=1))
+    se_diff = sd_diff / math.sqrt(float(n))
+    df = n - 1
+
+    t_crit_95 = float(student_t.ppf(1.0 - alpha / 2.0, df))
+    t_crit_90 = float(student_t.ppf(1.0 - alpha, df))
+    ci95 = [mean_diff - t_crit_95 * se_diff, mean_diff + t_crit_95 * se_diff]
+    ci90 = [mean_diff - t_crit_90 * se_diff, mean_diff + t_crit_90 * se_diff]
+
+    if se_diff <= 1.0e-15:
+        p_t_two_sided = 1.0 if abs(mean_diff) <= 1.0e-15 else 0.0
+        p_wilcoxon = 1.0 if abs(mean_diff) <= 1.0e-15 else 0.0
+        t_lower = math.inf if mean_diff > -tost_margin_log10 else -math.inf
+        t_upper = -math.inf if mean_diff < tost_margin_log10 else math.inf
+        p_lower = 0.0 if mean_diff > -tost_margin_log10 else 1.0
+        p_upper = 0.0 if mean_diff < tost_margin_log10 else 1.0
+    else:
+        t_res = ttest_rel(x_t, x_r, alternative="two-sided")
+        p_t_two_sided = float(t_res.pvalue)
+        nonzero = diff[np.abs(diff) > 1.0e-15]
+        if nonzero.size == 0:
+            p_wilcoxon = 1.0
+        else:
+            _, w_p = wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox")
+            p_wilcoxon = float(w_p)
+        t_lower = (mean_diff + tost_margin_log10) / se_diff
+        t_upper = (mean_diff - tost_margin_log10) / se_diff
+        p_lower = float(1.0 - student_t.cdf(t_lower, df))
+        p_upper = float(student_t.cdf(t_upper, df))
+
+    tost_p = max(p_lower, p_upper)
+    equiv_unadj = bool(tost_p < alpha)
+
+    return {
+        "n_pairs": n,
+        "paired_seeds": treat_seeds,
+        "mean_treatment_log10": float(np.mean(x_t)),
+        "mean_reference_log10": float(np.mean(x_r)),
+        "mean_diff_log10": mean_diff,
+        "median_diff_log10": median_diff,
+        "sd_diff_log10": sd_diff,
+        "se_diff_log10": se_diff,
+        "ci95_diff_log10": ci95,
+        "ci90_diff_log10": ci90,
+        "p_two_sided_paired_t": p_t_two_sided,
+        "p_two_sided_wilcoxon": p_wilcoxon,
+        "tost_margin_log10": float(tost_margin_log10),
+        "tost_t_lower": float(t_lower) if math.isfinite(t_lower) else None,
+        "tost_t_upper": float(t_upper) if math.isfinite(t_upper) else None,
+        "tost_p_lower": p_lower,
+        "tost_p_upper": p_upper,
+        "tost_p_value": tost_p,
+        "equivalent_within_tost_unadjusted": equiv_unadj,
+    }
+
+
+def _extract_f3d_endpoint_log10(arm_rec: Mapping[str, Any], *, label: str) -> float:
+    for key in ("target_endpoint_log10", "lysogen_final_log10_cfu", "endpoint_log10_abundance"):
+        if key in arm_rec and arm_rec[key] is not None:
+            val = float(arm_rec[key])
+            if not math.isfinite(val):
+                raise ValueError(f"{label}: {key} must be finite, got {val!r}")
+            return val
+    raise ValueError(
+        f"{label}: missing endpoint log10 field "
+        "(expected 'target_endpoint_log10', 'lysogen_final_log10_cfu', or 'endpoint_log10_abundance')"
+    )
+
+
+def evaluate_wave_f3d_lysogen(
+    f3d_inputs: Mapping[str, Any],
+    *,
+    tost_margin_log10: float = F3D_TOST_MARGIN_LOG10,
+    alpha: float = 0.05,
+    ledger_tol: float = LEDGER_CONSERVATION_MAX_REL_ERR,
+    uniqueness_tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    require_complete_design: bool = False,
+    expected_seeds_per_cell: int | None = None,
+) -> dict[str, Any]:
+    """Fail-closed evaluator for the 220-arm host-matched Wave F3d Lysogen Campaign.
+
+    Asserts on every arm/cell:
+    1. ``ChainLedger`` conservation relative error ``<= 1e-12``.
+    2. Exactly ``0`` prophage lytic deaths routed into colicin bursts.
+    3. Non-zero ``prophage_lytic_deaths_cum > 0`` whenever ``hazard_per_s > 0``
+       and exactly ``0`` whenever ``hazard_per_s == 0``.
+    4. Active lysogen strain flag (``is_lysogen is True``) and canonical 4-key
+       ``biosafety_scope_boundaries`` serialization.
+    5. Pairwise trajectory uniqueness (``min_{i<j} |x_i - x_j| > 1e-12``) across
+       distinct seeds within every cell.
+
+    Computes paired Holm-Bonferroni adjusted two-sided difference tests and
+    paired TOST (``+/- 0.398 log10``) equivalence contrasts across ``1 pM`` vs
+    ``1 uM`` vs ``0.0`` (D1 human and D2 murine), murine vs human cross-host
+    scale gap (D2), ``PRO-04`` secondary-amplification brackets (D3), and
+    ``F4b`` ``CI95`` uncertainty bounds (D4).
+    """
+    cells_raw = f3d_inputs.get("cells")
+    if not isinstance(cells_raw, Mapping) or not cells_raw:
+        raise ValueError("f3d_inputs must contain a non-empty 'cells' mapping")
+
+    if require_complete_design:
+        missing_cells = [cid for cid in F3D_ALL_CELL_IDS if cid not in cells_raw]
+        if missing_cells:
+            raise ValueError(f"Wave F3d complete design missing cells: {missing_cells}")
+
+    if "biosafety_scope_boundaries" in f3d_inputs:
+        if dict(f3d_inputs["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES):
+            raise ValueError(
+                "f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract"
+            )
+
+    cell_summaries: dict[str, Any] = {}
+    endpoints_by_cell: dict[str, dict[int, float]] = {}
+    total_arms_evaluated = 0
+    max_ledger_err = 0.0
+    total_burst_routed = 0
+
+    for cell_id, records in cells_raw.items():
+        if not isinstance(records, Sequence) or isinstance(records, (str, bytes)) or len(records) < 2:
+            raise ValueError(f"F3d cell {cell_id!r} must contain at least 2 arm records")
+        if expected_seeds_per_cell is not None and len(records) != int(expected_seeds_per_cell):
+            raise ValueError(
+                f"F3d cell {cell_id!r} has {len(records)} arms; expected {expected_seeds_per_cell}"
+            )
+
+        seed_endpoints: dict[int, float] = {}
+        seed_trajectories: dict[int, np.ndarray] = {}
+        lytic_deaths_list: list[float] = []
+        ledger_errs: list[float] = []
+        hazards: list[float] = []
+        sliver_audits: list[dict[str, Any]] = []
+
+        for idx, rec in enumerate(records):
+            label = f"F3d:{cell_id}[{idx}]"
+            if not isinstance(rec, Mapping):
+                raise TypeError(f"{label}: arm record must be a mapping")
+            seed = int(rec["seed"])
+            if seed in seed_endpoints:
+                raise ValueError(f"{label}: duplicate seed {seed} in cell {cell_id!r}")
+
+            if rec.get("is_lysogen") is not True:
+                raise ValueError(f"{label}: Wave F3d arm must have is_lysogen=True")
+
+            if "biosafety_scope_boundaries" in rec:
+                if dict(rec["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES):
+                    raise ValueError(f"{label}: arm biosafety_scope_boundaries mismatch")
+
+            hazard = float(rec["hazard_per_s"])
+            if not math.isfinite(hazard) or hazard < 0.0:
+                raise ValueError(f"{label}: hazard_per_s must be finite and >= 0, got {hazard!r}")
+            hazards.append(hazard)
+
+            ledger_key = (
+                "ledger_conservation_rel_err"
+                if "ledger_conservation_rel_err" in rec
+                else "chain_ledger_rel_err"
+            )
+            if ledger_key not in rec:
+                raise ValueError(
+                    f"{label}: missing ChainLedger conservation error field "
+                    "('ledger_conservation_rel_err' or 'chain_ledger_rel_err')"
+                )
+            ledger_err = float(rec[ledger_key])
+            if not math.isfinite(ledger_err) or ledger_err < 0.0 or ledger_err > ledger_tol:
+                raise ValueError(
+                    f"{label}: ChainLedger conservation error {ledger_err!r} violates <= {ledger_tol:.1e}"
+                )
+            ledger_errs.append(ledger_err)
+            max_ledger_err = max(max_ledger_err, ledger_err)
+
+            if "prophage_deaths_routed_to_colicin_bursts" not in rec:
+                raise ValueError(f"{label}: missing 'prophage_deaths_routed_to_colicin_bursts'")
+            burst_routed = float(rec["prophage_deaths_routed_to_colicin_bursts"])
+            if not math.isfinite(burst_routed) or abs(burst_routed) > 0.0:
+                raise ValueError(
+                    f"{label}: prophage deaths routed into colicin bursts must be 0, got {burst_routed!r}"
+                )
+            total_burst_routed += int(burst_routed)
+
+            if "prophage_lytic_deaths_cum" not in rec:
+                raise ValueError(f"{label}: missing 'prophage_lytic_deaths_cum'")
+            lytic_deaths = float(rec["prophage_lytic_deaths_cum"])
+            if not math.isfinite(lytic_deaths) or lytic_deaths < 0.0:
+                raise ValueError(
+                    f"{label}: prophage_lytic_deaths_cum must be finite and >= 0, got {lytic_deaths!r}"
+                )
+            if hazard > 0.0 and lytic_deaths <= 0.0:
+                raise ValueError(
+                    f"{label}: active lysogen hazard h={hazard:.3e} > 0 requires "
+                    f"prophage_lytic_deaths_cum > 0, got {lytic_deaths!r}"
+                )
+            if hazard == 0.0 and lytic_deaths != 0.0:
+                raise ValueError(
+                    f"{label}: control hazard h=0 requires prophage_lytic_deaths_cum == 0, "
+                    f"got {lytic_deaths!r}"
+                )
+            lytic_deaths_list.append(lytic_deaths)
+
+            endpoint_val = _extract_f3d_endpoint_log10(rec, label=label)
+            seed_endpoints[seed] = endpoint_val
+
+            traj_raw = rec.get("trajectory", [endpoint_val])
+            seed_trajectories[seed] = np.asarray(traj_raw, dtype=np.float64)
+
+            if "sliver_cell_counts" in rec:
+                sliver_audits.append(
+                    apply_one_cell_per_sliver_left_censoring(
+                        rec["sliver_cell_counts"],
+                        min_cells_per_sliver=float(rec.get("min_cells_per_sliver", 1.0)),
+                    )
+                )
+
+            total_arms_evaluated += 1
+
+        # Verify uniform hazard across replicates within one cell
+        h_ref = hazards[0]
+        if any(not math.isclose(h, h_ref, rel_tol=1.0e-9, abs_tol=1.0e-18) for h in hazards):
+            raise ValueError(f"F3d cell {cell_id!r} has inconsistent hazards across replicates")
+
+        uniqueness = assert_pairwise_trajectory_uniqueness(
+            seed_trajectories,
+            tol=uniqueness_tol,
+            label=f"F3d:{cell_id}",
+        )
+
+        ep_vals = np.asarray(list(seed_endpoints.values()), dtype=np.float64)
+        cell_summary: dict[str, Any] = {
+            "n_arms": len(records),
+            "hazard_per_s": h_ref,
+            "endpoint_log10_mean": float(np.mean(ep_vals)),
+            "endpoint_log10_sd": float(np.std(ep_vals, ddof=1)),
+            "endpoint_log10_median": float(np.median(ep_vals)),
+            "prophage_lytic_deaths_cum_mean": float(np.mean(lytic_deaths_list)),
+            "prophage_lytic_deaths_cum_min": float(np.min(lytic_deaths_list)),
+            "prophage_lytic_deaths_cum_max": float(np.max(lytic_deaths_list)),
+            "max_ledger_conservation_rel_err": float(max(ledger_errs)),
+            "prophage_deaths_routed_to_colicin_bursts_total": 0,
+            "trajectory_uniqueness": uniqueness,
+        }
+        if sliver_audits:
+            cell_summary["one_cell_per_sliver_left_censoring_summary"] = {
+                "n_arms_audited": len(sliver_audits),
+                "total_left_censored_slivers": int(sum(a["n_left_censored"] for a in sliver_audits)),
+            }
+        cell_summaries[str(cell_id)] = cell_summary
+        endpoints_by_cell[str(cell_id)] = seed_endpoints
+
+    # Compute prespecified paired contrasts with Holm-Bonferroni + TOST (+/- 0.398 log10)
+    raw_contrasts: list[tuple[str, str, str, str, dict[str, Any]]] = []
+    for contrast_id, block, treat_id, ref_id in F3D_PRESPECIFIED_CONTRASTS:
+        if treat_id in endpoints_by_cell and ref_id in endpoints_by_cell:
+            res = _paired_difference_and_tost(
+                endpoints_by_cell[treat_id],
+                endpoints_by_cell[ref_id],
+                tost_margin_log10=tost_margin_log10,
+                alpha=alpha,
+                label=contrast_id,
+            )
+            raw_contrasts.append((contrast_id, block, treat_id, ref_id, res))
+
+    # Apply Holm-Bonferroni adjustment across the evaluated contrast family
+    adj_t = _holm_bonferroni_adjust([c[4]["p_two_sided_paired_t"] for c in raw_contrasts])
+    adj_w = _holm_bonferroni_adjust([c[4]["p_two_sided_wilcoxon"] for c in raw_contrasts])
+    adj_tost = _holm_bonferroni_adjust([c[4]["tost_p_value"] for c in raw_contrasts])
+
+    contrasts_out: dict[str, Any] = {}
+    for idx, (contrast_id, block, treat_id, ref_id, res) in enumerate(raw_contrasts):
+        p_t_holm = adj_t[idx]
+        p_w_holm = adj_w[idx]
+        p_tost_holm = adj_tost[idx]
+        contrasts_out[contrast_id] = {
+            "block": block,
+            "treatment_cell_id": treat_id,
+            "reference_cell_id": ref_id,
+            **res,
+            "p_paired_t_holm": p_t_holm,
+            "p_wilcoxon_holm": p_w_holm,
+            "tost_p_holm": p_tost_holm,
+            "significant_difference_holm": bool(p_t_holm < alpha),
+            "significant_wilcoxon_holm": bool(p_w_holm < alpha),
+            "equivalent_within_tost_holm": bool(p_tost_holm < alpha),
+        }
+
+    return {
+        "schema_version": "wave_f3d_lysogen_evaluation.v1",
+        "passed": True,
+        "total_arms_evaluated": total_arms_evaluated,
+        "n_cells_evaluated": len(cell_summaries),
+        "complete_220_arm_design": bool(
+            set(F3D_ALL_CELL_IDS).issubset(cell_summaries.keys())
+            and total_arms_evaluated == len(F3D_ALL_CELL_IDS) * F3D_PAIRED_SEEDS_PER_CELL
+        ),
+        "human_cells_present": [c for c in F3D_HUMAN_CELL_ORDER if c in cell_summaries],
+        "murine_cells_present": [c for c in F3D_MURINE_CELL_ORDER if c in cell_summaries],
+        "tost_margin_log10": float(tost_margin_log10),
+        "alpha": float(alpha),
+        "holm_bonferroni_family_size": len(contrasts_out),
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "invariants": {
+            "ledger_conservation_ok": True,
+            "max_ledger_conservation_rel_err": max_ledger_err,
+            "ledger_conservation_tol": float(ledger_tol),
+            "zero_prophage_deaths_routed_to_colicin_bursts_ok": True,
+            "prophage_deaths_routed_to_colicin_bursts_total": total_burst_routed,
+            "lytic_deaths_nonzero_for_h_gt_0_and_zero_for_h_eq_0_ok": True,
+            "pairwise_trajectory_uniqueness_ok": True,
+            "pairwise_trajectory_uniqueness_tol": float(uniqueness_tol),
+            "biosafety_scope_boundaries_ok": True,
+        },
+        "cell_summaries": cell_summaries,
+        "contrasts": contrasts_out,
     }

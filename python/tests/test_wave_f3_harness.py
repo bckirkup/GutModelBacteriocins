@@ -896,8 +896,12 @@ def test_f4b_hazard_is_exact_scalar_and_f3c_log_uniform_sensitivity_dimension(tm
         dry_run_fixture=False,
     )
     assert prov.prophage_inducible_hazard_per_s == pytest.approx(1.8330470032685602e-7)
-    specs = build_wave_f3_uncertainty_specs(prov)
-    hazard_specs = [s for s in specs if s.name == "prophage_inducible_hazard_per_s"]
+    # Non-lysogenic F3c strips the vacuous prophage_inducible_hazard_per_s dead knob (ADV-050)
+    non_lysogen_specs = build_wave_f3_uncertainty_specs(prov)
+    assert all(s.name != "prophage_inducible_hazard_per_s" for s in non_lysogen_specs)
+    # Explicit lysogenic sensitivity retains the log-uniform F4b bootstrap CI95 dimension
+    lysogen_specs = build_wave_f3_uncertainty_specs(prov, include_lysogen_hazard=True)
+    hazard_specs = [s for s in lysogen_specs if s.name == "prophage_inducible_hazard_per_s"]
     assert len(hazard_specs) == 1
     hazard_spec = hazard_specs[0]
     assert hazard_spec.distribution == "log_uniform"

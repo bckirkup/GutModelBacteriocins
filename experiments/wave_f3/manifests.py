@@ -28,18 +28,28 @@ from wave_f3 import (
     DEFAULT_LHS_DRAWS,
     EXCLUDED_LITERATURE,
     EXCLUDED_POSITIVE_CONTROLS,
+    F3D_PAIRED_SEEDS_PER_CELL,
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
+    WAVE_F3_CORE_SUB_WAVES,
+    WAVE_F3D_SUB_WAVES,
     WAVE_F3_SUB_WAVES,
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
     DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
+    F4A_MURINE_H_1PM_UNSHIELDED_PER_S,
+    F4A_MURINE_H_1UM_SHIELDED_PER_S,
+    LOCKED_F4A_EVALUATION_PATH,
+    LOCKED_F4A_EVALUATION_SHA256,
+    LOCKED_F4B_HANDOFF_PATH,
+    LOCKED_F4B_HANDOFF_SHA256,
     TRAIN_CALIBRATION_BENCHMARKS,
     CalibrationProvenance,
     WaveF3ArmSpec,
     assert_no_per_benchmark_overrides,
     build_wave_f3_sub_wave,
+    resolve_f3d_cell_hazards,
     validate_bio_dt,
 )
 
@@ -94,6 +104,37 @@ def assert_no_quarantined_constants(payload_text: str, *, context: str) -> None:
 
 def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _normalize_biosafety_boundaries(raw_boundaries: Any, *, context: str) -> dict[str, int | bool]:
+    """Validate upstream biosafety boundaries and augment with Layer-3 secondary-amp flag."""
+    if not isinstance(raw_boundaries, dict):
+        raise TypeError(f"{context} missing biosafety_scope_boundaries")
+    if raw_boundaries.get("transduction_modeled") is not False:
+        raise ValueError(f"{context}: biosafety_scope_boundaries.transduction_modeled must be false")
+    if int(raw_boundaries.get("conjugation_modeled", -1)) != 0:
+        raise ValueError(f"{context}: biosafety_scope_boundaries.conjugation_modeled must be 0")
+    if raw_boundaries.get("orthogonal_kill_switch_required") is not True:
+        raise ValueError(
+            f"{context}: biosafety_scope_boundaries.orthogonal_kill_switch_required must be true"
+        )
+    if (
+        "secondary_amplification_modeled_layer3" in raw_boundaries
+        and raw_boundaries.get("secondary_amplification_modeled_layer3") is not False
+    ):
+        raise ValueError(
+            f"{context}: biosafety_scope_boundaries.secondary_amplification_modeled_layer3 must be false"
+        )
+    merged = dict(BIOSAFETY_SCOPE_BOUNDARIES)
+    merged.update(
+        {
+            "secondary_amplification_modeled_layer3": False,
+            "conjugation_modeled": 0,
+            "transduction_modeled": False,
+            "orthogonal_kill_switch_required": True,
+        }
+    )
+    return merged
 
 
 def _extract_patch_knot_rel_se(payload: dict[str, Any]) -> dict[str, float]:
@@ -219,12 +260,9 @@ def load_t_unit_artifact(path: str | Path) -> dict[str, Any]:
     raw_hetero_med, raw_hetero_lo, raw_hetero_hi = _raw_hetero_ratio_block(data)
 
     # HETERO60 reports a ratio against the well-mixed F1c calibration, not a
-    # unit-interval mucosal overlap fraction.  In particular the adopted
-    # post-F1c artifact has median > 1 because unmixed boundary-layer
-    # co-localization increases exposure relative to the well-mixed reference.
-    # Preserve that raw ratio as provenance, but drive the C++ unit-interval
-    # PatchTableV2 control with the declared 0.33 prior/F2-derived mucosal
-    # overlap and its declared F3c sweep interval.
+    # unit-interval mucosal overlap fraction.  Preserve that raw ratio as
+    # provenance while driving the C++ unit-interval PatchTableV2 control with
+    # the declared 0.33 prior/F2-derived mucosal overlap and F3c sweep bounds.
     hetero_med, hetero_lo, hetero_hi = 0.33, 0.25, 0.42
 
     return {
@@ -316,26 +354,71 @@ def load_prophage_artifact(path: str | Path) -> dict[str, Any]:
     if not math.isclose(values["h_total_1uM_per_s"], total_1um, rel_tol=1.0e-12, abs_tol=1.0e-20):
         raise ValueError("h_total_1uM_per_s does not equal h_spont + h_ros + h_nuclease_1uM")
 
-    biosafety = data.get("biosafety_scope_boundaries")
-    if not isinstance(biosafety, dict):
-        raise TypeError("Prophage artifact missing biosafety_scope_boundaries")
-    if biosafety.get("transduction_modeled") is not False:
-        raise ValueError("biosafety_scope_boundaries.transduction_modeled must be false")
-    if int(biosafety.get("conjugation_modeled", -1)) != 0:
-        raise ValueError("biosafety_scope_boundaries.conjugation_modeled must be 0")
-    if biosafety.get("orthogonal_kill_switch_required") is not True:
-        raise ValueError("biosafety_scope_boundaries.orthogonal_kill_switch_required must be true")
+    biosafety = _normalize_biosafety_boundaries(
+        data.get("biosafety_scope_boundaries"),
+        context=f"ProphageArtifact({resolved.name})",
+    )
 
-    # Layer-3 exposes one concentration-independent first-order induction hazard
-    # and no explicit B12-shielding surface.  The exact consumed scalar is the
-    # measured 1 pM total hazard; componentwise provenance is retained below.
     return {
         "path": str(resolved),
         "sha256": _sha256_text(raw),
         "prophage_recalibration_status": status,
         "prophage_inducible_hazard_per_s": values["h_total_1pM_per_s"],
         "hazard_components": dict(hazard_block),
-        "biosafety_scope_boundaries": dict(biosafety),
+        "biosafety_scope_boundaries": biosafety,
+    }
+
+
+def load_f4a_murine_artifact(path: str | Path) -> dict[str, Any]:
+    """Load and fail-closed validate the locked Wave F4a murine prophage hazard readout."""
+    resolved = validate_input_path(path)
+    raw = resolved.read_text(encoding="utf-8")
+    assert_no_quarantined_constants(raw, context=f"F4aArtifact({resolved.name})")
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        raise TypeError("Wave F4a artifact must be a JSON object")
+    if data.get("passed") is not True:
+        raise ValueError("Wave F4a artifact passed must be true")
+    if data.get("all_arms_conservation_ok") is not True:
+        raise ValueError("Wave F4a artifact all_arms_conservation_ok must be true")
+    if data.get("all_arms_horizon_reached") is not True:
+        raise ValueError("Wave F4a artifact all_arms_horizon_reached must be true")
+    _normalize_biosafety_boundaries(
+        data.get("biosafety_scope_boundaries"),
+        context=f"F4aArtifact({resolved.name})",
+    )
+
+    lnh = (data.get("stratified_endpoints") or {}).get("lysogen_normalized_hazard")
+    if not isinstance(lnh, dict):
+        raise TypeError("Wave F4a artifact missing stratified_endpoints.lysogen_normalized_hazard")
+    murine_key = "phase_screen:murine:cole2:1pM"
+    try:
+        h_spont = float(lnh["h_spont"][murine_key]["pooled_per_s"])
+        h_ros = float(lnh["h_ros"][murine_key]["pooled_per_s"])
+        h_nuc = float(lnh["h_nuclease"][murine_key]["pooled_per_s"])
+    except (KeyError, TypeError) as exc:
+        raise ValueError(
+            f"Wave F4a artifact missing murine pooled hazard components for {murine_key!r}"
+        ) from exc
+
+    for label, val in (("h_spont", h_spont), ("h_ros", h_ros), ("h_nuclease", h_nuc)):
+        if not math.isfinite(val) or val < 0.0:
+            raise ValueError(f"Wave F4a murine {label} must be finite and >= 0, got {val!r}")
+    h_1um_shielded = h_spont + h_ros
+    h_1pm_unshielded = h_spont + h_ros + h_nuc
+    if h_1um_shielded <= 0.0 or h_1pm_unshielded <= h_1um_shielded:
+        raise ValueError(
+            f"Wave F4a murine hazards invalid: 1uM={h_1um_shielded!r}, 1pM={h_1pm_unshielded!r}"
+        )
+    return {
+        "path": str(resolved),
+        "sha256": _sha256_text(raw),
+        "f4a_recalibration_status": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "f4a_murine_h_1uM_per_s": h_1um_shielded,
+        "f4a_murine_h_1pM_per_s": h_1pm_unshielded,
+        "f4a_murine_h_spont_per_s": h_spont,
+        "f4a_murine_h_ros_per_s": h_ros,
+        "f4a_murine_h_nuclease_1pM_per_s": h_nuc,
     }
 
 
@@ -344,8 +427,10 @@ def build_calibration_provenance(
     patch_table_v2_path: str | Path | None = None,
     t_unit_artifact_path: str | Path | None = None,
     prophage_artifact_path: str | Path | None = None,
+    f4a_artifact_path: str | Path | None = None,
     t_unit_artifact_sha256: str | None = None,
     prophage_artifact_sha256: str | None = None,
+    f4a_artifact_sha256: str | None = None,
     dry_run_fixture: bool = False,
 ) -> CalibrationProvenance:
     """Resolve explicit CLI/JSON calibration provenance (never hardcoded production defaults)."""
@@ -367,6 +452,12 @@ def build_calibration_provenance(
             t_unit_artifact_sha256="0" * 64,
             prophage_inducible_hazard_per_s=0.0,
             prophage_recalibration_status="PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+            prophage_biosafety_scope_boundaries=MappingProxyType(dict(BIOSAFETY_SCOPE_BOUNDARIES)),
+            f4a_murine_h_1uM_per_s=F4A_MURINE_H_1UM_SHIELDED_PER_S,
+            f4a_murine_h_1pM_per_s=F4A_MURINE_H_1PM_UNSHIELDED_PER_S,
+            f4a_artifact_path=LOCKED_F4A_EVALUATION_PATH,
+            f4a_artifact_sha256=LOCKED_F4A_EVALUATION_SHA256,
+            f4a_recalibration_status="LOCKED_WAVE_F4A_MURINE_READOUT",
             dry_run_fixture=True,
             production_status="NOT_FOR_PRODUCTION",
         )
@@ -388,10 +479,6 @@ def build_calibration_provenance(
         raise ValueError(
             f"T_unit artifact SHA-256 {tu['sha256']} != locked expected {t_unit_artifact_sha256.lower()}"
         )
-    prophage_hazard = 0.0
-    prophage_status = "PENDING_POST_FIXPROPHAGE_RECALIBRATION"
-    prophage_path: str | None = None
-    prophage_sha: str | None = None
     if prophage_artifact_path is None:
         raise ValueError(
             "Explicit --prophage-artifact (locked wave_f4b_prophage_hazard_handoff.v1 JSON) is required"
@@ -407,6 +494,23 @@ def build_calibration_provenance(
         raise ValueError(
             f"Prophage artifact SHA-256 {prophage_sha} != locked expected {prophage_artifact_sha256.lower()}"
         )
+
+    f4a_h_1um = F4A_MURINE_H_1UM_SHIELDED_PER_S
+    f4a_h_1pm = F4A_MURINE_H_1PM_UNSHIELDED_PER_S
+    f4a_path = LOCKED_F4A_EVALUATION_PATH
+    f4a_sha = LOCKED_F4A_EVALUATION_SHA256
+    f4a_status = "LOCKED_WAVE_F4A_MURINE_READOUT"
+    if f4a_artifact_path is not None:
+        f4a_data = load_f4a_murine_artifact(f4a_artifact_path)
+        if f4a_artifact_sha256 is not None and f4a_data["sha256"] != f4a_artifact_sha256.lower():
+            raise ValueError(
+                f"F4a artifact SHA-256 {f4a_data['sha256']} != locked expected {f4a_artifact_sha256.lower()}"
+            )
+        f4a_h_1um = float(f4a_data["f4a_murine_h_1uM_per_s"])
+        f4a_h_1pm = float(f4a_data["f4a_murine_h_1pM_per_s"])
+        f4a_path = str(f4a_data["path"])
+        f4a_sha = str(f4a_data["sha256"])
+        f4a_status = str(f4a_data["f4a_recalibration_status"])
 
     return CalibrationProvenance(
         patch_table_v2_path=pt["path"],
@@ -426,6 +530,11 @@ def build_calibration_provenance(
         prophage_artifact_sha256=prophage_sha,
         prophage_hazard_components=MappingProxyType(prophage_components),
         prophage_biosafety_scope_boundaries=MappingProxyType(prophage_biosafety),
+        f4a_murine_h_1uM_per_s=f4a_h_1um,
+        f4a_murine_h_1pM_per_s=f4a_h_1pm,
+        f4a_artifact_path=f4a_path,
+        f4a_artifact_sha256=f4a_sha,
+        f4a_recalibration_status=f4a_status,
         spatial_hetero_overlap=tu["spatial_hetero_overlap"],
         spatial_hetero_ci95_low=tu["spatial_hetero_ci95_low"],
         spatial_hetero_ci95_high=tu["spatial_hetero_ci95_high"],
@@ -517,11 +626,24 @@ def _provenance_summary_dict(provenance: CalibrationProvenance) -> dict[str, Any
         "prophage_artifact_sha256": provenance.prophage_artifact_sha256,
         "prophage_hazard_components": dict(provenance.prophage_hazard_components),
         "prophage_biosafety_scope_boundaries": dict(provenance.prophage_biosafety_scope_boundaries),
+        "f4a_artifact_path": provenance.f4a_artifact_path,
+        "f4a_artifact_sha256": provenance.f4a_artifact_sha256,
+        "f4a_recalibration_status": provenance.f4a_recalibration_status,
+        "f4a_murine_h_1uM_per_s": float(provenance.f4a_murine_h_1uM_per_s),
+        "f4a_murine_h_1pM_per_s": float(provenance.f4a_murine_h_1pM_per_s),
         "prophage_hazard_consumption": {
             "layer3_scalar_per_s": "h_total_1pM_per_s",
+            "f3c_non_lysogenic_dead_knob_stripped": True,
+            "f3d_lysogen_campaign_active": True,
             "h_nuclease_1pM_per_s_retained_as_provenance": True,
-            "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed": True,
-            "reason": "Layer-3 exposes one concentration-independent first-order induction hazard and no explicit B12-shielding surface",
+            "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed_in_f3a_f3c": True,
+            "b12_shielded_h_nuclease_1uM_per_s_directly_tested_in_f3d": True,
+            "reason": (
+                "Layer-3 exposes one concentration-independent first-order induction hazard; "
+                "F3a-F3c retain h_total_1pM_per_s provenance on non-lysogenic strains with the "
+                "vacuous F3c dead knob stripped, while F3d activates is_lysogen=true across "
+                "host-matched F4b/F4a shielded, unshielded, PRO-04, and CI95 cells"
+            ),
             "engine_status_serialization": provenance.prophage_recalibration_status,
             "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
         },
@@ -533,6 +655,30 @@ def _provenance_summary_dict(provenance: CalibrationProvenance) -> dict[str, Any
         "raw_spatial_hetero_ci95_low_ratio": provenance.raw_spatial_hetero_ci95_low_ratio,
         "raw_spatial_hetero_ci95_high_ratio": provenance.raw_spatial_hetero_ci95_high_ratio,
         "patch_knot_rel_se": dict(provenance.patch_knot_rel_se),
+    }
+
+
+def _f3d_manifest_summary(sub_wave: str, provenance: CalibrationProvenance) -> dict[str, Any]:
+    resolved = resolve_f3d_cell_hazards(provenance)
+    cells = {
+        cid: dict(spec)
+        for cid, spec in resolved.items()
+        if spec["sub_wave"] == sub_wave
+    }
+    return {
+        "sub_wave": sub_wave,
+        "n_cells": len(cells),
+        "n_paired_seeds_per_cell": F3D_PAIRED_SEEDS_PER_CELL,
+        "lysogen_target_strain_type": 1,
+        "is_lysogen_active": True,
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "locked_handoffs": {
+            "f4b_artifact_path": provenance.prophage_artifact_path or LOCKED_F4B_HANDOFF_PATH,
+            "f4b_artifact_sha256": provenance.prophage_artifact_sha256 or LOCKED_F4B_HANDOFF_SHA256,
+            "f4a_artifact_path": provenance.f4a_artifact_path,
+            "f4a_artifact_sha256": provenance.f4a_artifact_sha256,
+        },
+        "cells": cells,
     }
 
 
@@ -564,8 +710,26 @@ def build_sub_wave_manifest(
             f"Sub-wave {sub_wave} exceeds max ceiling {MAX_ARMS_PER_SUB_WAVE}: got {len(arms)}"
         )
 
-    if sub_wave in {"F3a_primary_heldout", "F3b_null_and_purge"}:
+    if sub_wave in {
+        "F3a_primary_heldout",
+        "F3b_null_and_purge",
+        "F3b_purge_controls",
+        "F3d_human_lysogen",
+        "F3d_murine_lysogen",
+    }:
         assert_no_per_benchmark_overrides(arms)
+
+    if sub_wave == "F3c_global_sensitivity":
+        for arm in arms:
+            any_lysogen = any(
+                bool(s.get("is_lysogen", False)) for s in arm.config.get("initial_strains", [])
+            )
+            lhs_params = arm.metadata.get("lhs_parameters") or arm.metadata.get("lhs_draw") or {}
+            if not any_lysogen and "prophage_inducible_hazard_per_s" in lhs_params:
+                raise ValueError(
+                    f"Non-lysogenic F3c arm {arm.arm_id} must not sweep dead knob "
+                    "'prophage_inducible_hazard_per_s'"
+                )
 
     ecr_record = verify_manifest_ecr_image(image, ecr=ecr, skip_aws=skip_aws)
 
@@ -668,6 +832,8 @@ def build_sub_wave_manifest(
         "upstream_git_sha": upstream_git_sha,
         "arms": arm_entries,
     }
+    if sub_wave in WAVE_F3D_SUB_WAVES:
+        manifest["f3d_campaign_summary"] = _f3d_manifest_summary(sub_wave, provenance)
     return manifest, arms
 
 
@@ -689,6 +855,8 @@ def write_wave_f3_manifests(
     base = Path(output_dir)
     index_entries: dict[str, dict[str, Any]] = {}
     total_arms = 0
+    core_f3a_f3c_arms = 0
+    f3d_lysogen_arms = 0
     all_ready = True
 
     for sub_wave in sub_waves:
@@ -713,23 +881,45 @@ def write_wave_f3_manifests(
         assert_no_quarantined_constants(manifest_text, context=manifest_name)
         write_text_file(base / manifest_name, manifest_text, allow_external=True)
         manifest_sha = _sha256_text(manifest_text)
-        total_arms += manifest["total_arms"]
+        sw_total = int(manifest["total_arms"])
+        total_arms += sw_total
+        if sub_wave in WAVE_F3_CORE_SUB_WAVES:
+            core_f3a_f3c_arms += sw_total
+        elif sub_wave in WAVE_F3D_SUB_WAVES:
+            f3d_lysogen_arms += sw_total
         all_ready = all_ready and bool(manifest["ready_for_launch"])
-        index_entries[sub_wave] = {
+        entry_summary: dict[str, Any] = {
             "manifest_file": manifest_name,
             "manifest_sha256": manifest_sha,
-            "total_arms": manifest["total_arms"],
+            "total_arms": sw_total,
             "benchmark_arm_counts": manifest["benchmark_arm_counts"],
             "estimated_cpu_hours": manifest["compute"]["estimated_cpu_hours"],
             "ready_for_launch": manifest["ready_for_launch"],
             "launch_blockers": manifest["launch_blockers"],
         }
+        if "f3d_campaign_summary" in manifest:
+            entry_summary["f3d_campaign_summary"] = manifest["f3d_campaign_summary"]
+        index_entries[sub_wave] = entry_summary
 
     summary = {
         "schema_version": INDEX_SCHEMA_VERSION,
         "bio_dt_s": validate_bio_dt(bio_dt_s),
         "max_arms_per_sub_wave": MAX_ARMS_PER_SUB_WAVE,
         "total_arms": total_arms,
+        "arm_count_breakdown": {
+            "core_f3a_f3c_arms": core_f3a_f3c_arms,
+            "f3d_lysogen_arms": f3d_lysogen_arms,
+            "total_arms": total_arms,
+            "pre_pr_d_core_f3a_f3c_arms": 368,
+            "arm_count_reconciliation_note": (
+                "Pre-PR-D F3a-F3c totaled 368 arms (91 F3a + 131 F3b + 146 F3c); "
+                "a stale 374 figure in earlier notes reflected pre-graduation single-host COL-07 counts "
+                "(+3 F3a, +3 F3b). PR-D adds 20 paired mechanical-only purge negative controls "
+                "(F3b_purge_controls) -> 388 F3a-F3c arms, plus 220 host-matched F3d lysogen arms "
+                "(140 F3d_human_lysogen + 80 F3d_murine_lysogen) -> 608 total Wave F3 arms, "
+                "every sub-wave strictly <= 150 arms."
+            ),
+        },
         "ready_for_launch": all_ready,
         "production_status": provenance.production_status,
         "per_benchmark_cost_override_prohibited": True,

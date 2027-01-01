@@ -32,11 +32,13 @@ from types import MappingProxyType
 from typing import Any
 
 from wave_f3 import (
+    BIOSAFETY_SCOPE_BOUNDARIES,
     DEFAULT_BIO_DT_S,
     DEFAULT_ECOLOGICAL_MACRO_DT_S,
     DEFAULT_LHS_DRAWS,
     DEFAULT_STOOL_WINDOW_S,
     EXCLUDED_POSITIVE_CONTROLS,
+    F3D_PAIRED_SEEDS_PER_CELL,
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
     MIN_LHS_DRAWS,
@@ -93,6 +95,57 @@ COL07_COPROPHAGY_BOLUS_CELLS: float = 6.0e6
 COL07_COPROPHAGY_PELLET_HALFLIFE_H: float = 12.0
 COL07_INITIAL_HOST_STRAINS: tuple[tuple[int, ...], ...] = ((0,), (2,), (1,))
 DEFAULT_COHOUSING_SENSITIVITY_DRAWS: int = 18
+
+# Locked upstream F4b (human) & F4a (murine) prophage handoff provenance constants
+LOCKED_F4B_HANDOFF_PATH: str = (
+    "experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/"
+    "F4B_PROPHAGE_HAZARD_HANDOFF.json"
+)
+LOCKED_F4B_HANDOFF_SHA256: str = (
+    "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac"
+)
+LOCKED_F4A_EVALUATION_PATH: str = (
+    "experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/"
+    "WAVE_F4A_EVALUATION.json"
+)
+LOCKED_F4A_EVALUATION_SHA256: str = (
+    "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc"
+)
+
+# Reference locked F4b / F4a hazard scalars (s^-1) used for F3d dry-run fixtures and provenance cross-checks
+F4B_REF_H_1UM_SHIELDED_PER_S: float = 1.20000e-7
+F4B_REF_H_1PM_UNSHIELDED_PER_S: float = 1.83305e-7
+F4B_REF_PRO04_5X_PER_S: float = 9.16524e-7
+F4B_REF_PRO04_11X_PER_S: float = 2.01635e-6
+F4B_REF_CI95_LOW_PER_S: float = 1.72319e-7
+F4B_REF_CI95_HIGH_PER_S: float = 1.93950e-7
+F4A_MURINE_H_1UM_SHIELDED_PER_S: float = 2.000e-6
+F4A_MURINE_H_1PM_UNSHIELDED_PER_S: float = 2.166e-6
+
+# F3b PurgeProtocol paired seeds & MUC-16S-05 post-cleansing expansion f_ecoli
+F3B_PURGE_SEED_BASE: int = 830800
+F3B_PURGE_N_REPLICATES: int = 20
+F3B_COORDINATED_POST_PURGE_F_ECOLI: float = 0.02
+
+# F3d Lysogen Campaign paired seed bases (strictly disjoint from F3a-F3c seeds)
+F3D_HUMAN_SEED_BASE: int = 834100
+F3D_MURINE_SEED_BASE: int = 834200
+F3D_HUMAN_CELL_ORDER: tuple[str, ...] = (
+    "D1_ctrl_0",
+    "D1_f4b_1uM_shielded",
+    "D1_f4b_1pM_unshielded",
+    "D3_pro04_5x",
+    "D3_pro04_11x",
+    "D4_f4b_ci95_low",
+    "D4_f4b_ci95_high",
+)
+F3D_MURINE_CELL_ORDER: tuple[str, ...] = (
+    "D2_ctrl_0",
+    "D2_f4a_murine_1uM_shielded",
+    "D2_f4a_murine_1pM_unshielded",
+    "D2_human_1pM_comparator",
+)
+F3D_ALL_CELL_IDS: tuple[str, ...] = F3D_HUMAN_CELL_ORDER + F3D_MURINE_CELL_ORDER
 ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS: frozenset[str] = frozenset(
     {
         # Pillar 1 / spatial & biofilm benchmarks (from upstream Wave F1/F2)
@@ -237,6 +290,9 @@ FROZEN_INVARIANT_LAYER3_KEYS: tuple[str, ...] = (
     "t_unit_patch_mol_m3",
     "prophage_inducible_hazard_per_s",
 )
+FROZEN_INVARIANT_F3D_LAYER3_KEYS: tuple[str, ...] = tuple(
+    k for k in FROZEN_INVARIANT_LAYER3_KEYS if k != "prophage_inducible_hazard_per_s"
+)
 
 _SOURCE_DEPTH_ABSTRACT_ONLY = "Abstract-Only (secondary/directional bound)"
 
@@ -377,7 +433,15 @@ BENCHMARK_PARTITION_SPECS: Mapping[str, Mapping[str, Any]] = MappingProxyType(
             "host_preset": "human_mri_v2",
             "source_depth": "Full-Text",
             "excluded_from_heldout_pass_count": False,
-            "reference": "PR-B2 / C1-05 lumen_only vs coordinated_mucosal_flush recovery",
+            "reference": "PR-B2 / C1-05 lumen_only vs coordinated_mucosal_flush recovery + mechanical_only negative control (MUC-16S-05)",
+        },
+        "F3D-LYSOGEN": {
+            "partition": "lysogen_hazard_campaign",
+            "pillar": "pillar4_prophage_biocontainment",
+            "host_preset": "human_mri_v2+murine_strep_spf",
+            "source_depth": "Full-Text",
+            "excluded_from_heldout_pass_count": True,
+            "reference": "Wave F4b human & Wave F4a murine prophage hazard handoffs + PRO-04 (Hu et al. 2023, DOI:10.1038/s41522-023-00445-w)",
         },
     }
 )
@@ -413,8 +477,13 @@ class CalibrationProvenance:
         default_factory=lambda: MappingProxyType({})
     )
     prophage_biosafety_scope_boundaries: Mapping[str, Any] = field(
-        default_factory=lambda: MappingProxyType({})
+        default_factory=lambda: MappingProxyType(dict(BIOSAFETY_SCOPE_BOUNDARIES))
     )
+    f4a_murine_h_1uM_per_s: float = F4A_MURINE_H_1UM_SHIELDED_PER_S
+    f4a_murine_h_1pM_per_s: float = F4A_MURINE_H_1PM_UNSHIELDED_PER_S
+    f4a_artifact_path: str = LOCKED_F4A_EVALUATION_PATH
+    f4a_artifact_sha256: str = LOCKED_F4A_EVALUATION_SHA256
+    f4a_recalibration_status: str = "LOCKED_WAVE_F4A_MURINE_READOUT"
     spatial_hetero_overlap: float = 0.33
     spatial_hetero_ci95_low: float = 0.25
     spatial_hetero_ci95_high: float = 0.42
@@ -458,6 +527,15 @@ class CalibrationProvenance:
             or self.prophage_inducible_hazard_per_s < 0.0
         ):
             raise ValueError("prophage_inducible_hazard_per_s must be finite and >= 0")
+        if (
+            not math.isfinite(self.f4a_murine_h_1uM_per_s)
+            or not math.isfinite(self.f4a_murine_h_1pM_per_s)
+            or self.f4a_murine_h_1uM_per_s < 0.0
+            or self.f4a_murine_h_1pM_per_s < self.f4a_murine_h_1uM_per_s
+        ):
+            raise ValueError(
+                "F4a murine hazards must be finite with 0 <= f4a_murine_h_1uM_per_s <= f4a_murine_h_1pM_per_s"
+            )
         if not math.isfinite(self.spatial_hetero_overlap) or not (0.0 <= self.spatial_hetero_overlap <= 1.0):
             raise ValueError("spatial_hetero_overlap must lie in [0, 1]")
         invalid_raw_ratios = [
@@ -534,7 +612,12 @@ def _make_strain(
     }
 
 
-def _multiguild_human_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
+def _multiguild_human_strains(
+    *,
+    colicin_active: bool,
+    lysogen_strain_types: frozenset[int] = frozenset(),
+) -> list[dict[str, Any]]:
+    s1_lysogen = 1 in lysogen_strain_types
     return [
         _make_strain(
             strain_type=0,
@@ -544,20 +627,20 @@ def _multiguild_human_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
             is_immune=colicin_active,
             toxin_affinity=0.0 if colicin_active else 1.0,
             sos_lysis_enabled=colicin_active,
-            is_lysogen=False,
+            is_lysogen=0 in lysogen_strain_types,
             guild_id=0,
             count=120,
             phylogroup="B2",
         ),
         _make_strain(
             strain_type=1,
-            name="Resident_Guild1_Sens",
+            name="Resident_Guild1_Sens_Lysogen" if s1_lysogen else "Resident_Guild1_Sens",
             phenotype="S",
             receptor="BtuB",
             is_immune=False,
             toxin_affinity=1.0,
             sos_lysis_enabled=False,
-            is_lysogen=False,
+            is_lysogen=s1_lysogen,
             guild_id=1,
             count=120,
             phylogroup="A",
@@ -570,7 +653,7 @@ def _multiguild_human_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
             is_immune=False,
             toxin_affinity=0.0,
             sos_lysis_enabled=False,
-            is_lysogen=False,
+            is_lysogen=2 in lysogen_strain_types,
             guild_id=2,
             count=120,
             phylogroup="D",
@@ -583,7 +666,7 @@ def _multiguild_human_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
             is_immune=False,
             toxin_affinity=1.0,
             sos_lysis_enabled=False,
-            is_lysogen=False,
+            is_lysogen=3 in lysogen_strain_types,
             guild_id=3,
             count=120,
             phylogroup="B1",
@@ -591,7 +674,12 @@ def _multiguild_human_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
     ]
 
 
-def _isogenic_csr_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
+def _isogenic_csr_strains(
+    *,
+    colicin_active: bool,
+    lysogen_strain_types: frozenset[int] = frozenset(),
+) -> list[dict[str, Any]]:
+    s1_lysogen = 1 in lysogen_strain_types
     return [
         _make_strain(
             strain_type=0,
@@ -601,20 +689,20 @@ def _isogenic_csr_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
             is_immune=colicin_active,
             toxin_affinity=0.0 if colicin_active else 1.0,
             sos_lysis_enabled=colicin_active,
-            is_lysogen=False,
+            is_lysogen=0 in lysogen_strain_types,
             guild_id=0,
             count=120,
             phylogroup="A",
         ),
         _make_strain(
             strain_type=1,
-            name="ColE2_Sensitive_S",
+            name="ColE2_Sensitive_S_Lysogen" if s1_lysogen else "ColE2_Sensitive_S",
             phenotype="S",
             receptor="BtuB",
             is_immune=False,
             toxin_affinity=1.0,
             sos_lysis_enabled=False,
-            is_lysogen=False,
+            is_lysogen=s1_lysogen,
             guild_id=0,
             count=120,
             phylogroup="A",
@@ -627,7 +715,7 @@ def _isogenic_csr_strains(*, colicin_active: bool) -> list[dict[str, Any]]:
             is_immune=False,
             toxin_affinity=0.0,
             sos_lysis_enabled=False,
-            is_lysogen=False,
+            is_lysogen=2 in lysogen_strain_types,
             guild_id=0,
             count=120,
             phylogroup="A",
@@ -654,6 +742,9 @@ def _build_base_layer3_config(
     cohousing_initial_host_strains: Sequence[Sequence[int]] | None = None,
     purge_cfg: dict[str, Any] | None = None,
     sensitivity_overrides: Mapping[str, float] | None = None,
+    lysogen_strain_types: frozenset[int] = frozenset(),
+    prophage_hazard_override: float | None = None,
+    extra_prophage_provenance: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     dt = validate_bio_dt(bio_dt_s)
     total_time_s = float(total_days) * 86400.0
@@ -732,19 +823,34 @@ def _build_base_layer3_config(
             "prophage_inducible_hazard_per_s": float(provenance.prophage_inducible_hazard_per_s),
             "prophage_recalibration_status": provenance.prophage_recalibration_status,
         }
+        if prophage_hazard_override is not None:
+            h_override = float(prophage_hazard_override)
+            if not math.isfinite(h_override) or h_override < 0.0:
+                raise ValueError(
+                    f"prophage_hazard_override must be finite and >= 0, got {prophage_hazard_override!r}"
+                )
+            l3_eco["prophage_inducible_hazard_per_s"] = h_override
         strains = (
-            _isogenic_csr_strains(colicin_active=True)
+            _isogenic_csr_strains(colicin_active=True, lysogen_strain_types=lysogen_strain_types)
             if is_isogenic_csr
-            else _multiguild_human_strains(colicin_active=True)
+            else _multiguild_human_strains(
+                colicin_active=True, lysogen_strain_types=lysogen_strain_types
+            )
         )
 
     eff_copro_rate = float(coprophagy_rate_per_day)
     eff_copro_bolus = float(coprophagy_bolus_cells)
     eff_copro_halflife_h = float(coprophagy_pellet_halflife_h)
     regional_patch_overrides: dict[str, float] = {}
+    any_lysogen = any(bool(s.get("is_lysogen", False)) for s in strains)
     if sensitivity_overrides:
         for key, value in sensitivity_overrides.items():
             fval = float(value)
+            if key == "prophage_inducible_hazard_per_s" and not any_lysogen:
+                raise ValueError(
+                    f"Arm {arm_id}: vacuous prophage_inducible_hazard_per_s perturbation is forbidden "
+                    "on non-lysogenic (is_lysogen=False) arms (dead knob with PRCC=0)"
+                )
             if key == "patch_supply_scale":
                 regional_patch_overrides["cecum_patch_supply_scale"] = fval
                 regional_patch_overrides["transverse_patch_supply_scale"] = fval
@@ -810,6 +916,21 @@ def _build_base_layer3_config(
         layer3_section["purge"] = dict(purge_cfg)
 
     hazard_components = dict(provenance.prophage_hazard_components)
+    biosafety_boundaries = dict(BIOSAFETY_SCOPE_BOUNDARIES)
+    if provenance.prophage_biosafety_scope_boundaries:
+        biosafety_boundaries.update(dict(provenance.prophage_biosafety_scope_boundaries))
+        biosafety_boundaries["secondary_amplification_modeled_layer3"] = False
+    handoff_prov: dict[str, Any] = {
+        "artifact_sha256": provenance.prophage_artifact_sha256,
+        "status": provenance.prophage_recalibration_status,
+        "layer3_scalar_source": "h_total_1pM_per_s",
+        "h_nuclease_1pM_per_s": hazard_components.get("h_nuclease_1pM_per_s"),
+        "h_total_1pM_per_s": hazard_components.get("h_total_1pM_per_s"),
+        "b12_shielded_h_nuclease_1uM_per_s": hazard_components.get("h_nuclease_1uM_per_s"),
+        "b12_shielded_1uM_components_directly_consumed": False,
+    }
+    if extra_prophage_provenance:
+        handoff_prov.update(dict(extra_prophage_provenance))
     return {
         "seed": int(seed),
         "bio_dt": dt,
@@ -819,18 +940,8 @@ def _build_base_layer3_config(
         "initial_strains": strains,
         # ``_`` keys are the engine parser's explicit metadata/comment channel;
         # they are provenance for audit, not active model knobs.
-        "_prophage_biosafety_scope_boundaries": dict(
-            provenance.prophage_biosafety_scope_boundaries
-        ),
-        "_prophage_hazard_handoff_provenance": {
-            "artifact_sha256": provenance.prophage_artifact_sha256,
-            "status": provenance.prophage_recalibration_status,
-            "layer3_scalar_source": "h_total_1pM_per_s",
-            "h_nuclease_1pM_per_s": hazard_components.get("h_nuclease_1pM_per_s"),
-            "h_total_1pM_per_s": hazard_components.get("h_total_1pM_per_s"),
-            "b12_shielded_h_nuclease_1uM_per_s": hazard_components.get("h_nuclease_1uM_per_s"),
-            "b12_shielded_1uM_components_directly_consumed": False,
-        },
+        "_prophage_biosafety_scope_boundaries": biosafety_boundaries,
+        "_prophage_hazard_handoff_provenance": handoff_prov,
     }
 
 
@@ -1068,12 +1179,20 @@ def build_f3b_null_and_purge_configs(
     )
 
     purge_protocols = (
-        ("lumen_only", 10.0, 1.0),
-        ("coordinated_mucosal_flush", 10.0, 6.0),
+        ("lumen_only", 10.0, 1.0, -1.0, ("PurgeProtocol",)),
+        (
+            "coordinated_mucosal_flush",
+            10.0,
+            6.0,
+            F3B_COORDINATED_POST_PURGE_F_ECOLI,
+            ("PurgeProtocol", "MUC-16S-05"),
+        ),
     )
-    for proto_idx, (protocol_name, wash_mult, shear_mult) in enumerate(purge_protocols):
-        for rep in range(20):
-            seed = 830800 + rep
+    for proto_idx, (protocol_name, wash_mult, shear_mult, f_post, target_ids) in enumerate(
+        purge_protocols
+    ):
+        for rep in range(F3B_PURGE_N_REPLICATES):
+            seed = F3B_PURGE_SEED_BASE + rep
             arm_id = f"purge_{protocol_name}_r{rep:02d}"
             cfg = _build_base_layer3_config(
                 arm_id=arm_id,
@@ -1093,7 +1212,7 @@ def build_f3b_null_and_purge_configs(
                     "duration_h": 6.0,
                     "lumen_wash_mult": wash_mult,
                     "mucosa_shear_mult": shear_mult,
-                    "f_ecoli_post_purge": -1.0,
+                    "f_ecoli_post_purge": f_post,
                 },
             )
             arms.append(
@@ -1106,15 +1225,81 @@ def build_f3b_null_and_purge_configs(
                     host_preset="human_mri_v2",
                     seed=seed,
                     config=cfg,
-                    target_ids=("PurgeProtocol",),
+                    target_ids=target_ids,
                     metadata={
                         "purge_protocol": protocol_name,
                         "protocol_index": proto_idx,
+                        "f_ecoli_post_purge": f_post,
                         "replicate_index": rep,
                         "paired_seed": seed,
                     },
                 )
             )
+    return arms
+
+
+def build_f3b_purge_controls_configs(
+    provenance: CalibrationProvenance,
+    *,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+) -> list[WaveF3ArmSpec]:
+    """Build Sub-Wave F3b_purge_controls (20 CPU arms): mechanical-only purge negative control.
+
+    Holds ``f_ecoli_post_purge = -1.0`` (baseline ``f_ecoli = 0.003`` retained after purge)
+    under the identical hydrodynamic flush (``protocol = coordinated_mucosal_flush``,
+    ``lumen_wash_mult = 10.0``, ``mucosa_shear_mult = 6.0``) across ``n = 20`` seeds paired
+    1:1 with ``F3b_null_and_purge`` (``830800..830819``) so ``MUC-16S-05`` post-cleansing
+    dysbiotic expansion is cleanly separated from purely mechanical washout/shear while
+    keeping every AWS Batch sub-wave strictly ``<= 150`` arms.
+    """
+    arms: list[WaveF3ArmSpec] = []
+    for rep in range(F3B_PURGE_N_REPLICATES):
+        seed = F3B_PURGE_SEED_BASE + rep
+        arm_id = f"purge_mechanical_only_control_r{rep:02d}"
+        cfg = _build_base_layer3_config(
+            arm_id=arm_id,
+            host_preset="human_mri_v2",
+            seed=seed,
+            total_days=21.0,
+            provenance=provenance,
+            bio_dt_s=bio_dt_s,
+            is_isogenic_csr=False,
+            demographic_null=False,
+            immigration_enabled=False,
+            mutation_enabled=False,
+            purge_cfg={
+                "enabled": True,
+                "protocol": "coordinated_mucosal_flush",
+                "trigger_time_h": 168.0,
+                "duration_h": 6.0,
+                "lumen_wash_mult": 10.0,
+                "mucosa_shear_mult": 6.0,
+                "f_ecoli_post_purge": -1.0,
+            },
+        )
+        arms.append(
+            WaveF3ArmSpec(
+                arm_id=arm_id,
+                sub_wave="F3b_purge_controls",
+                benchmark_id="PurgeProtocol",
+                model_variant="purge_protocol_control",
+                partition="held_out_frozen_validation",
+                host_preset="human_mri_v2",
+                seed=seed,
+                config=cfg,
+                target_ids=("PurgeProtocol", "MUC-16S-05"),
+                metadata={
+                    "purge_protocol": "mechanical_only_purge_control",
+                    "engine_purge_protocol": "coordinated_mucosal_flush",
+                    "control_type": "mechanical_only_negative_control",
+                    "f_ecoli_post_purge": -1.0,
+                    "f_ecoli_post_purge_held_at_baseline": True,
+                    "matched_treatment_protocol": "coordinated_mucosal_flush",
+                    "replicate_index": rep,
+                    "paired_seed": seed,
+                },
+            )
+        )
     return arms
 
 
@@ -1247,6 +1432,302 @@ def build_f3c_global_sensitivity_configs(
     return arms
 
 
+def resolve_f3d_cell_hazards(
+    provenance: CalibrationProvenance,
+) -> dict[str, dict[str, Any]]:
+    """Resolve exact host-matched Wave F3d lysogen cell hazards from locked F4b & F4a handoffs.
+
+    Returns all 11 prespecified cells across blocks D1 (human 90 d, 3 cells),
+    D2 (murine 30 d, 4 cells), D3 (human 90 d PRO-04 brackets, 2 cells), and
+    D4 (human 90 d F4b CI95 envelope, 2 cells). Each cell runs ``n = 20`` paired
+    seeds for a total of 220 CPU-Spot arms chunked into ``F3d_human_lysogen``
+    (140 arms) and ``F3d_murine_lysogen`` (80 arms).
+    """
+    comp = dict(provenance.prophage_hazard_components)
+    ci = dict(comp.get("h_nuclease_1pM_bootstrap_ci95") or {})
+    if comp and "h_total_1pM_per_s" in comp and "h_total_1uM_per_s" in comp and ci:
+        h_1um = float(comp["h_total_1uM_per_s"])
+        h_1pm = float(comp["h_total_1pM_per_s"])
+        h_bg = float(comp.get("h_spont_per_s", 0.0)) + float(comp.get("h_ros_per_s", 0.0))
+        h_ci_low = h_bg + float(ci["ci_low"])
+        h_ci_high = h_bg + float(ci["ci_high"])
+        h_pro04_5x = 5.0 * h_1pm
+        h_pro04_11x = 11.0 * h_1pm
+        f4b_source = "locked_wave_f4b_handoff"
+    else:
+        h_1um = F4B_REF_H_1UM_SHIELDED_PER_S
+        h_1pm = F4B_REF_H_1PM_UNSHIELDED_PER_S
+        h_ci_low = F4B_REF_CI95_LOW_PER_S
+        h_ci_high = F4B_REF_CI95_HIGH_PER_S
+        h_pro04_5x = F4B_REF_PRO04_5X_PER_S
+        h_pro04_11x = F4B_REF_PRO04_11X_PER_S
+        f4b_source = "dry_run_fixture_locked_f4b_reference"
+
+    h_mur_1um = float(provenance.f4a_murine_h_1uM_per_s)
+    h_mur_1pm = float(provenance.f4a_murine_h_1pM_per_s)
+    scale_ratio = h_mur_1pm / h_1pm if h_1pm > 0.0 else math.nan
+
+    return {
+        "D1_ctrl_0": {
+            "block": "D1",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": 0.0,
+            "hazard_label": "prophage_free_control",
+            "handoff_source": "control_zero_hazard",
+            "f4_source_wave": "none",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D1_f4b_1uM_shielded": {
+            "block": "D1",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": h_1um,
+            "hazard_label": "f4b_human_1uM_b12_shielded",
+            "handoff_source": f4b_source,
+            "f4_source_wave": "F4b",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D1_f4b_1pM_unshielded": {
+            "block": "D1",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": h_1pm,
+            "hazard_label": "f4b_human_1pM_unshielded",
+            "handoff_source": f4b_source,
+            "f4_source_wave": "F4b",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D2_ctrl_0": {
+            "block": "D2",
+            "sub_wave": "F3d_murine_lysogen",
+            "host_preset": "murine_strep_spf",
+            "total_days": 30.0,
+            "is_isogenic_csr": True,
+            "hazard_per_s": 0.0,
+            "hazard_label": "prophage_free_control",
+            "handoff_source": "control_zero_hazard",
+            "f4_source_wave": "none",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D2_f4a_murine_1uM_shielded": {
+            "block": "D2",
+            "sub_wave": "F3d_murine_lysogen",
+            "host_preset": "murine_strep_spf",
+            "total_days": 30.0,
+            "is_isogenic_csr": True,
+            "hazard_per_s": h_mur_1um,
+            "hazard_label": "f4a_murine_1uM_b12_shielded",
+            "handoff_source": provenance.f4a_recalibration_status,
+            "f4_source_wave": "F4a",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D2_f4a_murine_1pM_unshielded": {
+            "block": "D2",
+            "sub_wave": "F3d_murine_lysogen",
+            "host_preset": "murine_strep_spf",
+            "total_days": 30.0,
+            "is_isogenic_csr": True,
+            "hazard_per_s": h_mur_1pm,
+            "hazard_label": "f4a_murine_1pM_unshielded",
+            "handoff_source": provenance.f4a_recalibration_status,
+            "f4_source_wave": "F4a",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D2_human_1pM_comparator": {
+            "block": "D2",
+            "sub_wave": "F3d_murine_lysogen",
+            "host_preset": "murine_strep_spf",
+            "total_days": 30.0,
+            "is_isogenic_csr": True,
+            "hazard_per_s": h_1pm,
+            "hazard_label": "human_1pM_comparator_in_murine_host",
+            "handoff_source": f4b_source,
+            "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D3_pro04_5x": {
+            "block": "D3",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": h_pro04_5x,
+            "hazard_label": "pro04_secondary_amplification_5x_h_total_1pM",
+            "handoff_source": f"{f4b_source}:pro04_5x_bracket",
+            "f4_source_wave": "F4b_PRO04_5x",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D3_pro04_11x": {
+            "block": "D3",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": h_pro04_11x,
+            "hazard_label": "pro04_secondary_amplification_11x_h_total_1pM",
+            "handoff_source": f"{f4b_source}:pro04_11x_bracket",
+            "f4_source_wave": "F4b_PRO04_11x",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D4_f4b_ci95_low": {
+            "block": "D4",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": h_ci_low,
+            "hazard_label": "f4b_ci95_low_envelope",
+            "handoff_source": f"{f4b_source}:ci95_low",
+            "f4_source_wave": "F4b_CI95_low",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+        "D4_f4b_ci95_high": {
+            "block": "D4",
+            "sub_wave": "F3d_human_lysogen",
+            "host_preset": "human_mri_v2",
+            "total_days": 90.0,
+            "is_isogenic_csr": False,
+            "hazard_per_s": h_ci_high,
+            "hazard_label": "f4b_ci95_high_envelope",
+            "handoff_source": f"{f4b_source}:ci95_high",
+            "f4_source_wave": "F4b_CI95_high",
+            "cross_host_scale_ratio_murine_vs_human_1pM": scale_ratio,
+        },
+    }
+
+
+def _build_f3d_cells(
+    *,
+    sub_wave: str,
+    cell_ids: tuple[str, ...],
+    seed_base: int,
+    provenance: CalibrationProvenance,
+    bio_dt_s: float,
+    n_paired_seeds: int = F3D_PAIRED_SEEDS_PER_CELL,
+) -> list[WaveF3ArmSpec]:
+    if n_paired_seeds < 2:
+        raise ValueError(f"Wave F3d requires n_paired_seeds >= 2, got {n_paired_seeds}")
+    resolved = resolve_f3d_cell_hazards(provenance)
+    total_arms = len(cell_ids) * n_paired_seeds
+    if total_arms > MAX_ARMS_PER_SUB_WAVE:
+        raise ValueError(
+            f"Wave F3d sub-wave {sub_wave} has {total_arms} arms > MAX_ARMS_PER_SUB_WAVE={MAX_ARMS_PER_SUB_WAVE}"
+        )
+
+    arms: list[WaveF3ArmSpec] = []
+    for cell_id in cell_ids:
+        spec = resolved[cell_id]
+        hazard = float(spec["hazard_per_s"])
+        for rep in range(n_paired_seeds):
+            seed = seed_base + rep
+            arm_id = f"f3d_{cell_id.lower()}_r{rep:02d}"
+            extra_prov = {
+                "f3d_campaign": True,
+                "f3d_block": spec["block"],
+                "f3d_cell_id": cell_id,
+                "f3d_hazard_label": spec["hazard_label"],
+                "f3d_applied_hazard_per_s": hazard,
+                "f3d_handoff_source": spec["handoff_source"],
+                "f3d_f4_source_wave": spec["f4_source_wave"],
+                "f4b_artifact_path": provenance.prophage_artifact_path or LOCKED_F4B_HANDOFF_PATH,
+                "f4b_artifact_sha256": provenance.prophage_artifact_sha256 or LOCKED_F4B_HANDOFF_SHA256,
+                "f4a_artifact_path": provenance.f4a_artifact_path,
+                "f4a_artifact_sha256": provenance.f4a_artifact_sha256,
+                "f4a_murine_h_1uM_per_s": float(provenance.f4a_murine_h_1uM_per_s),
+                "f4a_murine_h_1pM_per_s": float(provenance.f4a_murine_h_1pM_per_s),
+                "cross_host_scale_ratio_murine_vs_human_1pM": float(
+                    spec["cross_host_scale_ratio_murine_vs_human_1pM"]
+                ),
+                "secondary_amplification_modeled_layer3": False,
+                "lysogen_target_strain_type": 1,
+            }
+            cfg = _build_base_layer3_config(
+                arm_id=arm_id,
+                host_preset=str(spec["host_preset"]),
+                seed=seed,
+                total_days=float(spec["total_days"]),
+                provenance=provenance,
+                bio_dt_s=bio_dt_s,
+                is_isogenic_csr=bool(spec["is_isogenic_csr"]),
+                demographic_null=False,
+                immigration_enabled=False,
+                mutation_enabled=False,
+                lysogen_strain_types=frozenset({1}),
+                prophage_hazard_override=hazard,
+                extra_prophage_provenance=extra_prov,
+            )
+            arms.append(
+                WaveF3ArmSpec(
+                    arm_id=arm_id,
+                    sub_wave=sub_wave,
+                    benchmark_id="F3D-LYSOGEN",
+                    model_variant="lysogen_hazard_sweep",
+                    partition="lysogen_hazard_campaign",
+                    host_preset=str(spec["host_preset"]),
+                    seed=seed,
+                    config=cfg,
+                    target_ids=("PROPHAGE-01", "PROPHAGE-02", "PRO-04"),
+                    metadata={
+                        "f3d_block": spec["block"],
+                        "f3d_cell_id": cell_id,
+                        "hazard_per_s": hazard,
+                        "hazard_label": spec["hazard_label"],
+                        "handoff_source": spec["handoff_source"],
+                        "f4_source_wave": spec["f4_source_wave"],
+                        "total_days": float(spec["total_days"]),
+                        "is_isogenic_csr": bool(spec["is_isogenic_csr"]),
+                        "lysogen_target_strain_type": 1,
+                        "is_lysogen_active": True,
+                        "replicate_index": rep,
+                        "paired_seed": seed,
+                        "n_paired_seeds": int(n_paired_seeds),
+                    },
+                )
+            )
+    return arms
+
+
+def build_f3d_human_lysogen_configs(
+    provenance: CalibrationProvenance,
+    *,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    n_paired_seeds: int = F3D_PAIRED_SEEDS_PER_CELL,
+) -> list[WaveF3ArmSpec]:
+    """Build Sub-Wave F3d_human_lysogen (140 CPU arms <= 150): D1 (60) + D3 (40) + D4 (40)."""
+    return _build_f3d_cells(
+        sub_wave="F3d_human_lysogen",
+        cell_ids=F3D_HUMAN_CELL_ORDER,
+        seed_base=F3D_HUMAN_SEED_BASE,
+        provenance=provenance,
+        bio_dt_s=bio_dt_s,
+        n_paired_seeds=n_paired_seeds,
+    )
+
+
+def build_f3d_murine_lysogen_configs(
+    provenance: CalibrationProvenance,
+    *,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    n_paired_seeds: int = F3D_PAIRED_SEEDS_PER_CELL,
+) -> list[WaveF3ArmSpec]:
+    """Build Sub-Wave F3d_murine_lysogen (80 CPU arms <= 150): D2 murine + human comparator."""
+    return _build_f3d_cells(
+        sub_wave="F3d_murine_lysogen",
+        cell_ids=F3D_MURINE_CELL_ORDER,
+        seed_base=F3D_MURINE_SEED_BASE,
+        provenance=provenance,
+        bio_dt_s=bio_dt_s,
+        n_paired_seeds=n_paired_seeds,
+    )
+
+
 def build_wave_f3_sub_wave(
     sub_wave: str,
     provenance: CalibrationProvenance,
@@ -1261,6 +1742,8 @@ def build_wave_f3_sub_wave(
         return build_f3a_primary_heldout_configs(provenance, bio_dt_s=bio_dt_s)
     if sub_wave == "F3b_null_and_purge":
         return build_f3b_null_and_purge_configs(provenance, bio_dt_s=bio_dt_s)
+    if sub_wave == "F3b_purge_controls":
+        return build_f3b_purge_controls_configs(provenance, bio_dt_s=bio_dt_s)
     if sub_wave == "F3c_global_sensitivity":
         return build_f3c_global_sensitivity_configs(
             provenance,
@@ -1269,12 +1752,18 @@ def build_wave_f3_sub_wave(
             n_cohousing_draws=n_cohousing_draws,
             lhs_seed=lhs_seed,
         )
+    if sub_wave == "F3d_human_lysogen":
+        return build_f3d_human_lysogen_configs(provenance, bio_dt_s=bio_dt_s)
+    if sub_wave == "F3d_murine_lysogen":
+        return build_f3d_murine_lysogen_configs(provenance, bio_dt_s=bio_dt_s)
     raise ValueError(f"Unknown Wave F3 sub-wave: {sub_wave!r}")
 
 
 def _assert_single_mechanistic_arm_invariants(
     arm: WaveF3ArmSpec,
     reference: dict[str, Any],
+    *,
+    invariant_keys: Sequence[str] = FROZEN_INVARIANT_LAYER3_KEYS,
 ) -> None:
     l3 = arm.config.get("layer3", {})
     if l3.get("per_benchmark_cost_override_prohibited") is not True:
@@ -1297,7 +1786,7 @@ def _assert_single_mechanistic_arm_invariants(
             f"Per-benchmark guild_partition_alpha override on {arm.arm_id}: "
             f"expected {expected_alpha}, got {actual_alpha}"
         )
-    for key in FROZEN_INVARIANT_LAYER3_KEYS:
+    for key in invariant_keys:
         val = l3.get(key)
         ref_val = reference[key]
         if isinstance(ref_val, bool):
@@ -1316,11 +1805,12 @@ def _assert_single_mechanistic_arm_invariants(
 
 
 def assert_no_per_benchmark_overrides(arms: Sequence[WaveF3ArmSpec]) -> None:
-    """Fail closed if any mechanistic Train/Held-Out arm alters the frozen global vector."""
+    """Fail closed if any mechanistic Train/Held-Out/F3d arm alters the frozen global vector."""
     mech_arms = [
         arm
         for arm in arms
-        if arm.model_variant in {"mechanistic_frozen", "purge_protocol"}
+        if arm.model_variant
+        in {"mechanistic_frozen", "purge_protocol", "purge_protocol_control", "lysogen_hazard_sweep"}
     ]
     if not mech_arms:
         return
@@ -1338,7 +1828,12 @@ def assert_no_per_benchmark_overrides(arms: Sequence[WaveF3ArmSpec]) -> None:
             )
 
     for arm in mech_arms:
-        _assert_single_mechanistic_arm_invariants(arm, reference)
+        keys = (
+            FROZEN_INVARIANT_F3D_LAYER3_KEYS
+            if arm.model_variant == "lysogen_hazard_sweep"
+            else FROZEN_INVARIANT_LAYER3_KEYS
+        )
+        _assert_single_mechanistic_arm_invariants(arm, reference, invariant_keys=keys)
 
 
 def assert_demographic_null_parity(
