@@ -4,9 +4,9 @@
   "contract_id": "INTERFACES_V2",
   "provenance": {
     "gutibm_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
-    "generated_utc": "2027-01-01T04:22:56Z",
+    "generated_utc": "2027-01-01T04:28:58Z",
     "binary_platform": "linux_x86_64_cpu",
-    "ecr_archival_tag": "campaign-ptv2-reduced-2abbf8d3-20261220",
+    "ecr_archival_tag": "release-v2.1.1-f648ea04",
     "oxygen_preset_name": "tissue_robin_healthy_dtn",
     "oxygen_preset_hash": "7bfe901346d98657",
     "bio_dt_s": 60.0,

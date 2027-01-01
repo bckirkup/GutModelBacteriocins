@@ -1,8 +1,8 @@
 {
  "schema": "wavef2_colicin_kernel_readout.v1",
- "generated_utc": "2027-01-01T04:22:56Z",
+ "generated_utc": "2027-01-01T04:28:58Z",
  "git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
- "execution_context": "production colicin-kernel campaign 2026-12-31: 90 probe arms (3 strata x 3 supply mults x 10 seeds), full SPD010_SURF0 successor physics, release v2.1.1 image (digest-pinned f648ea04)",
+ "execution_context": "production colicin-kernel campaign 2026-12-31: 90 probe arms (3 strata x 3 supply mults x 10 seeds), full SPD010_SURF0 successor physics, release v2.1.1 image (digest-pinned f648ea04). Demographic/validation knot records archived from the locked-table campaign (release-v2.1.0-40da7e09 lineage); the colicin kernel measurements are the new content of this reduction.",
  "campaign_completion": {
   "arms_total": 90,
   "arms_measured": 90,
@@ -21,6 +21,9 @@
   24.0,
   92.0
  ],
+ "injected_fallback_t_unit_mol_m3": 1.4370106621732902e-08,
+ "injection_source": "experiments/wave_f2/production_20261231/t_unit_injection.json (post-Wave-F1 median, CALIBRATED_POST_TRACK_D)",
+ "comparison_note": "measured t_unit is BELOW the injected fallback at supply 0.5-1.0 in every stratum (faster effective binding) but AT or slightly ABOVE it at supply 2.0 \u2014 the pinned constant is a reasonable mean-field value at base/high supply and overestimates t_unit at low supply; the measured kernel resolves a supply dependence the constant cannot represent",
  "measured_knots": [
   {
    "stratum": "Crypt",
@@ -28,6 +31,7 @@
    "t_unit_mean_mol_m3": 6.142037688e-09,
    "t_unit_sd": 1.081151951e-09,
    "t_unit_cv": 0.176025,
+   "t_unit_ratio_vs_injection": 0.42741768378468215,
    "kills_per_sos_mean": 2.410558506,
    "kills_per_sos_sd": 1.188747547,
    "kills_per_sos_cv": 0.493142,
@@ -41,6 +45,7 @@
    "t_unit_mean_mol_m3": 1.065262187e-08,
    "t_unit_sd": 1.169498779e-09,
    "t_unit_cv": 0.109785,
+   "t_unit_ratio_vs_injection": 0.7413043027731824,
    "kills_per_sos_mean": 1.716783091,
    "kills_per_sos_sd": 1.190757431,
    "kills_per_sos_cv": 0.693598,
@@ -54,6 +59,7 @@
    "t_unit_mean_mol_m3": 1.690133826e-08,
    "t_unit_sd": 2.719555176e-09,
    "t_unit_cv": 0.160908,
+   "t_unit_ratio_vs_injection": 1.1761456407316382,
    "kills_per_sos_mean": 0.8811031595,
    "kills_per_sos_sd": 0.7464877203,
    "kills_per_sos_cv": 0.847219,
@@ -67,6 +73,7 @@
    "t_unit_mean_mol_m3": 7.515840461e-09,
    "t_unit_sd": 5.677561855e-10,
    "t_unit_cv": 0.075541,
+   "t_unit_ratio_vs_injection": 0.5230191159217481,
    "kills_per_sos_mean": 1.8853235,
    "kills_per_sos_sd": 0.6764239169,
    "kills_per_sos_cv": 0.358784,
@@ -80,6 +87,7 @@
    "t_unit_mean_mol_m3": 1.13044515e-08,
    "t_unit_sd": 5.434660512e-10,
    "t_unit_cv": 0.048075,
+   "t_unit_ratio_vs_injection": 0.7866644136727211,
    "kills_per_sos_mean": 1.466153762,
    "kills_per_sos_sd": 0.9602303892,
    "kills_per_sos_cv": 0.654932,
@@ -93,6 +101,7 @@
    "t_unit_mean_mol_m3": 1.392600829e-08,
    "t_unit_sd": 1.007492468e-09,
    "t_unit_cv": 0.072346,
+   "t_unit_ratio_vs_injection": 0.9690956829045888,
    "kills_per_sos_mean": 0.6754379964,
    "kills_per_sos_sd": 0.2763815954,
    "kills_per_sos_cv": 0.409189,
@@ -106,6 +115,7 @@
    "t_unit_mean_mol_m3": 7.410873568e-09,
    "t_unit_sd": 6.144760217e-10,
    "t_unit_cv": 0.082915,
+   "t_unit_ratio_vs_injection": 0.5157145846636952,
    "kills_per_sos_mean": 2.068497931,
    "kills_per_sos_sd": 1.076332721,
    "kills_per_sos_cv": 0.520345,
@@ -119,6 +129,7 @@
    "t_unit_mean_mol_m3": 1.135847663e-08,
    "t_unit_sd": 1.013149448e-09,
    "t_unit_cv": 0.089198,
+   "t_unit_ratio_vs_injection": 0.7904239633700277,
    "kills_per_sos_mean": 1.304686156,
    "kills_per_sos_sd": 0.8692594037,
    "kills_per_sos_cv": 0.666259,
@@ -132,6 +143,7 @@
    "t_unit_mean_mol_m3": 1.415918352e-08,
    "t_unit_sd": 1.368832386e-09,
    "t_unit_cv": 0.096675,
+   "t_unit_ratio_vs_injection": 0.985322092084278,
    "kills_per_sos_mean": 0.7516828266,
    "kills_per_sos_sd": 0.4885978291,
    "kills_per_sos_cv": 0.650005,
@@ -139,6 +151,5 @@
    "window_delta_colicin_kills_total": null,
    "window_delta_sos_inductions_total": null
   }
- ],
- "injected_fallback_t_unit_mol_m3": 3e-08
+ ]
 }
