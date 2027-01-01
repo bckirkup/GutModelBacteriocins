@@ -22,7 +22,6 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
-
 from wave_f2 import (
     ALLOWED_BIO_DT_S,
     DEFAULT_BIO_DT_S,
@@ -394,6 +393,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
                 expected_arm_ids=expected_ids,
                 min_seeds_per_condition=min_seeds,
                 n_bootstrap=args.n_bootstrap,
+                require_execution_provenance=True,
             )
             if isinstance(payload, dict) and payload.get("exclusions"):
                 # Disclose index-build exclusions so a pass can never silently
@@ -407,6 +407,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
                 min_paired_seeds=args.min_paired_seeds,
                 tost_margin=args.tost_margin,
                 n_bootstrap=args.n_bootstrap,
+                require_execution_provenance=True,
             )
 
     report_text = dumps_strict_json(report)

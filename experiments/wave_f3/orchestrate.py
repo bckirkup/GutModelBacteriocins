@@ -29,7 +29,6 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
-
 from wave_f3 import (
     DEFAULT_BIO_DT_S,
     DEFAULT_LHS_DRAWS,
@@ -237,6 +236,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
         suite_inputs,
         n_bootstrap=int(args.n_bootstrap),
         seed=int(args.seed),
+        require_execution_provenance=True,
     )
     rendered = dumps_strict_json(report)
     if args.output:
@@ -264,6 +264,7 @@ def _cmd_evaluate_f3d(args: argparse.Namespace) -> int:
         alpha=float(args.alpha),
         require_complete_design=bool(args.require_complete_design),
         expected_seeds_per_cell=args.expected_seeds_per_cell,
+        require_execution_provenance=True,
     )
     rendered = dumps_strict_json(report)
     if args.output:

@@ -23,9 +23,12 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PYTHON_DIR = REPO_ROOT / "python"
-for _path in (str(REPO_ROOT), str(PYTHON_DIR)):
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+for _path in (str(REPO_ROOT), str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
+
+from replicate_integrity import execution_independence_fields_from_collection_row
 
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
@@ -189,6 +192,7 @@ def _build_arm_record(
         "condition_id": condition,
         "seed": cond_seed,
         "snapshot_path": snapshot_ref,
+        **execution_independence_fields_from_collection_row(row),
     }
     record.update(conservation)
     record.update(step_fields)
@@ -244,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if exclusions and not args.allow_exclusions:
         raise ValueError("F2b arms-index build failed closed: " + "; ".join(exclusions[:8]))
-    payload = {"schema": "wave_f2b_arms_index_v1", "arms": records}
+    payload = {"schema": "wave_f2b_arms_index_v2", "arms": records}
     if exclusions:
         payload["exclusions"] = sorted(exclusions)
     write_text_file(

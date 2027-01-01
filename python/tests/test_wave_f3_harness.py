@@ -533,7 +533,23 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
         dtype=float,
     )
 
+    execution_records = []
+    for idx in range(91):
+        arm_id = f"mock_f3_suite_arm_{idx:03d}"
+        execution_records.append(
+            {
+                "arm_id": arm_id,
+                "batch_job_id": f"mock-f3-suite-job-{idx:03d}",
+                "batch_status": "SUCCEEDED",
+                "input_sha256": hashlib.sha256(arm_id.encode("utf-8")).hexdigest(),
+                "input_uri": f"s3://mock-inputs/{arm_id}.json",
+                "completion_receipt_valid": True,
+                "completion_receipt_schema": "gutibm_completion_receipt.v1",
+            }
+        )
+
     return {
+        "execution_records": execution_records,
         "pillar2": {
             "MUC-16S-05": {
                 "inner_cells": [1.0e5, 1.2e5],

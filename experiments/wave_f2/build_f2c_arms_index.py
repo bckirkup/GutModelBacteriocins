@@ -17,6 +17,8 @@ from typing import Any
 import h5py
 import numpy as np
 from build_f2b_arms_index import final_attempt_dir, load_conservation_fields
+from replicate_integrity import execution_independence_fields_from_collection_row
+
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 PRODUCER_ROLE = 1
@@ -98,6 +100,7 @@ def build_arms_index(collection: dict[str, Any]) -> tuple[list[dict[str, Any]], 
             "arm_id": arm_id,
             "seed": seed,
             "treatment": treatment,
+            **execution_independence_fields_from_collection_row(row),
         }
         record.update(conservation)
         record.update(census)
@@ -125,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"arms": len(records), "exclusions": failures, "error": "exclusions present"}))
         return 2
     payload = {
-        "schema": "wavef2-f2c-arms-index-v1",
+        "schema": "wavef2-f2c-arms-index-v2",
         "producer_fraction_definition": "whole-segment census: patch inner+outer+pool cells per strain, grouped by checkpoint strain_roles (Producer=1, Sensitive=2)",
         "arms": records,
         "exclusions": failures,

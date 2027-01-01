@@ -194,9 +194,17 @@ def _build_synthetic_f3d_inputs(
                 for t in range(1, 7)
             ]
             lytic_deaths = 0.0 if abs(hazard) <= 1.0e-18 else float(round(1.0e10 * hazard * (1.0 + 0.05 * rep), 2))
+            arm_id = f"f3d_{cell_id.lower()}_seed{seed}"
             arm_rows.append(
                 {
+                    "arm_id": arm_id,
                     "seed": seed,
+                    "batch_job_id": f"mock-f3d-job-{cell_id}-{seed}",
+                    "batch_status": "SUCCEEDED",
+                    "input_sha256": hashlib.sha256(arm_id.encode("utf-8")).hexdigest(),
+                    "input_uri": f"s3://mock-inputs/{arm_id}.json",
+                    "completion_receipt_valid": True,
+                    "completion_receipt_schema": "gutibm_completion_receipt.v1",
                     "hazard_per_s": hazard,
                     "is_lysogen": True,
                     "ledger_conservation_rel_err": 1.0e-14 * (1.0 + 0.1 * rep),
@@ -500,7 +508,7 @@ def test_f3b_mechanical_only_purge_control_paired_with_coordinated_flush(tmp_pat
 # ---------------------------------------------------------------------------
 
 
-def test_pairwise_trajectory_uniqueness_guard_passes_and_fails_closed() -> None:
+def test_pairwise_output_ties_are_telemetry_until_duplicate_fraction_is_excessive() -> None:
     good = {
         101: [1.0, 2.0, 3.0],
         102: [1.0, 2.0 + 1.0e-9, 3.0],
@@ -511,17 +519,27 @@ def test_pairwise_trajectory_uniqueness_guard_passes_and_fails_closed() -> None:
     assert audit["n_pairs"] == 3
     assert audit["min_pairwise_max_abs_diff"] > PAIRWISE_TRAJECTORY_UNIQUENESS_TOL
 
-    # Colliding distinct seeds (difference <= 1e-12) must fail closed
+    isolated_tie = {2000 + idx: [float(idx), float(idx) + 0.5] for idx in range(20)}
+    isolated_tie[2001] = list(isolated_tie[2000])
+    isolated_audit = assert_pairwise_trajectory_uniqueness(
+        isolated_tie,
+        tol=PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    )
+    assert isolated_audit["passed"] is True
+    assert isolated_audit["n_tie_pairs"] == 1
+    assert isolated_audit["tie_clusters"][0]["size"] == 2
+
+    # A tie cluster involving two of only three replicates is a saturated duplicate
+    # fraction and remains fail-closed structural collapse evidence.
     colliding = {
         101: [1.0, 2.0, 3.0],
         102: [1.0, 2.0 + 5.0e-13, 3.0],
         103: [1.5, 2.5, 3.5],
     }
-    with pytest.raises(ValueError, match="pairwise trajectory-uniqueness guard failed"):
+    with pytest.raises(ValueError, match="structural duplicate-output collapse"):
         assert_pairwise_trajectory_uniqueness(colliding, tol=PAIRWISE_TRAJECTORY_UNIQUENESS_TOL)
 
-    # Also fail closed inside evaluate_wave_f3_suite
-    with pytest.raises(ValueError, match="pairwise trajectory-uniqueness guard failed"):
+    with pytest.raises(ValueError, match="structural duplicate-output collapse"):
         evaluate_wave_f3_suite({"seed_trajectories": {"LONG-01": colliding}})
 
 
@@ -651,6 +669,41 @@ def test_wave_f3d_evaluator_end_to_end_220_arms_and_holm_tost() -> None:
     assert contrasts["D2_murine_1pM_vs_human_1pM_scale_gap"]["equivalent_within_tost_holm"] is False
 
 
+def test_wave_f3d_isolated_absorbing_or_discrete_trajectory_tie_is_telemetry() -> None:
+    payload = _build_synthetic_f3d_inputs(n_seeds=20)
+    cell = payload["cells"]["D2_ctrl_0"]
+    cell[1]["trajectory"] = list(cell[0]["trajectory"])
+    report = evaluate_wave_f3d_lysogen(payload)
+    uniqueness = report["cell_summaries"]["D2_ctrl_0"]["trajectory_uniqueness"]
+    assert report["passed"] is True
+    assert uniqueness["passed"] is True
+    assert uniqueness["n_tie_pairs"] == 1
+    assert uniqueness["tie_clusters"][0]["size"] == 2
+
+
+def test_wave_f3d_absorbing_zero_endpoint_ties_do_not_count_as_structural_collapse() -> None:
+    payload = _build_synthetic_f3d_inputs(n_seeds=20)
+    cell = payload["cells"]["D2_f4a_murine_1uM_shielded"]
+    absorbing_trajectory = [8.0, 4.0, 1.0, 0.0, 0.0, 0.0]
+    for idx in range(8):
+        cell[idx]["trajectory"] = list(absorbing_trajectory)
+        cell[idx]["target_endpoint_log10"] = 0.0
+    report = evaluate_wave_f3d_lysogen(payload)
+    uniqueness = report["cell_summaries"]["D2_f4a_murine_1uM_shielded"]["trajectory_uniqueness"]
+    assert report["passed"] is True
+    assert uniqueness["passed"] is True
+    assert uniqueness["n_tie_pairs"] == 28
+    assert uniqueness["tie_clusters"][0]["size"] == 8
+    assert uniqueness["tie_clusters"][0]["absorbing_boundary_tie_cluster"] is True
+    assert uniqueness["structural_duplicate_fraction_exceeded"] is False
+
+
+def _collapse_first_six_d2_control_trajectories(payload: dict[str, Any]) -> None:
+    reference = list(payload["cells"]["D2_ctrl_0"][0]["trajectory"])
+    for idx in range(1, 6):
+        payload["cells"]["D2_ctrl_0"][idx]["trajectory"] = list(reference)
+
+
 @pytest.mark.parametrize(
     "mutation_name,mutator,match_regex",
     [
@@ -686,11 +739,9 @@ def test_wave_f3d_evaluator_end_to_end_220_arms_and_holm_tost() -> None:
             "is_lysogen=True",
         ),
         (
-            "colliding_seed_trajectories",
-            lambda p: p["cells"]["D2_ctrl_0"][1].__setitem__(
-                "trajectory", list(p["cells"]["D2_ctrl_0"][0]["trajectory"])
-            ),
-            "pairwise trajectory-uniqueness guard failed",
+            "saturated_seed_trajectory_collapse",
+            _collapse_first_six_d2_control_trajectories,
+            "structural duplicate-output collapse",
         ),
         (
             "biosafety_secondary_amp_true",
@@ -821,9 +872,15 @@ def test_wave_f3d_complete_design_fails_on_22_records_and_conflicting_replicates
 
     # Extra unexpected cell beyond the 11-cell roster fails complete-design verification
     payload_extra = _build_synthetic_f3d_inputs(n_seeds=20)
-    payload_extra["cells"]["D9_unexpected_extra_cell"] = list(
-        payload_extra["cells"]["D1_ctrl_0"][:2]
-    )
+    extra_rows: list[dict[str, Any]] = []
+    for idx, source in enumerate(payload_extra["cells"]["D1_ctrl_0"][:2]):
+        row = dict(source)
+        row["arm_id"] = f"f3d_d9_extra_seed{idx}"
+        row["batch_job_id"] = f"mock-f3d-job-D9-{idx}"
+        row["input_sha256"] = hashlib.sha256(row["arm_id"].encode("utf-8")).hexdigest()
+        row["input_uri"] = f"s3://mock-inputs/{row['arm_id']}.json"
+        extra_rows.append(row)
+    payload_extra["cells"]["D9_unexpected_extra_cell"] = extra_rows
     report_extra = evaluate_wave_f3d_lysogen(payload_extra, require_complete_design=True)
     assert report_extra["complete_220_arm_design"] is False
     assert report_extra["passed"] is False

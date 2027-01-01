@@ -126,6 +126,17 @@ def _make_f2c_paired_records(seed_rng: int = 777) -> list[dict[str, Any]]:
     return records
 
 
+def _mock_execution_provenance(arm_id: str, index: int) -> dict[str, Any]:
+    return {
+        "batch_job_id": f"mock-batch-job-{index}",
+        "batch_status": "SUCCEEDED",
+        "input_sha256": hashlib.sha256(arm_id.encode("utf-8")).hexdigest(),
+        "input_uri": f"s3://mock-inputs/{arm_id}.json",
+        "completion_receipt_valid": True,
+        "completion_receipt_schema": "gutibm_completion_receipt.v1",
+    }
+
+
 def _make_synthetic_snapshot(path: Path, *, seed: int) -> Path:
     rng = np.random.default_rng(seed)
     n_inner, n_outer = 10, 70
@@ -190,17 +201,15 @@ def _write_chain_csv(path: Path, step_totals: list[tuple[int, float, float]]) ->
 # ---------------------------------------------------------------------------
 
 
-def test_adv047_pairwise_uniqueness_flags_ulp_collisions_and_production_f2c() -> None:
-    values = {
-        20263001: 0.1730000000000000,
-        20263002: 0.1735000000000000,
-        20263009: 0.1733576499046535,
-        20263016: 0.17335764990465347,
-    }
+def test_replicate_tie_audit_preserves_isolated_f2c_multinomial_collision() -> None:
+    values = {20263001 + idx: 0.15 + idx * 1.0e-4 for idx in range(20)}
+    values[20263009] = 0.1733576499046535
+    values[20263016] = 0.17335764990465347
     chk = check_pairwise_trajectory_uniqueness(values, label="synthetic_ulp")
-    assert chk["passed"] is False
+    assert chk["passed"] is True
     assert chk["n_collisions"] == 1
     assert chk["min_pairwise_abs_diff"] <= PAIRWISE_TRAJECTORY_UNIQUENESS_TOL
+    assert chk["largest_nonboundary_tie_cluster_fraction"] == pytest.approx(2 / 20)
     assert (chk["collisions"][0]["seed_a"], chk["collisions"][0]["seed_b"]) == (20263009, 20263016)
 
     records = _make_f2c_paired_records()
@@ -212,10 +221,23 @@ def test_adv047_pairwise_uniqueness_flags_ulp_collisions_and_production_f2c() ->
     p9 = next(r for r in collided if r["arm_id"] == "prod_20263009")
     p16 = next(r for r in collided if r["arm_id"] == "prod_20263016")
     p16["final_producer_fraction"] = p9["final_producer_fraction"] + 5.551115123125783e-17
-    bad_rep = evaluate_f2c_b4_v2(collided, n_bootstrap=300)
-    assert bad_rep["passed"] is False
-    assert bad_rep["pairwise_uniqueness"]["passed"] is False
-    assert any("ADV-047" in f for f in bad_rep["failures"])
+    tied_rep = evaluate_f2c_b4_v2(collided, n_bootstrap=300)
+    assert tied_rep["passed"] is True
+    assert tied_rep["n_paired_seeds"] == 20
+    assert tied_rep["pairwise_uniqueness"]["passed"] is True
+    prod_chk = tied_rep["pairwise_uniqueness"]["checks"]["f_c_producer"]
+    assert prod_chk["n_tie_pairs"] == 1
+    assert prod_chk["tie_clusters"][0]["size"] == 2
+
+    saturated = [dict(r) for r in records]
+    collapsed_value = 0.617283945
+    for seed in range(20263001, 20263007):
+        row = next(r for r in saturated if r["arm_id"] == f"prod_{seed}")
+        row["final_producer_fraction"] = collapsed_value
+    collapsed_rep = evaluate_f2c_b4_v2(saturated, n_bootstrap=300)
+    assert collapsed_rep["passed"] is False
+    assert collapsed_rep["pairwise_uniqueness"]["passed"] is False
+    assert any("structural duplicate" in f for f in collapsed_rep["failures"])
 
     prod_f2c = PROD_DIR / "f2c_r2_b4v2_readout.json"
     if prod_f2c.is_file():
@@ -224,7 +246,7 @@ def test_adv047_pairwise_uniqueness_flags_ulp_collisions_and_production_f2c() ->
             [(int(r["seed"]), float(r["f_c_producer"])) for r in obs],
             label="prod_f2c_producer",
         )
-        assert prod_chk["passed"] is False
+        assert prod_chk["passed"] is True
         assert prod_chk["n_collisions"] == 1
         assert (prod_chk["collisions"][0]["seed_a"], prod_chk["collisions"][0]["seed_b"]) == (
             20263009,
@@ -233,7 +255,34 @@ def test_adv047_pairwise_uniqueness_flags_ulp_collisions_and_production_f2c() ->
         assert prod_chk["min_pairwise_abs_diff"] < 1.0e-16
 
 
-def test_adv047_f2b_cross_condition_collision_fails_closed(tmp_path: Path) -> None:
+def test_execution_independence_fails_closed_on_aliased_or_missing_provenance() -> None:
+    records = _make_f2c_paired_records()
+    missing_rep = evaluate_f2c_b4_v2(records, n_bootstrap=300, require_execution_provenance=True)
+    assert missing_rep["passed"] is False
+    assert missing_rep["execution_independence"]["status"] == "not_provided"
+    assert any("execution provenance is required" in f for f in missing_rep["failures"])
+
+    provenanced = [
+        {**row, **_mock_execution_provenance(str(row["arm_id"]), idx)}
+        for idx, row in enumerate(records)
+    ]
+    provenanced[1]["batch_job_id"] = provenanced[0]["batch_job_id"]
+    provenanced[2]["input_sha256"] = provenanced[0]["input_sha256"]
+    provenanced[3]["completion_receipt_valid"] = False
+    bad_rep = evaluate_f2c_b4_v2(
+        provenanced,
+        n_bootstrap=300,
+        require_execution_provenance=True,
+    )
+    assert bad_rep["passed"] is False
+    assert bad_rep["execution_independence"]["passed"] is False
+    joined = "\n".join(bad_rep["execution_independence"]["failures"])
+    assert "duplicate Batch job id" in joined
+    assert "duplicate effective input SHA-256" in joined
+    assert "completion_receipt_valid is not true" in joined
+
+
+def test_f2b_cross_condition_ties_are_telemetry_until_saturated(tmp_path: Path) -> None:
     shared_snap = _make_synthetic_snapshot(tmp_path / "shared.npz", seed=9999)
     records: list[dict[str, Any]] = []
     for cond_id, offset in (("spat08_09_healthy_proximal", 100), ("spat08_09_healthy_distal", 200)):
@@ -255,11 +304,47 @@ def test_adv047_f2b_cross_condition_collision_fails_closed(tmp_path: Path) -> No
                     "all_species_clip_to_flux_max": 1.0e-5,
                 }
             )
-    rep = evaluate_f2b_spat_microscopy(records, require_all_targets=False, n_bootstrap=300)
-    assert rep["passed"] is False
-    assert rep["pairwise_uniqueness"]["passed"] is False
-    assert rep["pairwise_uniqueness"]["cross_condition_same_seed"]["n_collisions"] == 1
-    assert any("ADV-047 cross-condition" in f for f in rep["failures"])
+    rep = evaluate_f2b_spat_microscopy(
+        records, require_all_targets=False, n_bootstrap=300, spat08_min_gt_ratio=0.1
+    )
+    assert rep["passed"] is True
+    assert rep["pairwise_uniqueness"]["passed"] is True
+    cross = rep["pairwise_uniqueness"]["cross_condition_same_seed"]
+    assert cross["n_collisions"] == 1
+    assert cross["tie_pair_fraction"] == pytest.approx(0.1)
+
+    saturated_records: list[dict[str, Any]] = []
+    saturated_snapshots = {
+        seed: _make_synthetic_snapshot(tmp_path / f"saturated_{seed}.npz", seed=9000 + seed)
+        for seed in range(20262501, 20262504)
+    }
+    for cond_id, offset in (("spat08_09_healthy_proximal", 300), ("spat08_09_healthy_distal", 400)):
+        for s_idx in range(10):
+            seed = 20262501 + s_idx
+            snap = (
+                saturated_snapshots[seed]
+                if s_idx < 3
+                else _make_synthetic_snapshot(tmp_path / f"sat_{cond_id}_{seed}.npz", seed=seed + offset)
+            )
+            saturated_records.append(
+                {
+                    "arm_id": f"sat_{cond_id}_{seed}",
+                    "condition_id": cond_id,
+                    "seed": seed,
+                    "snapshot_path": str(snap),
+                    "termination_reason_code": 0,
+                    "negative_o2_excursions": 0,
+                    "all_species_clip_to_flux_max": 1.0e-5,
+                }
+            )
+    saturated_rep = evaluate_f2b_spat_microscopy(
+        saturated_records, require_all_targets=False, n_bootstrap=300, spat08_min_gt_ratio=0.1
+    )
+    assert saturated_rep["passed"] is False
+    saturated_cross = saturated_rep["pairwise_uniqueness"]["cross_condition_same_seed"]
+    assert saturated_cross["tie_pair_fraction"] == pytest.approx(0.3)
+    assert saturated_cross["structural_cross_condition_collapse"] is True
+    assert any("saturated output collapse" in f for f in saturated_rep["failures"])
 
 
 @pytest.mark.parametrize(
@@ -318,7 +403,7 @@ def test_adv049_bounded_positive_cis_never_negative() -> None:
 @pytest.mark.parametrize(
     ("filename", "expected_legacy_oob", "expected_unique_pass", "expected_cross_collisions"),
     [
-        ("f2b_r2_spat_readout.json", 6, False, 11),
+        ("f2b_r2_spat_readout.json", 6, True, 11),
         ("f2b_spat03_readout.json", 4, True, 0),
     ],
 )
@@ -817,6 +902,7 @@ def test_pr_c_uniform_z_microscopy_end_to_end_and_bootstrap_propagation(
                 "termination_reason_code": 0,
                 "negative_o2_excursions": 0,
                 "all_species_clip_to_flux_max": 1.0e-5,
+                **_mock_execution_provenance(arm_id, len(arm_rows)),
             }
         )
 
