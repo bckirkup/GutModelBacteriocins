@@ -533,7 +533,23 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
         dtype=float,
     )
 
+    execution_records = []
+    for idx in range(388):
+        arm_id = f"mock_f3_suite_arm_{idx:03d}"
+        execution_records.append(
+            {
+                "arm_id": arm_id,
+                "batch_job_id": f"mock-f3-suite-job-{idx:03d}",
+                "batch_status": "SUCCEEDED",
+                "input_sha256": hashlib.sha256(arm_id.encode("utf-8")).hexdigest(),
+                "input_uri": f"s3://mock-inputs/{arm_id}.json",
+                "completion_receipt_valid": True,
+                "completion_receipt_schema": "gutibm_completion_receipt.v1",
+            }
+        )
+
     return {
+        "execution_records": execution_records,
         "pillar2": {
             "MUC-16S-05": {
                 "inner_cells": [1.0e5, 1.2e5],
@@ -796,6 +812,17 @@ def test_sensitivity_fails_closed_on_nan_and_constant_columns() -> None:
 # ---------------------------------------------------------------------------
 # 6. CLI orchestrate.py smoke test across all 4 subcommands
 # ---------------------------------------------------------------------------
+
+
+def test_strict_suite_provenance_requires_complete_core_execution_census(tmp_path: Path) -> None:
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    suite_inputs["execution_records"] = suite_inputs["execution_records"][:1]
+    with pytest.raises(ValueError, match="expected 388 execution record"):
+        evaluate_wave_f3_suite(
+            suite_inputs,
+            n_bootstrap=100,
+            require_execution_provenance=True,
+        )
 
 
 def test_orchestrate_cli_all_subcommands(tmp_path: Path) -> None:

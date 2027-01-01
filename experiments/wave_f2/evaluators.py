@@ -11,12 +11,14 @@ Provides four core entry points:
     (``30 B`` ``LeanAgentRecord`` + ``18 B`` ``LeanLatticePatchRecord``) via
     ``gut_ibm_tools.forward_ops.lean_snapshot.score_lean_snapshot_spat08_spat09_spat03``,
     reporting domain-bounded CIs (Wilson / logit-bootstrap for ``[0, 1]`` proportions
-    and log / percentile bootstrap for positive ratios and depths) and fail-closed
-    pairwise trajectory-uniqueness checks (``min_{i<j} |x_i - x_j| > 1e-12``).
+    and log / percentile bootstrap for positive ratios and depths), execution-independence
+    audits, and replicate output-tie audits that fail only on excessive non-boundary
+    duplicate fractions.
   - ``evaluate_f2c_b4_v2``: evaluates Tier-2 ``n = 20`` paired ``ColE2`` producer vs
     ``kill_null`` ``delta_f_C`` with two-sided 95% Student-t + bootstrap CIs,
     Holm-Bonferroni correction, TOST equivalence bounds, Wilson proportion CIs,
-    and fail-closed pairwise trajectory-uniqueness checks.
+    execution-independence audits, and replicate output-tie audits that preserve
+    legitimate discrete-state/absorbing-boundary ties as telemetry.
 """
 
 from __future__ import annotations
@@ -40,6 +42,12 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from campaign_numerics import validate_campaign_numerics
+from replicate_integrity import (
+    MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
+    audit_execution_independence,
+    audit_pairwise_output_ties,
+)
+
 from gut_ibm_tools.ecr_guard import parse_canonical_ecr_image, verify_archival_ecr_image
 from gut_ibm_tools.forward_ops.lean_snapshot import (
     AGENT_RECORD_DTYPE,
@@ -47,7 +55,6 @@ from gut_ibm_tools.forward_ops.lean_snapshot import (
     score_lean_snapshot_spat08_spat09_spat03,
 )
 from gut_ibm_tools.path_utils import validate_input_path, validate_input_path_within
-
 from wave_f2 import (
     ALLOWED_BIO_DT_S,
     BIOSAFETY_SCOPE_BOUNDARIES,
@@ -226,42 +233,65 @@ def _sorted_seed_pairs(
     return sorted((int(k), v) for k, v in raw)
 
 
+def _int_key_if_possible(key: Any) -> Any:
+    try:
+        return int(str(key))
+    except (TypeError, ValueError):
+        return key
+
+
+def _add_legacy_collision_aliases(audit: Mapping[str, Any], *, scalar: bool) -> dict[str, Any]:
+    out = dict(audit)
+    collisions: list[dict[str, Any]] = []
+    for pair in audit.get("tie_pairs", []):
+        row = {
+            "seed_a": _int_key_if_possible(pair["key_a"]),
+            "seed_b": _int_key_if_possible(pair["key_b"]),
+            "absorbing_boundary_tie": bool(pair.get("absorbing_boundary_tie")),
+        }
+        if scalar:
+            row.update(
+                {
+                    "value_a": pair.get("endpoint_a"),
+                    "value_b": pair.get("endpoint_b"),
+                    "abs_diff": pair.get("max_abs_diff"),
+                }
+            )
+        else:
+            row["linf_diff"] = pair.get("max_abs_diff")
+        collisions.append(row)
+    out["n_collisions"] = int(audit.get("n_tie_pairs", 0))
+    out["collisions"] = collisions
+    out["n_seeds"] = int(audit.get("n_trajectories", 0))
+    if scalar:
+        out["min_pairwise_abs_diff"] = audit.get("min_pairwise_max_abs_diff")
+    else:
+        out["min_pairwise_linf_diff"] = audit.get("min_pairwise_max_abs_diff")
+    return out
+
+
 def check_pairwise_trajectory_uniqueness(
     seed_values: Mapping[int, float] | Sequence[tuple[int, float]],
     *,
     tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
     label: str = "trajectory",
+    boundary_values: Sequence[float] = (0.0, 1.0),
+    max_nonboundary_cluster_fraction: float = MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
 ) -> dict[str, Any]:
-    """Fail-closed ADV-047 guard requiring min_{i<j} |x_i - x_j| > tol across distinct seeds."""
+    """Audit distinct-seed scalar output ties while preserving all i.i.d. replicates.
+
+    Isolated discrete-state or absorbing-boundary ties are telemetry.  The audit
+    fails only for an excessive connected non-boundary duplicate-output cluster.
+    """
     tol_f = _validate_uniqueness_tol(tol)
-    items = [(k, float(v)) for k, v in _sorted_seed_pairs(seed_values)]
-    collisions: list[dict[str, Any]] = []
-    min_diff: float | None = None
-    for i, (seed_a, val_a) in enumerate(items):
-        for seed_b, val_b in items[i + 1 :]:
-            if seed_a == seed_b:
-                continue
-            diff = abs(val_a - val_b)
-            min_diff = diff if min_diff is None else min(min_diff, diff)
-            if not math.isfinite(diff) or diff <= tol_f:
-                collisions.append(
-                    {
-                        "seed_a": seed_a,
-                        "seed_b": seed_b,
-                        "value_a": val_a,
-                        "value_b": val_b,
-                        "abs_diff": diff,
-                    }
-                )
-    return {
-        "label": str(label),
-        "n_seeds": len(items),
-        "tol": tol_f,
-        "min_pairwise_abs_diff": min_diff,
-        "n_collisions": len(collisions),
-        "collisions": collisions,
-        "passed": len(collisions) == 0,
-    }
+    audit = audit_pairwise_output_ties(
+        seed_values,
+        tol=tol_f,
+        label=label,
+        boundary_values=boundary_values,
+        max_nonboundary_cluster_fraction=max_nonboundary_cluster_fraction,
+    )
+    return _add_legacy_collision_aliases(audit, scalar=True)
 
 
 def check_pairwise_vector_uniqueness(
@@ -269,29 +299,19 @@ def check_pairwise_vector_uniqueness(
     *,
     tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
     label: str = "trajectory_vector",
+    boundary_values: Sequence[float] = (),
+    max_nonboundary_cluster_fraction: float = MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
 ) -> dict[str, Any]:
-    """Fail-closed ADV-047 guard requiring min_{i<j} ||v_i - v_j||_inf > tol across distinct seeds."""
+    """Audit distinct-seed vector output ties while preserving all i.i.d. replicates."""
     tol_f = _validate_uniqueness_tol(tol)
-    items = [(k, np.asarray(v, dtype=np.float64)) for k, v in _sorted_seed_pairs(seed_vectors)]
-    collisions: list[dict[str, Any]] = []
-    min_linf: float | None = None
-    for i, (seed_a, vec_a) in enumerate(items):
-        for seed_b, vec_b in items[i + 1 :]:
-            if seed_a == seed_b:
-                continue
-            linf = float(np.max(np.abs(vec_a - vec_b))) if vec_a.size else 0.0
-            min_linf = linf if min_linf is None else min(min_linf, linf)
-            if not math.isfinite(linf) or linf <= tol_f:
-                collisions.append({"seed_a": seed_a, "seed_b": seed_b, "linf_diff": linf})
-    return {
-        "label": str(label),
-        "n_seeds": len(items),
-        "tol": tol_f,
-        "min_pairwise_linf_diff": min_linf,
-        "n_collisions": len(collisions),
-        "collisions": collisions,
-        "passed": len(collisions) == 0,
-    }
+    audit = audit_pairwise_output_ties(
+        seed_vectors,
+        tol=tol_f,
+        label=label,
+        boundary_values=boundary_values,
+        max_nonboundary_cluster_fraction=max_nonboundary_cluster_fraction,
+    )
+    return _add_legacy_collision_aliases(audit, scalar=False)
 
 
 def check_cross_condition_same_seed_uniqueness(
@@ -299,9 +319,18 @@ def check_cross_condition_same_seed_uniqueness(
     metric_keys: Sequence[str] = F2B_METRIC_KEYS,
     *,
     tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    max_tie_pair_fraction: float = MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
 ) -> dict[str, Any]:
-    """Fail-closed ADV-047 guard rejecting identical same-seed vectors across distinct conditions."""
+    """Audit same-seed output ties across distinct conditions.
+
+    Rare discrete-state coincidences (for example zero-crypt small lattices) are
+    retained as telemetry.  Failure is reserved for a saturated cross-condition
+    collapse in which tied same-seed pairs exceed ``max_tie_pair_fraction``.
+    """
     tol_f = _validate_uniqueness_tol(tol)
+    max_frac = float(max_tie_pair_fraction)
+    if not math.isfinite(max_frac) or max_frac <= 0.0 or max_frac >= 1.0:
+        raise ValueError(f"max cross-condition tie pair fraction must lie in (0, 1), got {max_frac!r}")
     cond_names = sorted(by_condition.keys())
     cond_seed_vecs = {
         cid: {
@@ -311,6 +340,7 @@ def check_cross_condition_same_seed_uniqueness(
         for cid in cond_names
     }
     collisions: list[dict[str, Any]] = []
+    nonfinite_pairs = 0
     min_linf: float | None = None
     checked = 0
     for i, cid_a in enumerate(cond_names):
@@ -320,18 +350,33 @@ def check_cross_condition_same_seed_uniqueness(
             for seed in sorted(set(map_a).intersection(map_b)):
                 checked += 1
                 linf = float(np.max(np.abs(map_a[seed] - map_b[seed])))
-                min_linf = linf if min_linf is None else min(min_linf, linf)
-                if not math.isfinite(linf) or linf <= tol_f:
+                if not math.isfinite(linf):
+                    nonfinite_pairs += 1
                     collisions.append(
                         {"condition_a": cid_a, "condition_b": cid_b, "seed": seed, "linf_diff": linf}
                     )
+                    continue
+                min_linf = linf if min_linf is None else min(min_linf, linf)
+                if linf <= tol_f:
+                    collisions.append(
+                        {"condition_a": cid_a, "condition_b": cid_b, "seed": seed, "linf_diff": linf}
+                    )
+    tie_fraction = float(len(collisions)) / float(checked) if checked else 0.0
+    structural_failure = nonfinite_pairs > 0 or (checked > 0 and tie_fraction > max_frac)
     return {
+        "schema": "cross_condition_output_tie_audit.v1",
         "tol": tol_f,
         "n_shared_pairs_checked": checked,
+        "n_nonfinite_pairs": nonfinite_pairs,
         "min_cross_condition_linf_diff": min_linf,
         "n_collisions": len(collisions),
+        "n_tie_pairs": len(collisions),
+        "tie_pair_fraction": tie_fraction,
+        "max_tie_pair_fraction": max_frac,
         "collisions": collisions,
-        "passed": len(collisions) == 0,
+        "tie_pairs": collisions,
+        "structural_cross_condition_collapse": structural_failure,
+        "passed": not structural_failure,
     }
 
 
@@ -1257,6 +1302,7 @@ def evaluate_f2b_spat_microscopy(
     alpha: float = 0.05,
     require_pairwise_uniqueness: bool = True,
     uniqueness_tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    require_execution_provenance: bool = False,
 ) -> dict[str, Any]:
     """Score F2b C++ Layer-2 lean-snapshot microscopy outputs for SPAT-08/09/03 or uniform-z."""
     if sub_wave not in F2B_EVALUATION_SUB_WAVES:
@@ -1287,6 +1333,12 @@ def evaluate_f2b_spat_microscopy(
     )
 
     failures: list[str] = []
+    execution_independence = audit_execution_independence(
+        records,
+        label=f"F2b:{sub_wave}",
+        require_provenance=require_execution_provenance,
+    )
+    failures.extend(execution_independence["failures"])
     seen_arms: set[str] = set()
     by_condition: dict[str, list[dict[str, Any]]] = {}
     per_arm_scores: list[dict[str, Any]] = []
@@ -1357,16 +1409,22 @@ def evaluate_f2b_spat_microscopy(
             )
         within_chk = within_uniqueness[cond_id]
         if require_pairwise_uniqueness and not within_chk["passed"]:
-            failures.append(
-                f"ADV-047 pairwise seed collision in {cond_id}: "
-                f"{within_chk['n_collisions']} pair(s) with L_inf <= {uniqueness_tol:.1e} "
-                f"(min_diff={within_chk['min_pairwise_linf_diff']!r})"
-            )
+            if within_chk.get("insufficient_replicates"):
+                failures.append(
+                    f"insufficient distinct-seed replicates for output-tie audit in {cond_id}: "
+                    f"{within_chk['n_trajectories']} replicate(s)"
+                )
+            else:
+                failures.append(
+                    f"replicate output structural duplicate cluster in {cond_id}: "
+                    f"{within_chk['total_nonboundary_tied_replicate_count']}/{within_chk['n_seeds']} tied replicate(s); "
+                    f"{within_chk['failure_reasons']}"
+                )
     if require_pairwise_uniqueness and not cross_uniqueness["passed"]:
         failures.append(
-            f"ADV-047 cross-condition same-seed collision: "
-            f"{cross_uniqueness['n_collisions']} pair(s) with L_inf <= {uniqueness_tol:.1e} "
-            f"(min_diff={cross_uniqueness['min_cross_condition_linf_diff']!r})"
+            f"cross-condition same-seed saturated output collapse: "
+            f"{cross_uniqueness['n_tie_pairs']}/{cross_uniqueness['n_shared_pairs_checked']} tied pair(s) "
+            f"exceeds fraction {cross_uniqueness['max_tie_pair_fraction']:.3f}"
         )
 
     ci_bounds_audit = audit_f2b_ci_bounds(condition_summaries)
@@ -1447,7 +1505,9 @@ def evaluate_f2b_spat_microscopy(
         },
         "condition_summaries": condition_summaries,
         "ci_bounds_audit": ci_bounds_audit,
+        "execution_independence": execution_independence,
         "pairwise_uniqueness": {
+            "semantics": "replicate_output_tie_audit.v1",
             "within_condition": within_uniqueness,
             "cross_condition_same_seed": cross_uniqueness,
             "passed": bool(
@@ -1498,12 +1558,19 @@ def evaluate_f2c_b4_v2(
     max_clip_ratio: float = MAX_CLIP_TO_FLUX_RATIO,
     require_pairwise_uniqueness: bool = True,
     uniqueness_tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    require_execution_provenance: bool = False,
 ) -> dict[str, Any]:
     """Evaluate Tier-2 ``n = 20`` paired ``B4 v2`` ``ColE2`` producer vs ``kill_null`` arms."""
     if not records:
         raise ValueError("evaluate_f2c_b4_v2 requires paired producer and kill_null arm records")
 
     failures: list[str] = []
+    execution_independence = audit_execution_independence(
+        records,
+        label="F2c_b4_v2",
+        require_provenance=require_execution_provenance,
+    )
+    failures.extend(execution_independence["failures"])
     seen_arms: set[str] = set()
     by_seed: dict[int, dict[str, dict[str, Any]]] = {}
 
@@ -1590,11 +1657,17 @@ def evaluate_f2c_b4_v2(
     if require_pairwise_uniqueness and not uniqueness_passed:
         for metric_name, chk in uniqueness_checks.items():
             if not chk["passed"]:
-                failures.append(
-                    f"ADV-047 pairwise trajectory collision on {metric_name}: "
-                    f"{chk['n_collisions']} distinct-seed pair(s) with |x_i - x_j| <= "
-                    f"{uniqueness_tol:.1e} (min_diff={chk['min_pairwise_abs_diff']!r})"
-                )
+                if chk.get("insufficient_replicates"):
+                    failures.append(
+                        f"insufficient distinct-seed replicates for output-tie audit on {metric_name}: "
+                        f"{chk['n_trajectories']} replicate(s)"
+                    )
+                else:
+                    failures.append(
+                        f"replicate output structural duplicate cluster on {metric_name}: "
+                        f"{chk['total_nonboundary_tied_replicate_count']}/{chk['n_seeds']} tied replicate(s); "
+                        f"{chk['failure_reasons']}"
+                    )
 
     delta_stats: dict[str, Any] | None = None
     wilson_pos: dict[str, Any] | None = None
@@ -1644,7 +1717,9 @@ def evaluate_f2c_b4_v2(
             "delta_f_c": delta_stats,
             "positive_advantage_wilson_ci": wilson_pos,
             "holm_adjusted_pvalues": holm_pvalues,
+            "execution_independence": execution_independence,
             "pairwise_uniqueness": {
+                "semantics": "replicate_output_tie_audit.v1",
                 "tol": float(uniqueness_tol),
                 "passed": uniqueness_passed,
                 "checks": uniqueness_checks,

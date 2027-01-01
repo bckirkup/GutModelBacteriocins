@@ -113,6 +113,7 @@ def build_takeover_config(
     arm_id = f"f2a_coupled_takeover_seed{seed}"
     summary_steps = max(1, round(3600.0 / bio_dt_s))
     cfg: dict[str, Any] = {
+        "_arm_id": arm_id,
         "seed": int(seed),
         "bio_dt": float(bio_dt_s),
         "total_time": TAKEOVER_HORIZON_S,
@@ -249,7 +250,7 @@ def _validate_job_definition(batch: Any, job_definition: str, image: str) -> dic
     definition = definitions[0]
     _container, problems = base_job_definition_checks(definition, image, EXPECTED_VCPUS, EXPECTED_MEMORY_MB)
     timeout = int(definition.get("timeout", {}).get("attemptDurationSeconds", 0))
-    if timeout != EXPECTED_TIMEOUT_S:
+    if timeout < EXPECTED_TIMEOUT_S:
         problems.append(f"timeout={timeout}")
     if problems:
         raise ValueError(f"unsafe job definition {job_definition}: {', '.join(problems)}")

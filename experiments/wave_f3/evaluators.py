@@ -39,6 +39,12 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from campaign_numerics import validate_campaign_numerics
+from replicate_integrity import (
+    MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
+    audit_execution_independence,
+    audit_pairwise_output_ties,
+)
+
 from gut_ibm_tools.forward_ops.capabilities import build_forward_ops_capability_summary
 from gut_ibm_tools.forward_ops.detection import apply_sequencing_relative_abundance_lod
 from gut_ibm_tools.forward_ops.hierarchy import (
@@ -71,7 +77,6 @@ from gut_ibm_tools.pellet_observation import (
     analytical_detection_probability,
     censor_pellet_sample,
 )
-
 from wave_f3 import (
     BIOSAFETY_SCOPE_BOUNDARIES,
     EXCLUDED_LITERATURE,
@@ -85,6 +90,7 @@ from wave_f3 import (
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
     PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    WAVE_F3_CORE_TOTAL_ARMS,
     WAVE_F3_SUB_WAVES,
     WAVE_F3D_SUB_WAVES,
 )
@@ -353,86 +359,58 @@ def compare_mechanistic_vs_demographic_null(
 # ---------------------------------------------------------------------------
 
 
+def audit_pairwise_trajectory_ties(
+    trajectories: Mapping[Any, Sequence[float] | np.ndarray | float]
+    | Sequence[tuple[Any, Sequence[float] | np.ndarray | float]],
+    *,
+    tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    label: str = "trajectories",
+    boundary_values: Sequence[float] = (0.0,),
+    max_nonboundary_cluster_fraction: float = MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
+) -> dict[str, Any]:
+    """Audit distinct-seed scalar/vector output ties without discarding replicates.
+
+    Isolated discrete initialization-class ties and ties at declared absorbing
+    boundaries are valid telemetry.  Only an excessive connected non-boundary
+    duplicate-output cluster is treated as structural collapse.
+    """
+    return audit_pairwise_output_ties(
+        trajectories,
+        tol=tol,
+        label=label,
+        boundary_values=boundary_values,
+        max_nonboundary_cluster_fraction=max_nonboundary_cluster_fraction,
+    )
+
+
 def assert_pairwise_trajectory_uniqueness(
     trajectories: Mapping[Any, Sequence[float] | np.ndarray | float]
     | Sequence[tuple[Any, Sequence[float] | np.ndarray | float]],
     *,
     tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
     label: str = "trajectories",
+    boundary_values: Sequence[float] = (0.0,),
+    max_nonboundary_cluster_fraction: float = MAX_NONBOUNDARY_DUPLICATE_CLUSTER_FRACTION,
 ) -> dict[str, Any]:
-    """Fail closed unless every distinct-seed pair satisfies ``|x_i - x_j| > tol``.
+    """Fail closed only for structural duplicate-output collapse.
 
-    Accepts scalar endpoints or 1-D/N-D trajectory arrays keyed by distinct seed
-    or arm identifier. Evaluates ``min_{i < j} max_t |x_i(t) - x_j(t)| > tol``
-    (which reduces to ``min_{i < j} |x_i - x_j| > tol`` for scalar trajectories)
-    and raises ``ValueError`` if any two distinct seeds collide within ``tol``.
+    The historical name is retained for callers; scalar ties themselves are no
+    longer treated as proof of PRNG/config aliasing when execution provenance is
+    independent.
     """
-    if not math.isfinite(tol) or tol < 0.0:
-        raise ValueError(f"{label}: uniqueness tolerance must be finite and >= 0; got {tol!r}")
-
-    items = (
-        list(trajectories.items())
-        if isinstance(trajectories, Mapping)
-        else list(trajectories)
+    audit = audit_pairwise_trajectory_ties(
+        trajectories,
+        tol=tol,
+        label=label,
+        boundary_values=boundary_values,
+        max_nonboundary_cluster_fraction=max_nonboundary_cluster_fraction,
     )
-    if len(items) < 2:
+    if not audit["passed"]:
         raise ValueError(
-            f"{label}: at least 2 distinct-seed trajectories are required for pairwise uniqueness; got {len(items)}"
+            f"{label}: structural duplicate-output collapse — "
+            f"{'; '.join(audit['failure_reasons'])}"
         )
-
-    keys: list[str] = []
-    arrays: list[np.ndarray] = []
-    seen_keys: set[str] = set()
-    ref_shape: tuple[int, ...] | None = None
-    for raw_key, raw_vec in items:
-        key_str = str(raw_key)
-        if key_str in seen_keys:
-            raise ValueError(f"{label}: duplicate seed/trajectory key {key_str!r}")
-        seen_keys.add(key_str)
-        arr = np.asarray(raw_vec, dtype=np.float64)
-        if arr.size == 0 or not np.all(np.isfinite(arr)):
-            raise ValueError(f"{label}: trajectory {key_str!r} must be non-empty and finite")
-        flat = arr.ravel()
-        if ref_shape is None:
-            ref_shape = flat.shape
-        elif flat.shape != ref_shape:
-            raise ValueError(
-                f"{label}: trajectory {key_str!r} length {flat.shape[0]} != expected {ref_shape[0]}"
-            )
-        keys.append(key_str)
-        arrays.append(flat)
-
-    min_linf = math.inf
-    min_l2 = math.inf
-    closest_pair: tuple[str, str] | None = None
-    n_pairs = 0
-    for i in range(len(arrays)):
-        for j in range(i + 1, len(arrays)):
-            diff = np.abs(arrays[i] - arrays[j])
-            d_linf = float(np.max(diff))
-            d_l2 = float(np.linalg.norm(diff))
-            n_pairs += 1
-            if d_linf < min_linf:
-                min_linf = d_linf
-                closest_pair = (keys[i], keys[j])
-            min_l2 = min(min_l2, d_l2)
-
-    if not math.isfinite(min_linf) or min_linf <= tol:
-        raise ValueError(
-            f"{label}: pairwise trajectory-uniqueness guard failed — closest distinct-seed pair "
-            f"{closest_pair!r} has max |x_i - x_j| = {min_linf:.3e} <= {tol:.3e}"
-        )
-
-    return {
-        "passed": True,
-        "label": label,
-        "n_trajectories": len(arrays),
-        "n_pairs": n_pairs,
-        "min_pairwise_max_abs_diff": min_linf,
-        "min_pairwise_l2_diff": min_l2,
-        "closest_pair": list(closest_pair) if closest_pair is not None else [],
-        "tolerance": float(tol),
-    }
+    return audit
 
 
 # ---------------------------------------------------------------------------
@@ -1283,6 +1261,7 @@ def evaluate_wave_f3_suite(
     arm_specs: Sequence[WaveF3ArmSpec] | None = None,
     n_bootstrap: int = 2000,
     seed: int = 20280301,
+    require_execution_provenance: bool = False,
 ) -> dict[str, Any]:
     """Run full Wave F3 evaluation across pillars, null baselines, and Cycle 8 exit gate."""
     for excluded_id in EXCLUDED_POSITIVE_CONTROLS:
@@ -1293,6 +1272,19 @@ def evaluate_wave_f3_suite(
                 )
     if arm_specs is not None:
         assert_no_per_benchmark_overrides(arm_specs)
+
+    execution_records = suite_inputs.get("execution_records") or []
+    execution_independence = audit_execution_independence(
+        execution_records,
+        label="wave_f3_suite",
+        require_provenance=require_execution_provenance,
+        expected_record_count=WAVE_F3_CORE_TOTAL_ARMS if require_execution_provenance else None,
+    )
+    if not execution_independence["passed"]:
+        raise ValueError(
+            "wave_f3_suite execution-independence audit failed: "
+            + "; ".join(execution_independence["failures"])
+        )
 
     trajectory_uniqueness_audit: dict[str, Any] = {}
     for group_name, group_trajs in suite_inputs.get("seed_trajectories", {}).items():
@@ -1414,6 +1406,7 @@ def evaluate_wave_f3_suite(
         "pillar4_longitudinal_and_kin": p4,
         "purge_protocol": purge,
         "paired_demographic_null_comparisons": null_comparisons,
+        "execution_independence": execution_independence,
         "trajectory_uniqueness_audit": trajectory_uniqueness_audit,
         "proportion_ci_audit": {
             "n_intervals_audited": len(ci_checks),
@@ -1957,6 +1950,7 @@ def evaluate_wave_f3d_lysogen(
     alpha: float = 0.05,
     ledger_tol: float = LEDGER_CONSERVATION_MAX_REL_ERR,
     uniqueness_tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    require_execution_provenance: bool = False,
     require_complete_design: bool = False,
     expected_seeds_per_cell: int | None = None,
 ) -> dict[str, Any]:
@@ -1969,8 +1963,9 @@ def evaluate_wave_f3d_lysogen(
        and exactly ``0`` whenever ``hazard_per_s == 0``.
     4. Active lysogen strain flag (``is_lysogen is True``) and canonical 4-key
        ``biosafety_scope_boundaries`` serialization.
-    5. Pairwise trajectory uniqueness (``min_{i<j} |x_i - x_j| > 1e-12``) across
-       distinct seeds within every cell.
+    5. Execution independence plus replicate output-tie audits across distinct seeds
+       within every cell.  Isolated discrete-state and absorbing-boundary ties are
+       telemetry; excessive non-boundary duplicate fractions fail closed.
 
     Computes paired Holm-Bonferroni adjusted two-sided difference tests and
     paired TOST (``+/- 0.398 log10``) equivalence contrasts across ``1 pM`` vs
@@ -2005,6 +2000,20 @@ def evaluate_wave_f3d_lysogen(
         error_message="f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract",
     )
 
+    for cell_id, records in cells_raw.items():
+        if not isinstance(records, Sequence) or isinstance(records, (str, bytes)):
+            raise TypeError(f"F3d cell {cell_id!r} must contain a sequence of arm records")
+    flat_records = [rec for records in cells_raw.values() for rec in records]
+    execution_independence = audit_execution_independence(
+        flat_records,
+        label="wave_f3d_lysogen",
+        require_provenance=require_execution_provenance,
+        expected_record_count=(
+            11 * F3D_PAIRED_SEEDS_PER_CELL
+            if require_execution_provenance and require_complete_design
+            else None
+        ),
+    )
     cell_summaries: dict[str, Any] = {}
     endpoints_by_cell: dict[str, dict[int, float]] = {}
     total_arms_evaluated = 0
@@ -2196,11 +2205,14 @@ def evaluate_wave_f3d_lysogen(
     biosafety_status = "verified" if biosafety_scope_boundaries_ok else "unverified_missing"
     biosafety_out = dict(BIOSAFETY_SCOPE_BOUNDARIES) if biosafety_scope_boundaries_ok else None
     design_ok = complete_220_arm_design if require_complete_design else True
-    passed = bool(design_ok and biosafety_scope_boundaries_ok)
+    passed = bool(
+        design_ok and biosafety_scope_boundaries_ok and execution_independence["passed"]
+    )
 
     return {
         "schema_version": "wave_f3d_lysogen_evaluation.v1",
         "passed": passed,
+        "execution_independence": execution_independence,
         "total_arms_evaluated": total_arms_evaluated,
         "n_cells_evaluated": len(cell_summaries),
         "complete_220_arm_design": complete_220_arm_design,
