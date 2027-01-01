@@ -285,6 +285,7 @@ def audit_execution_independence(
     *,
     label: str,
     require_provenance: bool = False,
+    expected_record_count: int | None = None,
 ) -> dict[str, Any]:
     """Audit distinct Batch jobs/effective inputs and valid completion receipts.
 
@@ -309,6 +310,10 @@ def audit_execution_independence(
     all_provenance = bool(rows) and all(all(row.values()) for row in presence)
     status = "verified" if all_provenance else ("not_provided" if not any_provenance else "incomplete")
 
+    if expected_record_count is not None and len(rows) != int(expected_record_count):
+        failures.append(
+            f"{label}: expected {int(expected_record_count)} execution record(s), got {len(rows)}"
+        )
     if not rows:
         if require_provenance:
             failures.append(f"{label}: execution provenance is required but no records supplied")
@@ -345,5 +350,6 @@ def audit_execution_independence(
         "status": status,
         "required": bool(require_provenance),
         "n_records": len(rows),
+        "expected_record_count": expected_record_count,
         "failures": failures,
     }

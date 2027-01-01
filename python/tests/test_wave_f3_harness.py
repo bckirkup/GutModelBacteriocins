@@ -534,7 +534,7 @@ def _build_synthetic_suite_inputs(tmp_path: Path) -> dict[str, Any]:
     )
 
     execution_records = []
-    for idx in range(91):
+    for idx in range(388):
         arm_id = f"mock_f3_suite_arm_{idx:03d}"
         execution_records.append(
             {
@@ -812,6 +812,17 @@ def test_sensitivity_fails_closed_on_nan_and_constant_columns() -> None:
 # ---------------------------------------------------------------------------
 # 6. CLI orchestrate.py smoke test across all 4 subcommands
 # ---------------------------------------------------------------------------
+
+
+def test_strict_suite_provenance_requires_complete_core_execution_census(tmp_path: Path) -> None:
+    suite_inputs = _build_synthetic_suite_inputs(tmp_path)
+    suite_inputs["execution_records"] = suite_inputs["execution_records"][:1]
+    with pytest.raises(ValueError, match="expected 388 execution record"):
+        evaluate_wave_f3_suite(
+            suite_inputs,
+            n_bootstrap=100,
+            require_execution_provenance=True,
+        )
 
 
 def test_orchestrate_cli_all_subcommands(tmp_path: Path) -> None:

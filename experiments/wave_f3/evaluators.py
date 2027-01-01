@@ -90,6 +90,7 @@ from wave_f3 import (
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
     PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
+    WAVE_F3_CORE_TOTAL_ARMS,
     WAVE_F3_SUB_WAVES,
     WAVE_F3D_SUB_WAVES,
 )
@@ -1277,6 +1278,7 @@ def evaluate_wave_f3_suite(
         execution_records,
         label="wave_f3_suite",
         require_provenance=require_execution_provenance,
+        expected_record_count=WAVE_F3_CORE_TOTAL_ARMS if require_execution_provenance else None,
     )
     if not execution_independence["passed"]:
         raise ValueError(
@@ -1998,18 +2000,20 @@ def evaluate_wave_f3d_lysogen(
         error_message="f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract",
     )
 
+    for cell_id, records in cells_raw.items():
+        if not isinstance(records, Sequence) or isinstance(records, (str, bytes)):
+            raise TypeError(f"F3d cell {cell_id!r} must contain a sequence of arm records")
     flat_records = [rec for records in cells_raw.values() for rec in records]
     execution_independence = audit_execution_independence(
         flat_records,
         label="wave_f3d_lysogen",
         require_provenance=require_execution_provenance,
+        expected_record_count=(
+            11 * F3D_PAIRED_SEEDS_PER_CELL
+            if require_execution_provenance and require_complete_design
+            else None
+        ),
     )
-    if not execution_independence["passed"]:
-        raise ValueError(
-            "wave_f3d execution-independence audit failed: "
-            + "; ".join(execution_independence["failures"])
-        )
-
     cell_summaries: dict[str, Any] = {}
     endpoints_by_cell: dict[str, dict[int, float]] = {}
     total_arms_evaluated = 0
@@ -2201,7 +2205,9 @@ def evaluate_wave_f3d_lysogen(
     biosafety_status = "verified" if biosafety_scope_boundaries_ok else "unverified_missing"
     biosafety_out = dict(BIOSAFETY_SCOPE_BOUNDARIES) if biosafety_scope_boundaries_ok else None
     design_ok = complete_220_arm_design if require_complete_design else True
-    passed = bool(design_ok and biosafety_scope_boundaries_ok)
+    passed = bool(
+        design_ok and biosafety_scope_boundaries_ok and execution_independence["passed"]
+    )
 
     return {
         "schema_version": "wave_f3d_lysogen_evaluation.v1",
