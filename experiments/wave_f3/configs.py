@@ -304,6 +304,13 @@ FROZEN_INVARIANT_LAYER3_KEYS: tuple[str, ...] = (
 FROZEN_INVARIANT_F3D_LAYER3_KEYS: tuple[str, ...] = tuple(
     k for k in FROZEN_INVARIANT_LAYER3_KEYS if k != "prophage_inducible_hazard_per_s"
 )
+# Branch C (v2.2.0) keys that may be uniformly absent on pre-Branch-C legacy manifests
+OPTIONAL_BRANCH_C_INVARIANT_KEYS: frozenset[str] = frozenset(
+    {
+        "patch_table_v2_stratum_supply_mode",
+        "patch_table_v2_t_unit_scale",
+    }
+)
 
 _SOURCE_DEPTH_ABSTRACT_ONLY = "Abstract-Only (secondary/directional bound)"
 
@@ -1840,6 +1847,42 @@ def build_wave_f3_sub_wave(
     raise ValueError(f"Unknown Wave F3 sub-wave: {sub_wave!r}")
 
 
+def _assert_single_invariant_key(
+    arm: WaveF3ArmSpec,
+    key: str,
+    val: Any,
+    ref_val: Any,
+) -> None:
+    if ref_val is None:
+        if key in OPTIONAL_BRANCH_C_INVARIANT_KEYS and val is None:
+            return
+        raise ValueError(
+            f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
+            f"for {key}: expected {ref_val!r}, got {val!r}"
+        )
+    if isinstance(ref_val, bool):
+        if val is not ref_val:
+            raise ValueError(
+                f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
+                f"for {key}: expected {ref_val!r}, got {val!r}"
+            )
+        return
+    if isinstance(ref_val, str):
+        if not isinstance(val, str) or val != ref_val:
+            raise ValueError(
+                f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
+                f"for {key}: expected {ref_val!r}, got {val!r}"
+            )
+        return
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isclose(
+        float(val), float(ref_val), rel_tol=1.0e-12, abs_tol=1.0e-15
+    ):
+        raise ValueError(
+            f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
+            f"for {key}: expected {ref_val!r}, got {val!r}"
+        )
+
+
 def _assert_single_mechanistic_arm_invariants(
     arm: WaveF3ArmSpec,
     reference: dict[str, Any],
@@ -1868,27 +1911,7 @@ def _assert_single_mechanistic_arm_invariants(
             f"expected {expected_alpha}, got {actual_alpha}"
         )
     for key in invariant_keys:
-        val = l3.get(key)
-        ref_val = reference[key]
-        if isinstance(ref_val, bool):
-            if val is not ref_val:
-                raise ValueError(
-                    f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
-                    f"for {key}: expected {ref_val!r}, got {val!r}"
-                )
-        elif isinstance(ref_val, str):
-            if not isinstance(val, str) or val != ref_val:
-                raise ValueError(
-                    f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
-                    f"for {key}: expected {ref_val!r}, got {val!r}"
-                )
-        elif isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isclose(
-            float(val), float(ref_val), rel_tol=1.0e-12, abs_tol=1.0e-15
-        ):
-            raise ValueError(
-                f"Per-benchmark override on {arm.arm_id} ({arm.benchmark_id}) "
-                f"for {key}: expected {ref_val!r}, got {val!r}"
-            )
+        _assert_single_invariant_key(arm, key, l3.get(key), reference[key])
 
 
 def assert_no_per_benchmark_overrides(arms: Sequence[WaveF3ArmSpec]) -> None:

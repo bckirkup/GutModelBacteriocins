@@ -288,7 +288,7 @@ void test_branch_c_patch_table_v2_whitelist_and_dead_knob_fail_closed() {
     SimulationConfig bad = make_track_c_cfg();
     bad.layer3.use_patch_table_v2 = true;
     bad.layer3.allow_reference_patch_table_v2 = true;
-    bad.enabled_fixes.push_back("fix_mechanics");
+    bad.enabled_fixes.emplace_back("fix_mechanics");
     const auto dead = unexecuted_mechanism_params(
         bad, CapabilityContext::TrackCEcologyLayer3);
     check(contains(dead, "enabled_fixes"),

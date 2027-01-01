@@ -1685,6 +1685,31 @@ def _validate_prophage_handoff_propagation(
             )
 
 
+def _assert_branch_c_ecr_compatibility(
+    manifest_name: str,
+    arm_specs: Sequence[WaveF3ArmSpec],
+    ecr_res: Mapping[str, Any],
+) -> None:
+    """Reject live-verified pre-Branch-C ECR images when arms emit Branch C parser keys."""
+    if not ecr_res.get("verified") or ecr_res.get("branch_c_compatible"):
+        return
+    branch_c_keys = (
+        "patch_table_v2_stratum_supply_mode",
+        "patch_table_v2_t_unit_scale",
+        "patch_table_v2_mc_replicate_seed",
+    )
+    uses_branch_c_keys = any(
+        any(k in arm.config.get("layer3", {}) for k in branch_c_keys)
+        for arm in arm_specs
+    )
+    if uses_branch_c_keys:
+        raise ValueError(
+            f"Manifest {manifest_name} emits Branch C layer3.patch_table_v2_* keys but ECR image "
+            f"{ecr_res.get('image')!r} lacks a >= release-v2.2.0-<sha> archival tag "
+            f"(found archival_tags={ecr_res.get('archival_tags')!r})"
+        )
+
+
 def validate_f3_prelaunch(
     manifest_path: str | Path,
     *,
@@ -1762,6 +1787,7 @@ def validate_f3_prelaunch(
     if prov.get("dry_run_fixture") is not True:
         _validate_prophage_handoff_propagation(arm_specs, sub_wave, prov, manifest=manifest)
     assert_no_per_benchmark_overrides(arm_specs)
+    _assert_branch_c_ecr_compatibility(mpath.name, arm_specs, ecr_res)
 
     return {
         "valid": True,

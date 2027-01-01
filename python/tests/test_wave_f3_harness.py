@@ -368,7 +368,10 @@ def test_dry_run_fixture_blocked_for_production_and_calibrated_clears_gate(
         prophage_artifact_path=prophage,
         dry_run_fixture=False,
     )
-    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3-f301ab4f-20261221"], mutability="IMMUTABLE")
+    mock_ecr = _MockEcrClient(
+        tags=["release-v2.2.0-9131015a", "campaign-wave-f3-f301ab4f-20261221"],
+        mutability="IMMUTABLE",
+    )
     cal_dir = tmp_path / "cal"
     index_cal = write_wave_f3_manifests(
         cal_dir,
@@ -444,6 +447,29 @@ def test_ecr_guard_rejects_mutable_latest_and_unpinned_uris() -> None:
     bad_ecr = _MockEcrClient(tags=["latest"], mutability="MUTABLE")
     with pytest.raises(ValueError):
         verify_manifest_ecr_image(VALID_ARCHIVAL_IMAGE, ecr=bad_ecr, skip_aws=False)
+
+    # Pre-Branch-C archival images (v2.1.3 or campaign-only) must NOT be Branch C compatible
+    for legacy_tags in (
+        ["release-v2.1.3-d02a3492"],
+        ["campaign-wave-f3-f301ab4f-20261221"],
+    ):
+        legacy_ecr = _MockEcrClient(tags=legacy_tags, mutability="IMMUTABLE")
+        info = verify_manifest_ecr_image(VALID_ARCHIVAL_IMAGE, ecr=legacy_ecr, skip_aws=False)
+        assert info["verified"] is True
+        assert info["branch_c_compatible"] is False
+        with pytest.raises(ValueError, match=r"release-v2\.2\.0"):
+            verify_manifest_ecr_image(
+                VALID_ARCHIVAL_IMAGE, ecr=legacy_ecr, skip_aws=False, require_branch_c=True
+            )
+
+    # Branch C release tag (>= v2.2.0) passes both archival and Branch C compatibility checks
+    v220_ecr = _MockEcrClient(tags=["release-v2.2.0-9131015a"], mutability="IMMUTABLE")
+    info_v220 = verify_manifest_ecr_image(
+        VALID_ARCHIVAL_IMAGE, ecr=v220_ecr, skip_aws=False, require_branch_c=True
+    )
+    assert info_v220["verified"] is True
+    assert info_v220["branch_c_compatible"] is True
+    assert info_v220["branch_c_release_tags"] == ["release-v2.2.0-9131015a"]
 
 
 def test_quarantined_legacy_constants_fail_closed() -> None:
@@ -1078,7 +1104,10 @@ def test_orchestrate_uses_live_ecr_client_when_skip_aws_omitted(
 
     patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
     calls: list[str | None] = []
-    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3-f301ab4f-20261221"], mutability="IMMUTABLE")
+    mock_ecr = _MockEcrClient(
+        tags=["release-v2.2.0-9131015a", "campaign-wave-f3-f301ab4f-20261221"],
+        mutability="IMMUTABLE",
+    )
 
     def _fake_live_client(image: str | None = None) -> Any:
         calls.append(image)
@@ -1577,3 +1606,71 @@ def test_branch_c_patch_table_v2_configs_t_unit_scale_and_mc_seed(
             require_calibrated=False,
             skip_aws=True,
         )
+
+
+def test_branch_c_pre_v220_archival_image_blocked_at_manifest_and_prelaunch(
+    tmp_path: Path,
+) -> None:
+    """Devin #2: pre-Branch-C archival images cannot mark Branch C manifests launch-ready."""
+    patch_v2, t_unit, prophage = _write_calibrated_provenance_fixtures(tmp_path)
+    cal_prov = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        prophage_artifact_path=prophage,
+        dry_run_fixture=False,
+    )
+    v213_ecr = _MockEcrClient(tags=["release-v2.1.3-d02a3492"], mutability="IMMUTABLE")
+    out_dir = tmp_path / "v213_blocked"
+    index = write_wave_f3_manifests(
+        out_dir,
+        cal_prov,
+        sub_waves=("F3a_primary_heldout",),
+        image=VALID_ARCHIVAL_IMAGE,
+        ecr=v213_ecr,
+        skip_aws=False,
+    )
+    assert index["ready_for_launch"] is False
+    blockers = index["sub_waves"]["F3a_primary_heldout"]["launch_blockers"]
+    assert any("release-v2.2.0" in b for b in blockers)
+
+    m_path = out_dir / "manifest_f3a_primary_heldout.json"
+    with pytest.raises(ValueError, match="ready_for_launch"):
+        validate_f3_prelaunch(
+            m_path,
+            config_root=out_dir,
+            require_calibrated=True,
+            skip_aws=False,
+            ecr_client=v213_ecr,
+        )
+
+    # Even if ready_for_launch is tampered to True, prelaunch still rejects pre-v2.2.0 ECR image
+    raw = json.loads(m_path.read_text(encoding="utf-8"))
+    raw["ready_for_launch"] = True
+    m_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"release-v2\.2\.0"):
+        validate_f3_prelaunch(
+            m_path,
+            config_root=out_dir,
+            require_calibrated=True,
+            skip_aws=False,
+            ecr_client=v213_ecr,
+        )
+
+
+def test_legacy_pre_branch_c_manifests_pass_uniform_absence_and_reject_mixed() -> None:
+    """Devin #3: legacy manifests omitting Branch C keys uniformly remain valid; mixed fails."""
+    prov = build_calibration_provenance(dry_run_fixture=True)
+    arms = build_f3a_primary_heldout_configs(prov)
+    mech_arms = [a for a in arms if a.model_variant == "mechanistic_frozen"]
+    assert len(mech_arms) >= 2
+
+    # Uniformly strip the two optional Branch C keys -> legacy cohort passes
+    for arm in mech_arms:
+        arm.config["layer3"].pop("patch_table_v2_stratum_supply_mode", None)
+        arm.config["layer3"].pop("patch_table_v2_t_unit_scale", None)
+    assert_no_per_benchmark_overrides(mech_arms)
+
+    # Mixed presence across cohort -> must fail closed
+    mech_arms[1].config["layer3"]["patch_table_v2_t_unit_scale"] = 1.0
+    with pytest.raises(ValueError, match="patch_table_v2_t_unit_scale"):
+        assert_no_per_benchmark_overrides(mech_arms)

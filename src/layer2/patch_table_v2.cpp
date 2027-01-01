@@ -2463,6 +2463,7 @@ bool PatchTableV2::has_stratum_regime(GeometryStratum geometry_stratum,
 bool PatchTableV2::has_measured_colicin_t_unit(
     GeometryStratum geometry_stratum,
     OxygenRegime oxygen_regime) const noexcept {
+  using enum GeometryStratum;
   if (entries_.empty() || supply_axis_.empty()) {
     return false;
   }
@@ -2473,9 +2474,9 @@ bool PatchTableV2::has_measured_colicin_t_unit(
   GeometryStratum effective_stratum = geometry_stratum;
   if (!has_stratum_regime(effective_stratum, oxygen_regime)) {
     if (provenance_.is_legacy_v1 &&
-        effective_stratum == GeometryStratum::ExposedProximal &&
-        has_stratum_regime(GeometryStratum::ExposedDistal, oxygen_regime)) {
-      effective_stratum = GeometryStratum::ExposedDistal;
+        effective_stratum == ExposedProximal &&
+        has_stratum_regime(ExposedDistal, oxygen_regime)) {
+      effective_stratum = ExposedDistal;
     } else {
       return false;
     }

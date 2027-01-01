@@ -293,7 +293,7 @@ void test_2_standard_v4_restart_and_v3_backward_compat() {
 
 
 void test_3_branch_c_patch_table_v2_coupled_checkpoint_and_mismatch() {
-  const auto tmp = std::filesystem::temp_directory_path() /
+  const auto tmp = std::filesystem::current_path() /
                    "gutibm_test_l3_ckpt_v4_branch_c";
   std::filesystem::remove_all(tmp);
   std::filesystem::create_directories(tmp);
@@ -326,6 +326,12 @@ void test_3_branch_c_patch_table_v2_coupled_checkpoint_and_mismatch() {
     check(h5::read_scalar_i64(fg.f, "/ecology/patch_table_v2_mc_seed") ==
               424242LL,
           "T3: /ecology/patch_table_v2_mc_seed == 424242");
+    check(h5::read_scalar_i64(fg.f, "/ecology/patch_table_v2_stratum_supply_mode") ==
+              static_cast<int64_t>(PatchTableV2StratumSupplyMode::Layer2StratumDefaults),
+          "T3: /ecology/patch_table_v2_stratum_supply_mode persisted");
+    check(std::abs(h5::read_scalar_f64(fg.f, "/ecology/patch_table_v2_t_unit_scale") -
+                   1.0) <= 1.0e-12,
+          "T3: /ecology/patch_table_v2_t_unit_scale persisted");
     check(H5Lexists(fg.f, "/ecology/stratum_cache_flat", H5P_DEFAULT) > 0 &&
               H5Lexists(fg.f, "/ecology/patch_stratum_ids", H5P_DEFAULT) > 0,
           "T3: Branch C stratum cache and schedule datasets persisted");
@@ -370,6 +376,38 @@ void test_3_branch_c_patch_table_v2_coupled_checkpoint_and_mismatch() {
   }
   check(threw_u2c,
         "T3: restoring uncoupled checkpoint with use_patch_table_v2=true fails closed");
+
+  // Fail-closed coupled parameter mismatches (MC seed, supply mode, t_unit_scale)
+  auto expect_coupled_mismatch = [&](const SimulationConfig& bad_cfg,
+                                     const std::string& label) {
+    bool threw = false;
+    try {
+      ColonicChain bad;
+      bad.init_from_checkpoint(bad_cfg, ckpt_coupled.string());
+    } catch (const HDF5Error&) {
+      threw = true;
+    }
+    check(threw, label);
+  };
+
+  SimulationConfig bad_seed = cfg_coupled;
+  bad_seed.layer3.patch_table_v2_mc_replicate_seed = 999999ULL;
+  expect_coupled_mismatch(
+      bad_seed,
+      "T3: restoring coupled checkpoint with mismatched mc_replicate_seed fails closed");
+
+  SimulationConfig bad_mode = cfg_coupled;
+  bad_mode.layer3.patch_table_v2_stratum_supply_mode =
+      PatchTableV2StratumSupplyMode::UniformRegional;
+  expect_coupled_mismatch(
+      bad_mode,
+      "T3: restoring coupled checkpoint with mismatched stratum_supply_mode fails closed");
+
+  SimulationConfig bad_scale = cfg_coupled;
+  bad_scale.layer3.patch_table_v2_t_unit_scale = 1.5;
+  expect_coupled_mismatch(
+      bad_scale,
+      "T3: restoring coupled checkpoint with mismatched patch_table_v2_t_unit_scale fails closed");
 
   std::filesystem::remove_all(tmp);
 }

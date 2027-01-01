@@ -32,6 +32,8 @@
 #include "interfaces_v2.h"
 #include "lumen.h"
 #include "patch_table_v2.h"
+#include <string_view>
+#include <format>
 
 #include <algorithm>
 #include <array>
@@ -784,12 +786,23 @@ void test_8_quarantine_fail_closed_and_murine_stratification() {
 }
 
 
+bool has_substr(std::string_view text, std::string_view needle) {
+  return std::search(text.begin(), text.end(), needle.begin(), needle.end()) !=
+         text.end();
+}
+
 std::string resolve_locked_patch_table_path() {
-  for (const char* cand : {"data/patch_table_v2_locked.json",
-                           "../data/patch_table_v2_locked.json",
-                           "../../data/patch_table_v2_locked.json"}) {
+  const std::filesystem::path from_source =
+      std::filesystem::path(__FILE__).parent_path().parent_path() / "data" /
+      "patch_table_v2_locked.json";
+  for (const std::filesystem::path& cand : {
+           from_source,
+           std::filesystem::path("data/patch_table_v2_locked.json"),
+           std::filesystem::path("../data/patch_table_v2_locked.json"),
+           std::filesystem::path("../../data/patch_table_v2_locked.json"),
+       }) {
     if (std::filesystem::exists(cand)) {
-      return cand;
+      return std::filesystem::weakly_canonical(cand).string();
     }
   }
   return "";
@@ -823,7 +836,7 @@ void test_9_patch_table_v2_coupled_demographics_and_provenance() {
   };
 
   const std::filesystem::path tmp_dir =
-      std::filesystem::temp_directory_path() / "gutibm_branch_c_t9";
+      std::filesystem::current_path() / "gutibm_branch_c_t9";
   std::filesystem::create_directories(tmp_dir);
   const std::filesystem::path prov_path = tmp_dir / "t9_provenance.json";
   cfg.layer3.provenance_file = prov_path.string();
@@ -835,6 +848,10 @@ void test_9_patch_table_v2_coupled_demographics_and_provenance() {
   const ColicinEcologyEngine* eco = ch.ecology_v2();
   check(eco != nullptr && eco->patch_table_v2_coupled(),
         "T9: ColicinEcologyEngine reports patch_table_v2_coupled == true");
+  if (eco == nullptr) {
+    std::filesystem::remove_all(tmp_dir);
+    return;
+  }
   check(std::string(eco->patch_table_version()) ==
             "patch_table_v2_coupled_ecology_v2",
         "T9: patch_table_version == patch_table_v2_coupled_ecology_v2");
@@ -859,13 +876,11 @@ void test_9_patch_table_v2_coupled_demographics_and_provenance() {
     const auto& sp = eco->stratum_params(0, st);
     check(approx(sp.K_cells, expected_entry.k_micro_per_mm2_stat.mean * area_mm2,
                  1e-9),
-          "T9: exact area-normalized K_cells for cecum stratum " +
-              std::to_string(st));
+          std::format("T9: exact area-normalized K_cells for cecum stratum {}", st));
     check(approx(sp.mu_gross_per_s, expected_entry.mu_gross_stat.mean, 1e-12),
-          "T9: exact mu_gross_per_s for cecum stratum " + std::to_string(st));
+          std::format("T9: exact mu_gross_per_s for cecum stratum {}", st));
     check(approx(sp.shed_passive_per_s, 0.0, 1e-15),
-          "T9: locked table shed_passive_per_s == 0.0 for stratum " +
-              std::to_string(st));
+          std::format("T9: locked table shed_passive_per_s == 0.0 for stratum {}", st));
   }
 
   for (Int r = 0; r < kRegionCount; ++r) {
@@ -887,13 +902,13 @@ void test_9_patch_table_v2_coupled_demographics_and_provenance() {
   std::ifstream pin(prov_path);
   std::string ptext((std::istreambuf_iterator<char>(pin)),
                     std::istreambuf_iterator<char>());
-  check(ptext.find("\"patch_table_version\": \"patch_table_v2_coupled_ecology_v2\"") !=
-            std::string::npos,
+  check(has_substr(ptext,
+                   R"("patch_table_version": "patch_table_v2_coupled_ecology_v2")"),
         "T9: provenance JSON contains patch_table_v2_coupled_ecology_v2");
-  check(ptext.find("\"patch_table_v2_provenance\"") != std::string::npos &&
-            ptext.find("\"t_unit_source\": \"measured_knot_monotone_clamped\"") !=
-                std::string::npos &&
-            ptext.find("\"biosafety_scope_boundaries\"") != std::string::npos,
+  check(has_substr(ptext, R"("patch_table_v2_provenance")") &&
+            has_substr(ptext,
+                       R"("t_unit_source": "measured_knot_monotone_clamped")") &&
+            has_substr(ptext, R"("biosafety_scope_boundaries")"),
         "T9: provenance JSON contains structured patch_table_v2_provenance block");
   std::filesystem::remove_all(tmp_dir);
 }
@@ -922,7 +937,7 @@ void test_10_prefix_balanced_small_host_crypt_guarantee() {
   bool prefix_balanced_all = true;
   for (size_t p = 0; p < strata.size(); ++p) {
     ++running[strata[p]];
-    const Real k = static_cast<Real>(p + 1);
+    const auto k = static_cast<Real>(p + 1);
     for (size_t j = 0; j < 3; ++j) {
       if (std::abs(static_cast<Real>(running[j]) - k * w[j]) >= 1.0 + 1e-9) {
         prefix_balanced_all = false;
@@ -1031,7 +1046,7 @@ void test_11_patch_table_v2_t_unit_clamping_and_acid_guard() {
   if (pos != std::string::npos) {
     acid_json.replace(pos, needle.size(), "\"acid_inhibition_enabled\": true");
     const std::filesystem::path tmp_dir =
-        std::filesystem::temp_directory_path() / "gutibm_branch_c_t11";
+        std::filesystem::current_path() / "gutibm_branch_c_t11";
     std::filesystem::create_directories(tmp_dir);
     const std::filesystem::path acid_path = tmp_dir / "acid_baked_pt.json";
     {
@@ -1106,7 +1121,11 @@ void test_12_patch_table_v2_mc_replicate_and_g3_invariance() {
       make_coupled_cfg(202, PatchTableV2StratumSupplyMode::Layer2StratumDefaults);
   const SimulationConfig cfg_unif =
       make_coupled_cfg(0, PatchTableV2StratumSupplyMode::UniformRegional);
-  ColonicChain c_det, c_mc1a, c_mc1b, c_mc2, c_unif;
+  ColonicChain c_det;
+  ColonicChain c_mc1a;
+  ColonicChain c_mc1b;
+  ColonicChain c_mc2;
+  ColonicChain c_unif;
   c_det.init(cfg_det);
   c_mc1a.init(cfg_mc1a);
   c_mc1b.init(cfg_mc1b);
@@ -1139,7 +1158,9 @@ void test_12_patch_table_v2_mc_replicate_and_g3_invariance() {
   std::vector<Layer3RegionConfig> regs{cfg_g3.layer3.cecum,
                                        cfg_g3.layer3.transverse,
                                        cfg_g3.layer3.descending};
-  ColicinEcologyEngine e012, e210, e120;
+  ColicinEcologyEngine e012;
+  ColicinEcologyEngine e210;
+  ColicinEcologyEngine e120;
   e012.init(cfg_g3, regs);
   e210.init(cfg_g3, regs);
   e120.init(cfg_g3, regs);
@@ -1174,9 +1195,26 @@ void test_12_patch_table_v2_mc_replicate_and_g3_invariance() {
             approx(parsed.layer3.patch_table_v2_t_unit_scale, 1.25, 1e-12),
         "T12d: JSON parser ingests all 3 Branch C keys accurately");
 
+  // Exact 64-bit integer preservation above 2^53 for JSON numeric seeds
+  for (const uint64_t big_seed : {9007199254740992ULL,
+                                  9007199254740993ULL,
+                                  18446744073709551615ULL}) {
+    const std::string seed_json = std::format(
+        R"({{"layer3": {{"patch_table_v2_mc_replicate_seed": {}}}}})",
+        big_seed);
+    SimulationConfig big_cfg = InputParser::default_config();
+    ConfigJson::parse_document(big_cfg, seed_json);
+    check(big_cfg.layer3.patch_table_v2_mc_replicate_seed == big_seed,
+          std::format("T12d: JSON parser preserves exact 64-bit seed {}",
+                      big_seed));
+  }
+
   for (const std::string& bad_json : {
            std::string(R"({"layer3": {"patch_table_v2_stratum_supply_mode": "invalid_mode"}})"),
            std::string(R"({"layer3": {"patch_table_v2_mc_replicate_seed": "-5"}})"),
+           std::string(R"({"layer3": {"patch_table_v2_mc_replicate_seed": -1}})"),
+           std::string(R"({"layer3": {"patch_table_v2_mc_replicate_seed": 9007199254740993.5}})"),
+           std::string(R"({"layer3": {"patch_table_v2_mc_replicate_seed": 18446744073709551616}})"),
            std::string(R"({"layer3": {"patch_table_v2_t_unit_scale": -0.1}})"),
        }) {
     bool threw = false;
@@ -1202,7 +1240,8 @@ void test_13_legacy_track_c_bitwise_regression() {
       make_strain(1, "S", "A", 1, "S", "BtuB", false, 1.0, 0.0, 0.0, false,
                   false, 50),
   };
-  ColonicChain ch1, ch2;
+  ColonicChain ch1;
+  ColonicChain ch2;
   ch1.init(cfg);
   ch2.init(cfg);
   for (int h = 0; h < 6; ++h) {

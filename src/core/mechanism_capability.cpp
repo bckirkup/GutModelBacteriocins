@@ -427,9 +427,10 @@ std::vector<std::string> unexecuted_mechanism_params(
   // executed only when Track C ecology_v2_enabled and use_patch_table_v2 are
   // both active; conversely, manual k_micro_per_mm2 overrides are dead knobs
   // when PatchTableV2 supplies areal carrying capacities.
-  const bool branch_c_coupled =
-      track_c && cfg.layer3.ecology_v2_enabled && cfg.layer3.use_patch_table_v2;
-  if (!branch_c_coupled) {
+  if (const bool branch_c_coupled =
+          track_c && cfg.layer3.ecology_v2_enabled &&
+          cfg.layer3.use_patch_table_v2;
+      !branch_c_coupled) {
     flag_if(cfg.layer3.has_patch_table_v2_stratum_supply_mode ||
                 cfg.layer3.patch_table_v2_stratum_supply_mode !=
                     def.layer3.patch_table_v2_stratum_supply_mode,

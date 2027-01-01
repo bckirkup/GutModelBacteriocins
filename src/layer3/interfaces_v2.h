@@ -265,14 +265,15 @@ enum class TUnitRecalibrationStatus : uint8_t {
 
 [[nodiscard]] inline constexpr std::optional<TUnitRecalibrationStatus>
 t_unit_recalibration_status_from_string(std::string_view name) noexcept {
+  using enum TUnitRecalibrationStatus;
   if (name == "PENDING_POST_TRACK_D_RECALIBRATION") {
-    return TUnitRecalibrationStatus::PendingPostTrackDRecalibration;
+    return PendingPostTrackDRecalibration;
   }
   if (name == "CALIBRATED_POST_TRACK_D") {
-    return TUnitRecalibrationStatus::CalibratedPostTrackD;
+    return CalibratedPostTrackD;
   }
   if (name == "CALIBRATED_POST_WAVE_F1") {
-    return TUnitRecalibrationStatus::CalibratedPostWaveF1;
+    return CalibratedPostWaveF1;
   }
   return std::nullopt;
 }

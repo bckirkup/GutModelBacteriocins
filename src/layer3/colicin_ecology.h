@@ -467,6 +467,17 @@ class ColicinEcologyEngine {
     std::vector<Real> d_strain_prophage;
   };
 
+  void init_patch_table_v2_coupling(
+      const SimulationConfig& cfg,
+      std::shared_ptr<const layer2::PatchTableV2> shared_table_v2);
+  void populate_region_stratum_cache(
+      size_t idx, const Layer3RegionConfig& rc, const Layer3Config& c,
+      layer2::OxygenRegime o2_regime,
+      const std::array<Real, kPatchStratumCount>& stratum_supply_mult,
+      Real patch_area_mm2, bool explicit_zero_t_unit);
+#ifdef GUTIBM_HDF5
+  void verify_patch_table_v2_checkpoint(hid_t fid, const std::string& prefix) const;
+#endif
   void rebuild_traits();
   void append_strain_storage(StrainSpecV2 spec, Real init_lumen_r0);
   void apply_open_genotype_events(Real dt, RNG& grng);
@@ -505,6 +516,9 @@ class ColicinEcologyEngine {
   // Branch C (v2.2.0): PatchTableV2 coupled stratified patch state.
   bool patch_table_v2_coupled_ = false;
   uint64_t patch_table_v2_mc_seed_ = 0;
+  PatchTableV2StratumSupplyMode patch_table_v2_supply_mode_ =
+      PatchTableV2StratumSupplyMode::Layer2StratumDefaults;
+  Real patch_table_v2_t_unit_scale_ = 1.0;
   std::shared_ptr<const layer2::PatchTableV2> table_v2_;
   std::array<Real, kPatchStratumCount> stratum_weights_{0.10, 0.45, 0.45};
   std::array<std::array<PatchStratumParamsV2, kPatchStratumCount>, kRegionCount>
