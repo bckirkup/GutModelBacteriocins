@@ -531,7 +531,8 @@ def test_pr_e_v21_template_content_invariants():
     adv016 = build_adv016_v2_prediction()
     adv016_p2 = next(p for p in adv016["predictions"] if p["id"] == "ADV016-P2")
     assert "0.0158" in adv016_p2["hypothesis"]
-    assert "0.151" in adv016_p2["hypothesis"] and "0.864" in adv016_p2["hypothesis"]
+    assert "0.151" in adv016_p2["hypothesis"]
+    assert "0.864" in adv016_p2["hypothesis"]
     assert "2.166e-6" in adv016_p2["hypothesis"]
 
     adv016_p4 = next(p for p in adv016["predictions"] if p["id"] == "ADV016-P4")

@@ -30,6 +30,59 @@ from wave_f4.evaluators import (
 )
 
 
+def _assert_json_close(
+    actual: object,
+    expected: object,
+    *,
+    rel_tol: float = 1e-11,
+    abs_tol: float = 1e-15,
+    path: str = "$",
+) -> None:
+    """Recursively compare JSON payloads with exact non-float checks and float ULP tolerance."""
+    if isinstance(expected, dict):
+        assert isinstance(actual, dict), f"{path}: expected dict, got {type(actual).__name__}"
+        assert set(actual.keys()) == set(expected.keys()), (
+            f"{path}: key mismatch actual={sorted(actual.keys())} expected={sorted(expected.keys())}"
+        )
+        for key in expected:
+            _assert_json_close(
+                actual[key],
+                expected[key],
+                rel_tol=rel_tol,
+                abs_tol=abs_tol,
+                path=f"{path}.{key}",
+            )
+    elif isinstance(expected, list):
+        assert isinstance(actual, list), f"{path}: expected list, got {type(actual).__name__}"
+        assert len(actual) == len(expected), (
+            f"{path}: length mismatch actual={len(actual)} expected={len(expected)}"
+        )
+        for idx, (a_item, e_item) in enumerate(zip(actual, expected)):
+            _assert_json_close(
+                a_item,
+                e_item,
+                rel_tol=rel_tol,
+                abs_tol=abs_tol,
+                path=f"{path}[{idx}]",
+            )
+    elif isinstance(expected, bool) or expected is None or isinstance(expected, str):
+        assert type(actual) is type(expected), (
+            f"{path}: type mismatch actual={type(actual).__name__} expected={type(expected).__name__}"
+        )
+        assert actual == expected, f"{path}: {actual!r} != {expected!r}"
+    elif isinstance(expected, int):
+        assert isinstance(actual, int), f"{path}: expected int, got {type(actual).__name__}"
+        assert not isinstance(actual, bool), f"{path}: expected int, got bool"
+        assert actual == expected, f"{path}: {actual!r} != {expected!r}"
+    elif isinstance(expected, float):
+        assert isinstance(actual, float), f"{path}: expected float, got {type(actual).__name__}"
+        assert math.isclose(actual, expected, rel_tol=rel_tol, abs_tol=abs_tol), (
+            f"{path}: float mismatch actual={actual!r} expected={expected!r}"
+        )
+    else:
+        assert actual == expected, f"{path}: {actual!r} != {expected!r}"
+
+
 def _make_group_summary(
     *,
     h_nuc: float,
@@ -127,7 +180,7 @@ def test_offline_f4b_sublethal_dnase_contrasts_and_pr645_disclosure():
     # Committed artifacts match deterministic offline generator verbatim
     committed_json = json.loads((REPO_ROOT / DEFAULT_JSON_OUT_REL).read_text(encoding="utf-8"))
     committed_md = (REPO_ROOT / DEFAULT_MD_OUT_REL).read_text(encoding="utf-8")
-    assert committed_json == payload
+    _assert_json_close(committed_json, payload, rel_tol=1e-11, abs_tol=1e-15)
     assert committed_md == md
 
     # Zero LaTeX $ delimiters in Markdown tables

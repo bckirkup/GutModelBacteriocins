@@ -31,7 +31,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from scipy.stats import binomtest, norm, t as student_t
+from scipy.stats import binomtest, norm
+from scipy.stats import t as student_t
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -41,6 +42,7 @@ for _p in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _p)
 
 from gut_ibm_tools.path_utils import validate_input_path_within, write_text_file
+
 from wave_f4.evaluators import (
     PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S,
     _classify_phase_regime,
@@ -76,6 +78,14 @@ LOCKED_F4B_TOST_BOUNDS: dict[str, tuple[float, float]] = {
 }
 LOG10_2P5X_BOUND: float = math.log10(2.5)
 Z_975: float = float(norm.ppf(0.975))
+
+_FMT_COUNT_DIFF = "{:+.2f}"
+_FMT_COUNT_CI = "[{:+.2f}, {:+.2f}]"
+_FMT_HAZARD_DIFF = "{:+.3e}"
+_FMT_HAZARD_CI = "[{:+.3e}, {:+.3e}]"
+_BOUNDS_COUNT_2 = "[-2.0, +2.0]"
+_BOUNDS_COUNT_5 = "[-5.0, +5.0]"
+_BOUNDS_HAZARD = "[-1.0e-8, +1.0e-8]"
 
 
 def _load_strict_json(path: Path) -> dict[str, Any]:
@@ -141,8 +151,9 @@ def _welch_and_tost_from_summary(
     low_b, high_b = float(tost_bounds[0]), float(tost_bounds[1])
 
     if se_diff <= 0.0:
-        t_stat = 0.0 if diff == 0.0 else math.copysign(math.inf, diff)
-        p_two = 1.0 if diff == 0.0 else 0.0
+        is_zero_diff = math.isclose(diff, 0.0, abs_tol=1.0e-15)
+        t_stat = 0.0 if is_zero_diff else math.copysign(math.inf, diff)
+        p_two = 1.0 if is_zero_diff else 0.0
         ci95 = (diff, diff)
         ci90 = (diff, diff)
         tost_p = 0.0 if (low_b <= diff <= high_b) else 1.0
@@ -219,8 +230,8 @@ def _exact_poisson_rate_ratio_check(
     cell_b: dict[str, Any],
 ) -> dict[str, Any]:
     """Exact conditional binomial rate-ratio test on pooled prophage induction counts."""
-    obs_a = int(round(float(cell_a["pooled_poisson_telemetry"]["prophage"]["observed"])))
-    obs_b = int(round(float(cell_b["pooled_poisson_telemetry"]["prophage"]["observed"])))
+    obs_a = round(float(cell_a["pooled_poisson_telemetry"]["prophage"]["observed"]))
+    obs_b = round(float(cell_b["pooled_poisson_telemetry"]["prophage"]["observed"]))
     exp_time_a = float(cell_a["lysogen_normalized_hazard"]["pooled_inducible_bacterium_seconds"])
     exp_time_b = float(cell_b["lysogen_normalized_hazard"]["pooled_inducible_bacterium_seconds"])
     total_obs = obs_a + obs_b
@@ -470,13 +481,13 @@ def render_disclosure_markdown(payload: dict[str, Any]) -> str:
         "",
         "## 1. PR #645 Post Hoc Amendment & Verbatim Unadjusted Diagnostic Warnings",
         "",
-        "In the locked Wave F4b production run (280 arms across 14 cells, n=20 replicates per cell), "
+        ("In the locked Wave F4b production run (280 arms across 14 cells, n=20 replicates per cell), "
         "testing 540 active per-arm and 27 active pooled-cell exact Poisson channels at an unadjusted "
         "alpha = 0.01 threshold creates a near-certain family-wise false-positive burden (~5.4 expected "
         "per-arm warnings under exact null calibration). PR #645 amended the reconciliation gate post hoc "
         "to `wave_f4_poisson_reconciliation_gate.v2` by separating global/dispersion calibration from "
         "Holm-Bonferroni multiplicity-adjusted outlier detection (FWER = 0.01) while archiving every "
-        "unadjusted warning verbatim below.",
+        "unadjusted warning verbatim below."),
         "",
         "### 1.1 Amended Gate Calibration Summary",
         "",
@@ -519,7 +530,7 @@ def render_disclosure_markdown(payload: dict[str, Any]) -> str:
             "",
             "## 2. Offline `susceptible:cole2_sublethal_dnase:1pM` Holm-Bonferroni & TOST Contrasts",
             "",
-            f"Archived cell summary (`n={prof['n_replicates']}`): "
+            (f"Archived cell summary (`n={prof['n_replicates']}`): "
             f"primary prophage induction mean **{prof['primary_prophage_induction_mean']:.2f}** "
             f"(95% CI [{prof['primary_prophage_induction_ci95'][0]:.2f}, {prof['primary_prophage_induction_ci95'][1]:.2f}]), "
             f"secondary lytic kills mean **{prof['secondary_lytic_kills_mean']:.2f}** "
@@ -531,7 +542,7 @@ def render_disclosure_markdown(payload: dict[str, Any]) -> str:
             f"(95% CI [{prof['lysogenic_conversions_ci95'][0]:.2f}, {prof['lysogenic_conversions_ci95'][1]:.2f}]), "
             f"pooled nuclease hazard **h_nuclease = {prof['h_nuclease_pooled_per_s']:.3e} s^-1** "
             f"(95% CI [{prof['h_nuclease_pooled_ci95'][0]:.3e}, {prof['h_nuclease_pooled_ci95'][1]:.3e}]), "
-            f"and total hazard **h_total = {prof['h_total_pooled_per_s']:.3e} s^-1** ({prof['h_total_per_bact_day']:.4f} /bact/day).",
+            f"and total hazard **h_total = {prof['h_total_pooled_per_s']:.3e} s^-1** ({prof['h_total_per_bact_day']:.4f} /bact/day)."),
             "",
             f"**Methodological Disclosure:** {payload['methodological_note']}",
             "",
@@ -543,10 +554,30 @@ def render_disclosure_markdown(payload: dict[str, Any]) -> str:
     )
 
     ep_labels = {
-        "primary_prophage_induction": ("Primary Induction (count)", "{:+.2f}", "[{:+.2f}, {:+.2f}]", "[-2.0, +2.0]"),
-        "lysogen_normalized_hazard": ("h_nuclease (s^-1)", "{:+.3e}", "[{:+.3e}, {:+.3e}]", "[-1.0e-8, +1.0e-8]"),
-        "secondary_lytic_kills": ("Secondary Lytic Kills (count)", "{:+.2f}", "[{:+.2f}, {:+.2f}]", "[-5.0, +5.0]"),
-        "lysogenic_conversions": ("Lysogenic Conversions (count)", "{:+.2f}", "[{:+.2f}, {:+.2f}]", "[-2.0, +2.0]"),
+        "primary_prophage_induction": (
+            "Primary Induction (count)",
+            _FMT_COUNT_DIFF,
+            _FMT_COUNT_CI,
+            _BOUNDS_COUNT_2,
+        ),
+        "lysogen_normalized_hazard": (
+            "h_nuclease (s^-1)",
+            _FMT_HAZARD_DIFF,
+            _FMT_HAZARD_CI,
+            _BOUNDS_HAZARD,
+        ),
+        "secondary_lytic_kills": (
+            "Secondary Lytic Kills (count)",
+            _FMT_COUNT_DIFF,
+            _FMT_COUNT_CI,
+            _BOUNDS_COUNT_5,
+        ),
+        "lysogenic_conversions": (
+            "Lysogenic Conversions (count)",
+            _FMT_COUNT_DIFF,
+            _FMT_COUNT_CI,
+            _BOUNDS_COUNT_2,
+        ),
     }
     short_comp = {
         "susceptible:cole2:1pM": "cole2:1pM",
@@ -590,13 +621,13 @@ def render_disclosure_markdown(payload: dict[str, Any]) -> str:
             "",
             "### 2.3 Mechanistic Interpretation",
             "",
-            "- **Sublethal DNase vs lethal wild-type ColE2 (`cole2:1pM`):** `cole2_sublethal_dnase:1pM` "
+            ("- **Sublethal DNase vs lethal wild-type ColE2 (`cole2:1pM`):** `cole2_sublethal_dnase:1pM` "
             "matches lethal `cole2:1pM` across every prophage induction channel (no statistically "
             "significant difference on primary induction, pooled `h_nuclease`, secondary lytic kills, or "
             "lysogenic conversions; `log10` total hazard ratio `0.994x` is statistically equivalent within "
             "the locked +/- 2.5x biosafety margin), confirming that SOS/prophage induction is driven by "
-            "sublethal DNase nicking rather than cell-death artifacts.",
-            "- **Sublethal DNase vs DNase-null comparators (`cole2_kill_null`, `matched_non_dnase_comparator`, `null`):** "
+            "sublethal DNase nicking rather than cell-death artifacts."),
+            ("- **Sublethal DNase vs DNase-null comparators (`cole2_kill_null`, `matched_non_dnase_comparator`, `null`):** "
             f"Sublethal DNase significantly elevates primary induction (Holm p <= {max(by_ep['primary_prophage_induction'][c]['p_value_holm_within_endpoint'] for c in COMPARATOR_CELL_IDS[1:]):.4g}), "
             f"pooled `h_nuclease` (+{prof['h_nuclease_pooled_per_s']:.3e} s^-1, Holm p = {by_ep['lysogen_normalized_hazard']['susceptible:cole2_kill_null:1pM']['p_value_holm_within_endpoint']:.3e}), "
             f"and secondary lytic kills (+82.10 to +132.50 counts, within-endpoint Holm p <= {max(by_ep['secondary_lytic_kills'][c]['p_value_holm_within_endpoint'] for c in COMPARATOR_CELL_IDS[1:]):.4g}; "
@@ -610,15 +641,15 @@ def render_disclosure_markdown(payload: dict[str, Any]) -> str:
             f"(rate ratios {min(exact_pr[c]['rate_ratio'] for c in COMPARATOR_CELL_IDS[1:]):.3f}x to {max(exact_pr[c]['rate_ratio'] for c in COMPARATOR_CELL_IDS[1:]):.3f}x, "
             f"Holm p <= {max(exact_pr[c]['p_value_holm'] for c in COMPARATOR_CELL_IDS[1:]):.4g}). "
             f"Even so, total hazard ratio vs DNase-null comparators ({log10_hz['susceptible:cole2_kill_null:1pM']['hazard_ratio']:.3f}x) "
-            "stays inside the +/- 2.5x (+/- 0.398 log10) human TOST biosafety margin (TOST p = 1.31e-12) because basal human spontaneous induction (1.2e-7 s^-1) dominates total hazard.",
+            "stays inside the +/- 2.5x (+/- 0.398 log10) human TOST biosafety margin (TOST p = 1.31e-12) because basal human spontaneous induction (1.2e-7 s^-1) dominates total hazard."),
             "",
             "## 3. Wave F4a `phase_boundary_map` Murine Reclassification Audit",
             "",
-            "Under the fixed dual-threshold classifier (`SHIELDED_BASAL` requires both "
+            ("Under the fixed dual-threshold classifier (`SHIELDED_BASAL` requires both "
             "`h_nuclease <= 0.1 * h_spont` AND `h_nuclease <= 1.0e-8 s^-1`), `phase_screen:murine:cole2:1pM` "
             "is reclassified from `SHIELDED_BASAL` to `HIGH_BASAL_ACTIVE_NUCLEASE` while all five human "
             "phase-screen groups remain unchanged (archived raw JSON under `experiments/cycle8_ops/` is "
-            "preserved untouched):",
+            "preserved untouched):"),
             "",
             "| Phase-Screen Group | h_nuclease (s^-1) | h_spont (s^-1) | Primary Inductions | Archived Label | Fixed Classifier Label |",
             "| --- | --- | --- | --- | --- | --- |",
