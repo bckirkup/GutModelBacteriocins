@@ -1,0 +1,3030 @@
+{
+  "schema_version": "2.0.0",
+  "format_version": 4,
+  "contract_id": "INTERFACES_V2",
+  "provenance": {
+    "gutibm_git_sha": "f648ea04f547204bc5cf92feb8d85fbc8e4a1018",
+    "generated_utc": "2027-01-01T04:28:58Z",
+    "binary_platform": "linux_x86_64_cpu",
+    "ecr_archival_tag": "release-v2.1.1-f648ea04",
+    "oxygen_preset_name": "tissue_robin_healthy_dtn",
+    "oxygen_preset_hash": "7bfe901346d98657",
+    "bio_dt_s": 60.0,
+    "calibration_horizon_h": 96.0,
+    "evaluation_horizon_h": 92.0,
+    "terminal_window_start_h": 86.0,
+    "mucosal_adhesion_site_density_per_m3": 17000000000000.0,
+    "space_limited_growth_arrest_areal_fraction": 0.045,
+    "motility_swim_speed_m_per_s": 7.76e-07,
+    "motility_surface_sensing_enabled": false,
+    "seeds_per_point": 10,
+    "max_negative_o2_excursions": 23968036,
+    "o2_closure_semantics": "terminal_end_of_step_positive_delivery_feasible_strict_zero_clip_mass_closed",
+    "max_terminal_o2_negative_cells": 0,
+    "max_delivery_infeasible_steps": 0,
+    "strict_zero_reaction_clip_violations": 0,
+    "max_all_species_clip_to_flux_ratio": 0.0,
+    "wave_f0_signed_pass": true,
+    "acid_inhibition_enabled": false
+  },
+  "stage0_oxygen_contract": {
+    "stage0_lock_status": "LOCKED_WITH_SUBAGENT_6A_PR_S0_2",
+    "d_o2_ref_m2_s": 2.1e-09,
+    "c_tissue_mol_m3": 0.055,
+    "po2_tissue_mmhg": 42.0,
+    "henry_mmhg_per_mol_m3": 763.636364,
+    "robin_face_extrapolated_default": true,
+    "presets": {
+      "anoxic": {
+        "luminal_robin_enabled": false,
+        "k_transfer_m_s": 0.0,
+        "vbf_sink_per_s": 0.0,
+        "k_out_m_s": 0.0,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "lambda_um": 0.0,
+        "bi_lambda": 0.0,
+        "po2_z0_mmhg": 0.0,
+        "po2_z150_mmhg": 0.0,
+        "outer_100_150_mean_mmhg": 0.0,
+        "outer_ratio_vs_healthy": 0.0
+      },
+      "tissue_robin_healthy_dtn": {
+        "luminal_robin_enabled": true,
+        "k_transfer_m_s": 6e-06,
+        "vbf_sink_per_s": 0.4,
+        "k_out_m_s": 2.898275349237888e-05,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "lambda_um": 72.456884,
+        "bi_lambda": 0.20702,
+        "po2_z0_mmhg": 7.204,
+        "po2_z150_mmhg": 0.909,
+        "outer_100_150_mean_mmhg": 1.318,
+        "outer_ratio_vs_healthy": 1.0
+      },
+      "tissue_robin_antibiotic_dtn": {
+        "luminal_robin_enabled": true,
+        "k_transfer_m_s": 6e-06,
+        "vbf_sink_per_s": 0.04,
+        "k_out_m_s": 9.16515138991168e-06,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "lambda_um": 229.128785,
+        "bi_lambda": 0.654654,
+        "po2_z0_mmhg": 16.618,
+        "po2_z150_mmhg": 8.634,
+        "outer_100_150_mean_mmhg": 9.713,
+        "outer_ratio_vs_healthy": 7.37
+      },
+      "tissue_robin_inflamed_dtn": {
+        "luminal_robin_enabled": true,
+        "k_transfer_m_s": 3.6e-06,
+        "vbf_sink_per_s": 0.0002,
+        "k_out_m_s": 6.48074069840786e-07,
+        "luminal_boundary_conc_mol_m3": 0.0,
+        "lambda_um": 3240.370349,
+        "bi_lambda": 5.554921,
+        "po2_z0_mmhg": 35.591,
+        "po2_z150_mmhg": 33.981,
+        "outer_100_150_mean_mmhg": 34.479,
+        "outer_ratio_vs_healthy": 26.16
+      }
+    }
+  },
+  "microcolony_coupling_law": {
+    "mode": "sparse_microcolony_occupancy",
+    "forbid_uniform_k_dilution_for_colicins": true,
+    "f_ecoli_default_human": 0.003,
+    "f_ecoli_bounds": {
+      "min": 0.001,
+      "max": 1.0
+    },
+    "k_macro_formula": "K_macro = f_ecoli * K_micro",
+    "k_micro_areal_normalization": {
+      "units": "cells_per_mm2",
+      "k_micro_cells_formula": "K_micro_cells = K_micro_per_mm2 * A_patch_mm2",
+      "reference_patch_area_mm2": 0.09
+    },
+    "inv_a2_outer_ge_inner_enforced": true,
+    "exit_scaling_law": {
+      "scale_pool_exit_by_area_fraction": true,
+      "regime_large_host_formula": "if A_sim <= f_ecoli * A_region: S_exit = f_ecoli / area_frac, n_active = n_patches",
+      "regime_small_host_formula": "if f_ecoli * A_region < A_sim: S_exit = 1.0, n_active = max(1, round(f_ecoli * A_region / A_patch))",
+      "arbitrary_cap_prohibited": true
+    },
+    "regional_monod_carbon_coupling": {
+      "c_mucin_baseline_mol_m3": 0.004,
+      "km_carbon_mol_m3": 0.002,
+      "c_ref_mol_m3": 0.005
+    }
+  },
+  "mucus_barrier_contract": {
+    "legacy_mucus_accessibility_deprecated": true,
+    "c1_smooth_guaranteed": true,
+    "weights": {
+      "w_disrupt": 0.8,
+      "w_entrainment": 0.85,
+      "w_wash": 0.75,
+      "w_pool_exit": 0.85,
+      "c_reattach_amp": 8.0,
+      "c_establish_amp": 2.0
+    },
+    "human_mri_v2_defaults": {
+      "cecum": {
+        "inner_penetration": 0.9,
+        "outer_retention": 0.5
+      },
+      "transverse": {
+        "inner_penetration": 0.4,
+        "outer_retention": 0.5
+      },
+      "descending": {
+        "inner_penetration": 0.05,
+        "outer_retention": 0.5
+      }
+    }
+  },
+  "acid_inhibition_contract": {
+    "symmetric_layers_1_to_3": true,
+    "legacy_lumen_only_bug_prohibited": true,
+    "scfa_background_mM": {
+      "cecum": 125.0,
+      "transverse": 100.0,
+      "descending": 80.0
+    },
+    "acetate_pka": 4.76,
+    "acid_inhibition_ki_mM": 2.0,
+    "acid_inhibition_max": 0.8,
+    "mucosal_ph_policy": {
+      "default_mode": "juxtamucosal_hco3_buffered",
+      "juxtamucosal_buffered_ph": 7.05,
+      "bulk_luminal_ph": {
+        "cecum": 6.25,
+        "transverse": 6.6,
+        "descending": 6.8
+      },
+      "pro04_sensitivity_documented": true
+    }
+  },
+  "colicin_and_prophage_binding": {
+    "receptor_source_of_truth": "cpp_head_fix_receptor_0438578_read_only",
+    "plasmid_cost_default": 0.006,
+    "resistance_cost_default": 0.003,
+    "per_benchmark_cost_override_prohibited": true,
+    "btub_kd_cole_mol_m3": 5e-07,
+    "btub_kd_b12_mol_m3": 1e-06,
+    "fepa_kd_colb_mol_m3": 2e-06,
+    "fepa_kd_feent_mol_m3": 1e-06,
+    "cira_kd_colia_mol_m3": 3e-06,
+    "cira_kd_lin_feent_mol_m3": 0.0073,
+    "cira_linearized_fraction": 0.3,
+    "prophage_inducible_hazard_decoupled_from_sos": true,
+    "prophage_recalibration_status": "PENDING_POST_FIXPROPHAGE_RECALIBRATION",
+    "mucus_retardation_by_region": {
+      "cecum": 1.5,
+      "transverse": 3.5,
+      "descending": 3.5,
+      "area_weighted_mean": 2.92
+    },
+    "rho_half_colicin_per_mm2": 20000.0,
+    "hill_exponent": 2.0,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_TRACK_D"
+  },
+  "uncertainty_propagation": {
+    "mode": "layer3_monte_carlo_knot_sampling",
+    "sampling_distribution": "lognormal_moment_matched",
+    "adaptive_escalation": {
+      "base_seeds_per_knot": 10,
+      "cv_escalation_threshold": 0.21,
+      "target_ci95_rel_half_width_pct": 15.0,
+      "escalated_seeds_min": 14,
+      "escalated_seeds_cv25_recommended": 15
+    },
+    "min_layer3_mc_replicates": 50,
+    "require_per_knot_mean_sd_n": true
+  },
+  "calibration_grid": {
+    "supply_mult_knots": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "heldout_midpoint_knots": [
+      0.35,
+      0.71,
+      1.41,
+      2.83
+    ],
+    "oxygen_regimes": [
+      "anoxic",
+      "tissue_robin_healthy_dtn",
+      "tissue_robin_antibiotic_dtn",
+      "tissue_robin_inflamed_dtn"
+    ],
+    "patch_strata": [
+      "Crypt",
+      "ExposedProximal",
+      "ExposedDistal"
+    ]
+  },
+  "strata": [
+    {
+      "stratum": "Crypt",
+      "oxygen_regime": "anoxic",
+      "domain_depth_um": 60.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.13e-05,
+            "sd": 6.6e-07,
+            "n": 10,
+            "cv": 0.021236,
+            "ci95_rel_half_width_pct": 1.5191
+          },
+          "k_micro_per_mm2": {
+            "mean": 2652.85714286,
+            "sd": 96.03444251,
+            "n": 10,
+            "cv": 0.0362,
+            "ci95_rel_half_width_pct": 2.5896
+          },
+          "k_micro_cells": {
+            "mean": 238.75714286,
+            "sd": 8.64309983,
+            "n": 10,
+            "cv": 0.0362,
+            "ci95_rel_half_width_pct": 2.5896
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 263.2,
+            "sd": 12.20018215,
+            "n": 10,
+            "cv": 0.046353,
+            "ci95_rel_half_width_pct": 3.3159
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.3e-05,
+            "sd": 7.7e-07,
+            "n": 10,
+            "cv": 0.014499,
+            "ci95_rel_half_width_pct": 1.0372
+          },
+          "k_micro_per_mm2": {
+            "mean": 5047.14285714,
+            "sd": 191.3604548,
+            "n": 10,
+            "cv": 0.037915,
+            "ci95_rel_half_width_pct": 2.7122
+          },
+          "k_micro_cells": {
+            "mean": 454.24285714,
+            "sd": 17.22244093,
+            "n": 10,
+            "cv": 0.037915,
+            "ci95_rel_half_width_pct": 2.7122
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 491.0,
+            "sd": 15.6347192,
+            "n": 10,
+            "cv": 0.031843,
+            "ci95_rel_half_width_pct": 2.2779
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.819e-05,
+            "sd": 6e-07,
+            "n": 10,
+            "cv": 0.007662,
+            "ci95_rel_half_width_pct": 0.5481
+          },
+          "k_micro_per_mm2": {
+            "mean": 7417.14285714,
+            "sd": 105.48306113,
+            "n": 10,
+            "cv": 0.014222,
+            "ci95_rel_half_width_pct": 1.0173
+          },
+          "k_micro_cells": {
+            "mean": 667.54285714,
+            "sd": 9.4934755,
+            "n": 10,
+            "cv": 0.014222,
+            "ci95_rel_half_width_pct": 1.0173
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 719.3,
+            "sd": 9.48741857,
+            "n": 10,
+            "cv": 0.01319,
+            "ci95_rel_half_width_pct": 0.9435
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.00010625,
+            "sd": 6e-07,
+            "n": 10,
+            "cv": 0.005617,
+            "ci95_rel_half_width_pct": 0.4018
+          },
+          "k_micro_per_mm2": {
+            "mean": 9592.6984127,
+            "sd": 187.27049633,
+            "n": 10,
+            "cv": 0.019522,
+            "ci95_rel_half_width_pct": 1.3965
+          },
+          "k_micro_cells": {
+            "mean": 863.34285714,
+            "sd": 16.85434467,
+            "n": 10,
+            "cv": 0.019522,
+            "ci95_rel_half_width_pct": 1.3965
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 925.3,
+            "sd": 8.99444273,
+            "n": 10,
+            "cv": 0.009721,
+            "ci95_rel_half_width_pct": 0.6954
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.00013347,
+            "sd": 8e-07,
+            "n": 10,
+            "cv": 0.006004,
+            "ci95_rel_half_width_pct": 0.4295
+          },
+          "k_micro_per_mm2": {
+            "mean": 11665.23809524,
+            "sd": 143.03232449,
+            "n": 10,
+            "cv": 0.012261,
+            "ci95_rel_half_width_pct": 0.8771
+          },
+          "k_micro_cells": {
+            "mean": 1049.87142857,
+            "sd": 12.8729092,
+            "n": 10,
+            "cv": 0.012261,
+            "ci95_rel_half_width_pct": 0.8771
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1116.5,
+            "sd": 11.03781379,
+            "n": 10,
+            "cv": 0.009886,
+            "ci95_rel_half_width_pct": 0.7072
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "Crypt",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "domain_depth_um": 60.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.001e-05,
+            "sd": 4.8e-07,
+            "n": 10,
+            "cv": 0.015891,
+            "ci95_rel_half_width_pct": 1.1368
+          },
+          "k_micro_per_mm2": {
+            "mean": 2520.0,
+            "sd": 110.05596251,
+            "n": 10,
+            "cv": 0.043673,
+            "ci95_rel_half_width_pct": 3.1242
+          },
+          "k_micro_cells": {
+            "mean": 226.8,
+            "sd": 9.90503663,
+            "n": 10,
+            "cv": 0.043673,
+            "ci95_rel_half_width_pct": 3.1242
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 247.6,
+            "sd": 11.18729438,
+            "n": 10,
+            "cv": 0.045183,
+            "ci95_rel_half_width_pct": 3.2322
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.144e-05,
+            "sd": 4.8e-07,
+            "n": 10,
+            "cv": 0.009423,
+            "ci95_rel_half_width_pct": 0.6741
+          },
+          "k_micro_per_mm2": {
+            "mean": 4805.71428571,
+            "sd": 124.93989485,
+            "n": 10,
+            "cv": 0.025998,
+            "ci95_rel_half_width_pct": 1.8598
+          },
+          "k_micro_cells": {
+            "mean": 432.51428571,
+            "sd": 11.24459054,
+            "n": 10,
+            "cv": 0.025998,
+            "ci95_rel_half_width_pct": 1.8598
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 472.6,
+            "sd": 12.52730351,
+            "n": 10,
+            "cv": 0.026507,
+            "ci95_rel_half_width_pct": 1.8962
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 6.142037688e-09,
+            "sd": 1.081151951e-09,
+            "n": 10,
+            "cv": 0.176025,
+            "ci95_rel_half_width_pct": 12.5921
+          },
+          "colicin_kills_per_sos": {
+            "mean": 2.410558506,
+            "sd": 1.188747547,
+            "n": 10,
+            "cv": 0.493142,
+            "ci95_rel_half_width_pct": 35.2772
+          }
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.661e-05,
+            "sd": 8e-07,
+            "n": 10,
+            "cv": 0.01047,
+            "ci95_rel_half_width_pct": 0.749
+          },
+          "k_micro_per_mm2": {
+            "mean": 7238.0952381,
+            "sd": 122.59385996,
+            "n": 10,
+            "cv": 0.016937,
+            "ci95_rel_half_width_pct": 1.2116
+          },
+          "k_micro_cells": {
+            "mean": 651.42857143,
+            "sd": 11.0334474,
+            "n": 10,
+            "cv": 0.016937,
+            "ci95_rel_half_width_pct": 1.2116
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 705.8,
+            "sd": 6.54556678,
+            "n": 10,
+            "cv": 0.009274,
+            "ci95_rel_half_width_pct": 0.6634
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.065262187e-08,
+            "sd": 1.169498779e-09,
+            "n": 10,
+            "cv": 0.109785,
+            "ci95_rel_half_width_pct": 7.8535
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.716783091,
+            "sd": 1.190757431,
+            "n": 10,
+            "cv": 0.693598,
+            "ci95_rel_half_width_pct": 49.617
+          }
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.0001049,
+            "sd": 6.1e-07,
+            "n": 10,
+            "cv": 0.005793,
+            "ci95_rel_half_width_pct": 0.4144
+          },
+          "k_micro_per_mm2": {
+            "mean": 9424.28571429,
+            "sd": 194.65586174,
+            "n": 10,
+            "cv": 0.020655,
+            "ci95_rel_half_width_pct": 1.4775
+          },
+          "k_micro_cells": {
+            "mean": 848.18571429,
+            "sd": 17.51902756,
+            "n": 10,
+            "cv": 0.020655,
+            "ci95_rel_half_width_pct": 1.4775
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 905.3,
+            "sd": 10.25291287,
+            "n": 10,
+            "cv": 0.011325,
+            "ci95_rel_half_width_pct": 0.8102
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.690133826e-08,
+            "sd": 2.719555176e-09,
+            "n": 10,
+            "cv": 0.160908,
+            "ci95_rel_half_width_pct": 11.5106
+          },
+          "colicin_kills_per_sos": {
+            "mean": 0.8811031595,
+            "sd": 0.7464877203,
+            "n": 10,
+            "cv": 0.847219,
+            "ci95_rel_half_width_pct": 60.6064
+          }
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.00013018,
+            "sd": 1.36e-06,
+            "n": 10,
+            "cv": 0.010474,
+            "ci95_rel_half_width_pct": 0.7492
+          },
+          "k_micro_per_mm2": {
+            "mean": 11628.73015873,
+            "sd": 192.76904818,
+            "n": 10,
+            "cv": 0.016577,
+            "ci95_rel_half_width_pct": 1.1858
+          },
+          "k_micro_cells": {
+            "mean": 1046.58571429,
+            "sd": 17.34921434,
+            "n": 10,
+            "cv": 0.016577,
+            "ci95_rel_half_width_pct": 1.1858
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1100.7,
+            "sd": 9.91127304,
+            "n": 10,
+            "cv": 0.009005,
+            "ci95_rel_half_width_pct": 0.6441
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "Crypt",
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "domain_depth_um": 60.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.025e-05,
+            "sd": 7.3e-07,
+            "n": 10,
+            "cv": 0.02404,
+            "ci95_rel_half_width_pct": 1.7197
+          },
+          "k_micro_per_mm2": {
+            "mean": 2532.22222222,
+            "sd": 174.38827564,
+            "n": 10,
+            "cv": 0.068868,
+            "ci95_rel_half_width_pct": 4.9265
+          },
+          "k_micro_cells": {
+            "mean": 227.9,
+            "sd": 15.69494481,
+            "n": 10,
+            "cv": 0.068868,
+            "ci95_rel_half_width_pct": 4.9265
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 254.5,
+            "sd": 9.08295106,
+            "n": 10,
+            "cv": 0.035689,
+            "ci95_rel_half_width_pct": 2.5531
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.206e-05,
+            "sd": 4.2e-07,
+            "n": 10,
+            "cv": 0.008141,
+            "ci95_rel_half_width_pct": 0.5824
+          },
+          "k_micro_per_mm2": {
+            "mean": 4941.42857143,
+            "sd": 171.49624701,
+            "n": 10,
+            "cv": 0.034706,
+            "ci95_rel_half_width_pct": 2.4827
+          },
+          "k_micro_cells": {
+            "mean": 444.72857143,
+            "sd": 15.43466223,
+            "n": 10,
+            "cv": 0.034706,
+            "ci95_rel_half_width_pct": 2.4827
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 477.8,
+            "sd": 9.67011433,
+            "n": 10,
+            "cv": 0.020239,
+            "ci95_rel_half_width_pct": 1.4478
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.686e-05,
+            "sd": 3.9e-07,
+            "n": 10,
+            "cv": 0.005124,
+            "ci95_rel_half_width_pct": 0.3666
+          },
+          "k_micro_per_mm2": {
+            "mean": 7299.84126984,
+            "sd": 128.89316767,
+            "n": 10,
+            "cv": 0.017657,
+            "ci95_rel_half_width_pct": 1.2631
+          },
+          "k_micro_cells": {
+            "mean": 656.98571429,
+            "sd": 11.60038509,
+            "n": 10,
+            "cv": 0.017657,
+            "ci95_rel_half_width_pct": 1.2631
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 701.8,
+            "sd": 10.31503757,
+            "n": 10,
+            "cv": 0.014698,
+            "ci95_rel_half_width_pct": 1.0514
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.00010437,
+            "sd": 6.6e-07,
+            "n": 10,
+            "cv": 0.006278,
+            "ci95_rel_half_width_pct": 0.4491
+          },
+          "k_micro_per_mm2": {
+            "mean": 9547.93650794,
+            "sd": 169.58938945,
+            "n": 10,
+            "cv": 0.017762,
+            "ci95_rel_half_width_pct": 1.2706
+          },
+          "k_micro_cells": {
+            "mean": 859.31428571,
+            "sd": 15.26304505,
+            "n": 10,
+            "cv": 0.017762,
+            "ci95_rel_half_width_pct": 1.2706
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 912.0,
+            "sd": 11.6428328,
+            "n": 10,
+            "cv": 0.012766,
+            "ci95_rel_half_width_pct": 0.9132
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.0001305,
+            "sd": 1.43e-06,
+            "n": 10,
+            "cv": 0.01092,
+            "ci95_rel_half_width_pct": 0.7812
+          },
+          "k_micro_per_mm2": {
+            "mean": 11519.04761905,
+            "sd": 211.92705429,
+            "n": 10,
+            "cv": 0.018398,
+            "ci95_rel_half_width_pct": 1.3161
+          },
+          "k_micro_cells": {
+            "mean": 1036.71428571,
+            "sd": 19.07343489,
+            "n": 10,
+            "cv": 0.018398,
+            "ci95_rel_half_width_pct": 1.3161
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1100.5,
+            "sd": 10.95698661,
+            "n": 10,
+            "cv": 0.009956,
+            "ci95_rel_half_width_pct": 0.7122
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "Crypt",
+      "oxygen_regime": "tissue_robin_inflamed_dtn",
+      "domain_depth_um": 60.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.214e-05,
+            "sd": 3.6e-07,
+            "n": 10,
+            "cv": 0.011258,
+            "ci95_rel_half_width_pct": 0.8054
+          },
+          "k_micro_per_mm2": {
+            "mean": 2628.88888889,
+            "sd": 191.15516845,
+            "n": 10,
+            "cv": 0.072713,
+            "ci95_rel_half_width_pct": 5.2016
+          },
+          "k_micro_cells": {
+            "mean": 236.6,
+            "sd": 17.20396516,
+            "n": 10,
+            "cv": 0.072713,
+            "ci95_rel_half_width_pct": 5.2016
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 262.0,
+            "sd": 11.86966254,
+            "n": 10,
+            "cv": 0.045304,
+            "ci95_rel_half_width_pct": 3.2409
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.343e-05,
+            "sd": 7.6e-07,
+            "n": 10,
+            "cv": 0.014155,
+            "ci95_rel_half_width_pct": 1.0126
+          },
+          "k_micro_per_mm2": {
+            "mean": 5009.52380952,
+            "sd": 134.88847007,
+            "n": 10,
+            "cv": 0.026926,
+            "ci95_rel_half_width_pct": 1.9262
+          },
+          "k_micro_cells": {
+            "mean": 450.85714286,
+            "sd": 12.13996231,
+            "n": 10,
+            "cv": 0.026926,
+            "ci95_rel_half_width_pct": 1.9262
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 488.5,
+            "sd": 18.48873531,
+            "n": 10,
+            "cv": 0.037848,
+            "ci95_rel_half_width_pct": 2.7075
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.798e-05,
+            "sd": 5.7e-07,
+            "n": 10,
+            "cv": 0.007345,
+            "ci95_rel_half_width_pct": 0.5254
+          },
+          "k_micro_per_mm2": {
+            "mean": 7388.41269841,
+            "sd": 175.00362928,
+            "n": 10,
+            "cv": 0.023686,
+            "ci95_rel_half_width_pct": 1.6944
+          },
+          "k_micro_cells": {
+            "mean": 664.95714286,
+            "sd": 15.75032664,
+            "n": 10,
+            "cv": 0.023686,
+            "ci95_rel_half_width_pct": 1.6944
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 713.9,
+            "sd": 8.73625905,
+            "n": 10,
+            "cv": 0.012237,
+            "ci95_rel_half_width_pct": 0.8754
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.00010603,
+            "sd": 7.6e-07,
+            "n": 10,
+            "cv": 0.007157,
+            "ci95_rel_half_width_pct": 0.5119
+          },
+          "k_micro_per_mm2": {
+            "mean": 9665.07936508,
+            "sd": 171.00182038,
+            "n": 10,
+            "cv": 0.017693,
+            "ci95_rel_half_width_pct": 1.2657
+          },
+          "k_micro_cells": {
+            "mean": 869.85714286,
+            "sd": 15.39016383,
+            "n": 10,
+            "cv": 0.017693,
+            "ci95_rel_half_width_pct": 1.2657
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 918.6,
+            "sd": 4.45221543,
+            "n": 10,
+            "cv": 0.004847,
+            "ci95_rel_half_width_pct": 0.3467
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 453833
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 0.00013318,
+            "sd": 1.5e-06,
+            "n": 10,
+            "cv": 0.011257,
+            "ci95_rel_half_width_pct": 0.8052
+          },
+          "k_micro_per_mm2": {
+            "mean": 11721.42857143,
+            "sd": 233.22742921,
+            "n": 10,
+            "cv": 0.019898,
+            "ci95_rel_half_width_pct": 1.4234
+          },
+          "k_micro_cells": {
+            "mean": 1054.92857143,
+            "sd": 20.99046863,
+            "n": 10,
+            "cv": 0.019898,
+            "ci95_rel_half_width_pct": 1.4234
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1113.0,
+            "sd": 10.66666667,
+            "n": 10,
+            "cv": 0.009584,
+            "ci95_rel_half_width_pct": 0.6856
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 23968036
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "anoxic",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 4.075e-05,
+            "sd": 4.5e-07,
+            "n": 10,
+            "cv": 0.010921,
+            "ci95_rel_half_width_pct": 0.7813
+          },
+          "k_micro_per_mm2": {
+            "mean": 7719.52380952,
+            "sd": 396.84024664,
+            "n": 10,
+            "cv": 0.051407,
+            "ci95_rel_half_width_pct": 3.6775
+          },
+          "k_micro_cells": {
+            "mean": 694.75714286,
+            "sd": 35.7156222,
+            "n": 10,
+            "cv": 0.051407,
+            "ci95_rel_half_width_pct": 3.6775
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 730.1,
+            "sd": 33.04693632,
+            "n": 10,
+            "cv": 0.045264,
+            "ci95_rel_half_width_pct": 3.238
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.84e-05,
+            "sd": 6.6e-07,
+            "n": 10,
+            "cv": 0.011289,
+            "ci95_rel_half_width_pct": 0.8076
+          },
+          "k_micro_per_mm2": {
+            "mean": 14412.22222222,
+            "sd": 187.70328789,
+            "n": 10,
+            "cv": 0.013024,
+            "ci95_rel_half_width_pct": 0.9317
+          },
+          "k_micro_cells": {
+            "mean": 1297.1,
+            "sd": 16.89329591,
+            "n": 10,
+            "cv": 0.013024,
+            "ci95_rel_half_width_pct": 0.9317
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1358.0,
+            "sd": 17.73884626,
+            "n": 10,
+            "cv": 0.013062,
+            "ci95_rel_half_width_pct": 0.9344
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.119e-05,
+            "sd": 6.2e-07,
+            "n": 10,
+            "cv": 0.008688,
+            "ci95_rel_half_width_pct": 0.6215
+          },
+          "k_micro_per_mm2": {
+            "mean": 19898.0952381,
+            "sd": 140.34395274,
+            "n": 10,
+            "cv": 0.007053,
+            "ci95_rel_half_width_pct": 0.5046
+          },
+          "k_micro_cells": {
+            "mean": 1790.82857143,
+            "sd": 12.63095575,
+            "n": 10,
+            "cv": 0.007053,
+            "ci95_rel_half_width_pct": 0.5046
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1846.5,
+            "sd": 14.28480156,
+            "n": 10,
+            "cv": 0.007736,
+            "ci95_rel_half_width_pct": 0.5534
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.973e-05,
+            "sd": 1.28e-06,
+            "n": 10,
+            "cv": 0.016009,
+            "ci95_rel_half_width_pct": 1.1452
+          },
+          "k_micro_per_mm2": {
+            "mean": 23173.96825397,
+            "sd": 252.16866828,
+            "n": 10,
+            "cv": 0.010882,
+            "ci95_rel_half_width_pct": 0.7784
+          },
+          "k_micro_cells": {
+            "mean": 2085.65714286,
+            "sd": 22.69518015,
+            "n": 10,
+            "cv": 0.010882,
+            "ci95_rel_half_width_pct": 0.7784
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2151.0,
+            "sd": 14.33720878,
+            "n": 10,
+            "cv": 0.006665,
+            "ci95_rel_half_width_pct": 0.4768
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.295e-05,
+            "sd": 1.29e-06,
+            "n": 10,
+            "cv": 0.015516,
+            "ci95_rel_half_width_pct": 1.11
+          },
+          "k_micro_per_mm2": {
+            "mean": 25013.96825397,
+            "sd": 200.01091765,
+            "n": 10,
+            "cv": 0.007996,
+            "ci95_rel_half_width_pct": 0.572
+          },
+          "k_micro_cells": {
+            "mean": 2251.25714286,
+            "sd": 18.00098259,
+            "n": 10,
+            "cv": 0.007996,
+            "ci95_rel_half_width_pct": 0.572
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2322.6,
+            "sd": 13.59084659,
+            "n": 10,
+            "cv": 0.005852,
+            "ci95_rel_half_width_pct": 0.4186
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.901e-05,
+            "sd": 5e-07,
+            "n": 10,
+            "cv": 0.01294,
+            "ci95_rel_half_width_pct": 0.9256
+          },
+          "k_micro_per_mm2": {
+            "mean": 7180.47619048,
+            "sd": 245.20033613,
+            "n": 10,
+            "cv": 0.034148,
+            "ci95_rel_half_width_pct": 2.4428
+          },
+          "k_micro_cells": {
+            "mean": 646.24285714,
+            "sd": 22.06803025,
+            "n": 10,
+            "cv": 0.034148,
+            "ci95_rel_half_width_pct": 2.4428
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 678.7,
+            "sd": 22.48480969,
+            "n": 10,
+            "cv": 0.033129,
+            "ci95_rel_half_width_pct": 2.3699
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.66e-05,
+            "sd": 8.6e-07,
+            "n": 10,
+            "cv": 0.015158,
+            "ci95_rel_half_width_pct": 1.0843
+          },
+          "k_micro_per_mm2": {
+            "mean": 14032.6984127,
+            "sd": 296.96372297,
+            "n": 10,
+            "cv": 0.021162,
+            "ci95_rel_half_width_pct": 1.5139
+          },
+          "k_micro_cells": {
+            "mean": 1262.94285714,
+            "sd": 26.72673507,
+            "n": 10,
+            "cv": 0.021162,
+            "ci95_rel_half_width_pct": 1.5139
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1324.6,
+            "sd": 11.21705051,
+            "n": 10,
+            "cv": 0.008468,
+            "ci95_rel_half_width_pct": 0.6058
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 7.410873568e-09,
+            "sd": 6.144760217e-10,
+            "n": 10,
+            "cv": 0.082915,
+            "ci95_rel_half_width_pct": 5.9314
+          },
+          "colicin_kills_per_sos": {
+            "mean": 2.068497931,
+            "sd": 1.076332721,
+            "n": 10,
+            "cv": 0.520345,
+            "ci95_rel_half_width_pct": 37.2232
+          }
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 6.974e-05,
+            "sd": 1.13e-06,
+            "n": 10,
+            "cv": 0.016178,
+            "ci95_rel_half_width_pct": 1.1573
+          },
+          "k_micro_per_mm2": {
+            "mean": 19338.25396825,
+            "sd": 254.1604762,
+            "n": 10,
+            "cv": 0.013143,
+            "ci95_rel_half_width_pct": 0.9402
+          },
+          "k_micro_cells": {
+            "mean": 1740.44285714,
+            "sd": 22.87444286,
+            "n": 10,
+            "cv": 0.013143,
+            "ci95_rel_half_width_pct": 0.9402
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1802.0,
+            "sd": 22.70584849,
+            "n": 10,
+            "cv": 0.0126,
+            "ci95_rel_half_width_pct": 0.9014
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.135847663e-08,
+            "sd": 1.013149448e-09,
+            "n": 10,
+            "cv": 0.089198,
+            "ci95_rel_half_width_pct": 6.3808
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.304686156,
+            "sd": 0.8692594037,
+            "n": 10,
+            "cv": 0.666259,
+            "ci95_rel_half_width_pct": 47.6613
+          }
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.759e-05,
+            "sd": 1.16e-06,
+            "n": 10,
+            "cv": 0.014993,
+            "ci95_rel_half_width_pct": 1.0725
+          },
+          "k_micro_per_mm2": {
+            "mean": 22803.49206349,
+            "sd": 143.93440583,
+            "n": 10,
+            "cv": 0.006312,
+            "ci95_rel_half_width_pct": 0.4515
+          },
+          "k_micro_cells": {
+            "mean": 2052.31428571,
+            "sd": 12.95409653,
+            "n": 10,
+            "cv": 0.006312,
+            "ci95_rel_half_width_pct": 0.4515
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2122.6,
+            "sd": 9.16757571,
+            "n": 10,
+            "cv": 0.004319,
+            "ci95_rel_half_width_pct": 0.309
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.415918352e-08,
+            "sd": 1.368832386e-09,
+            "n": 10,
+            "cv": 0.096675,
+            "ci95_rel_half_width_pct": 6.9157
+          },
+          "colicin_kills_per_sos": {
+            "mean": 0.7516828266,
+            "sd": 0.4885978291,
+            "n": 10,
+            "cv": 0.650005,
+            "ci95_rel_half_width_pct": 46.4986
+          }
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.093e-05,
+            "sd": 8.4e-07,
+            "n": 10,
+            "cv": 0.010369,
+            "ci95_rel_half_width_pct": 0.7417
+          },
+          "k_micro_per_mm2": {
+            "mean": 24717.46031746,
+            "sd": 165.01321426,
+            "n": 10,
+            "cv": 0.006676,
+            "ci95_rel_half_width_pct": 0.4776
+          },
+          "k_micro_cells": {
+            "mean": 2224.57142857,
+            "sd": 14.85118928,
+            "n": 10,
+            "cv": 0.006676,
+            "ci95_rel_half_width_pct": 0.4776
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2292.5,
+            "sd": 8.16836717,
+            "n": 10,
+            "cv": 0.003563,
+            "ci95_rel_half_width_pct": 0.2549
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.937e-05,
+            "sd": 2.8e-07,
+            "n": 10,
+            "cv": 0.007121,
+            "ci95_rel_half_width_pct": 0.5094
+          },
+          "k_micro_per_mm2": {
+            "mean": 7181.42857143,
+            "sd": 338.88965301,
+            "n": 10,
+            "cv": 0.04719,
+            "ci95_rel_half_width_pct": 3.3757
+          },
+          "k_micro_cells": {
+            "mean": 646.32857143,
+            "sd": 30.50006877,
+            "n": 10,
+            "cv": 0.04719,
+            "ci95_rel_half_width_pct": 3.3757
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 675.7,
+            "sd": 39.70180516,
+            "n": 10,
+            "cv": 0.058757,
+            "ci95_rel_half_width_pct": 4.2032
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.659e-05,
+            "sd": 4.1e-07,
+            "n": 10,
+            "cv": 0.007287,
+            "ci95_rel_half_width_pct": 0.5213
+          },
+          "k_micro_per_mm2": {
+            "mean": 14136.50793651,
+            "sd": 234.75254962,
+            "n": 10,
+            "cv": 0.016606,
+            "ci95_rel_half_width_pct": 1.1879
+          },
+          "k_micro_cells": {
+            "mean": 1272.28571429,
+            "sd": 21.12772947,
+            "n": 10,
+            "cv": 0.016606,
+            "ci95_rel_half_width_pct": 1.1879
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1318.5,
+            "sd": 14.72148845,
+            "n": 10,
+            "cv": 0.011165,
+            "ci95_rel_half_width_pct": 0.7987
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.012e-05,
+            "sd": 1.23e-06,
+            "n": 10,
+            "cv": 0.017486,
+            "ci95_rel_half_width_pct": 1.2509
+          },
+          "k_micro_per_mm2": {
+            "mean": 19319.04761905,
+            "sd": 257.57687587,
+            "n": 10,
+            "cv": 0.013333,
+            "ci95_rel_half_width_pct": 0.9538
+          },
+          "k_micro_cells": {
+            "mean": 1738.71428571,
+            "sd": 23.18191883,
+            "n": 10,
+            "cv": 0.013333,
+            "ci95_rel_half_width_pct": 0.9538
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1802.3,
+            "sd": 10.62544117,
+            "n": 10,
+            "cv": 0.005895,
+            "ci95_rel_half_width_pct": 0.4217
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.772e-05,
+            "sd": 1.08e-06,
+            "n": 10,
+            "cv": 0.013904,
+            "ci95_rel_half_width_pct": 0.9946
+          },
+          "k_micro_per_mm2": {
+            "mean": 22861.26984127,
+            "sd": 186.40895719,
+            "n": 10,
+            "cv": 0.008154,
+            "ci95_rel_half_width_pct": 0.5833
+          },
+          "k_micro_cells": {
+            "mean": 2057.51428571,
+            "sd": 16.77680615,
+            "n": 10,
+            "cv": 0.008154,
+            "ci95_rel_half_width_pct": 0.5833
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2118.6,
+            "sd": 14.10437284,
+            "n": 10,
+            "cv": 0.006657,
+            "ci95_rel_half_width_pct": 0.4762
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.208e-05,
+            "sd": 1.19e-06,
+            "n": 10,
+            "cv": 0.014548,
+            "ci95_rel_half_width_pct": 1.0407
+          },
+          "k_micro_per_mm2": {
+            "mean": 24669.20634921,
+            "sd": 98.66043802,
+            "n": 10,
+            "cv": 0.003999,
+            "ci95_rel_half_width_pct": 0.2861
+          },
+          "k_micro_cells": {
+            "mean": 2220.22857143,
+            "sd": 8.87943942,
+            "n": 10,
+            "cv": 0.003999,
+            "ci95_rel_half_width_pct": 0.2861
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2295.7,
+            "sd": 17.69525988,
+            "n": 10,
+            "cv": 0.007708,
+            "ci95_rel_half_width_pct": 0.5514
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_inflamed_dtn",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 4.091e-05,
+            "sd": 3e-07,
+            "n": 10,
+            "cv": 0.007385,
+            "ci95_rel_half_width_pct": 0.5283
+          },
+          "k_micro_per_mm2": {
+            "mean": 7713.01587302,
+            "sd": 308.31791504,
+            "n": 10,
+            "cv": 0.039974,
+            "ci95_rel_half_width_pct": 2.8595
+          },
+          "k_micro_cells": {
+            "mean": 694.17142857,
+            "sd": 27.74861235,
+            "n": 10,
+            "cv": 0.039974,
+            "ci95_rel_half_width_pct": 2.8595
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 735.0,
+            "sd": 30.63404062,
+            "n": 10,
+            "cv": 0.041679,
+            "ci95_rel_half_width_pct": 2.9815
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.817e-05,
+            "sd": 4.7e-07,
+            "n": 10,
+            "cv": 0.008099,
+            "ci95_rel_half_width_pct": 0.5794
+          },
+          "k_micro_per_mm2": {
+            "mean": 14540.63492063,
+            "sd": 206.80075408,
+            "n": 10,
+            "cv": 0.014222,
+            "ci95_rel_half_width_pct": 1.0174
+          },
+          "k_micro_cells": {
+            "mean": 1308.65714286,
+            "sd": 18.61206787,
+            "n": 10,
+            "cv": 0.014222,
+            "ci95_rel_half_width_pct": 1.0174
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1362.4,
+            "sd": 13.35165408,
+            "n": 10,
+            "cv": 0.0098,
+            "ci95_rel_half_width_pct": 0.7011
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.156e-05,
+            "sd": 7.5e-07,
+            "n": 10,
+            "cv": 0.010505,
+            "ci95_rel_half_width_pct": 0.7515
+          },
+          "k_micro_per_mm2": {
+            "mean": 19845.23809524,
+            "sd": 228.07148195,
+            "n": 10,
+            "cv": 0.011493,
+            "ci95_rel_half_width_pct": 0.8221
+          },
+          "k_micro_cells": {
+            "mean": 1786.07142857,
+            "sd": 20.52643338,
+            "n": 10,
+            "cv": 0.011493,
+            "ci95_rel_half_width_pct": 0.8221
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1854.8,
+            "sd": 13.65283853,
+            "n": 10,
+            "cv": 0.007361,
+            "ci95_rel_half_width_pct": 0.5266
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 6614
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.845e-05,
+            "sd": 6.9e-07,
+            "n": 10,
+            "cv": 0.008831,
+            "ci95_rel_half_width_pct": 0.6317
+          },
+          "k_micro_per_mm2": {
+            "mean": 23261.58730159,
+            "sd": 183.43969521,
+            "n": 10,
+            "cv": 0.007886,
+            "ci95_rel_half_width_pct": 0.5641
+          },
+          "k_micro_cells": {
+            "mean": 2093.54285714,
+            "sd": 16.50957257,
+            "n": 10,
+            "cv": 0.007886,
+            "ci95_rel_half_width_pct": 0.5641
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2159.8,
+            "sd": 16.43032427,
+            "n": 10,
+            "cv": 0.007607,
+            "ci95_rel_half_width_pct": 0.5442
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 688068
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.354e-05,
+            "sd": 1.44e-06,
+            "n": 10,
+            "cv": 0.01718,
+            "ci95_rel_half_width_pct": 1.229
+          },
+          "k_micro_per_mm2": {
+            "mean": 25041.74603175,
+            "sd": 191.57538513,
+            "n": 10,
+            "cv": 0.00765,
+            "ci95_rel_half_width_pct": 0.5473
+          },
+          "k_micro_cells": {
+            "mean": 2253.75714286,
+            "sd": 17.24178466,
+            "n": 10,
+            "cv": 0.00765,
+            "ci95_rel_half_width_pct": 0.5473
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2316.7,
+            "sd": 14.23649457,
+            "n": 10,
+            "cv": 0.006145,
+            "ci95_rel_half_width_pct": 0.4396
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 5117738
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedDistal",
+      "oxygen_regime": "anoxic",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 4.098e-05,
+            "sd": 3.7e-07,
+            "n": 10,
+            "cv": 0.008942,
+            "ci95_rel_half_width_pct": 0.6397
+          },
+          "k_micro_per_mm2": {
+            "mean": 7613.17460317,
+            "sd": 406.94954688,
+            "n": 10,
+            "cv": 0.053453,
+            "ci95_rel_half_width_pct": 3.8238
+          },
+          "k_micro_cells": {
+            "mean": 685.18571429,
+            "sd": 36.62545922,
+            "n": 10,
+            "cv": 0.053453,
+            "ci95_rel_half_width_pct": 3.8238
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 722.6,
+            "sd": 40.59337658,
+            "n": 10,
+            "cv": 0.056177,
+            "ci95_rel_half_width_pct": 4.0186
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.825e-05,
+            "sd": 7.4e-07,
+            "n": 10,
+            "cv": 0.012777,
+            "ci95_rel_half_width_pct": 0.914
+          },
+          "k_micro_per_mm2": {
+            "mean": 14446.66666667,
+            "sd": 197.37251148,
+            "n": 10,
+            "cv": 0.013662,
+            "ci95_rel_half_width_pct": 0.9773
+          },
+          "k_micro_cells": {
+            "mean": 1300.2,
+            "sd": 17.76352603,
+            "n": 10,
+            "cv": 0.013662,
+            "ci95_rel_half_width_pct": 0.9773
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1352.8,
+            "sd": 14.56632341,
+            "n": 10,
+            "cv": 0.010768,
+            "ci95_rel_half_width_pct": 0.7703
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.113e-05,
+            "sd": 9.1e-07,
+            "n": 10,
+            "cv": 0.012805,
+            "ci95_rel_half_width_pct": 0.916
+          },
+          "k_micro_per_mm2": {
+            "mean": 19922.6984127,
+            "sd": 165.13540292,
+            "n": 10,
+            "cv": 0.008289,
+            "ci95_rel_half_width_pct": 0.5929
+          },
+          "k_micro_cells": {
+            "mean": 1793.04285714,
+            "sd": 14.86218626,
+            "n": 10,
+            "cv": 0.008289,
+            "ci95_rel_half_width_pct": 0.5929
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1854.9,
+            "sd": 11.00959178,
+            "n": 10,
+            "cv": 0.005935,
+            "ci95_rel_half_width_pct": 0.4246
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.845e-05,
+            "sd": 1.74e-06,
+            "n": 10,
+            "cv": 0.022134,
+            "ci95_rel_half_width_pct": 1.5834
+          },
+          "k_micro_per_mm2": {
+            "mean": 23280.63492063,
+            "sd": 279.1433303,
+            "n": 10,
+            "cv": 0.01199,
+            "ci95_rel_half_width_pct": 0.8577
+          },
+          "k_micro_cells": {
+            "mean": 2095.25714286,
+            "sd": 25.12289973,
+            "n": 10,
+            "cv": 0.01199,
+            "ci95_rel_half_width_pct": 0.8577
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2154.0,
+            "sd": 13.6544661,
+            "n": 10,
+            "cv": 0.006339,
+            "ci95_rel_half_width_pct": 0.4535
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.355e-05,
+            "sd": 1.54e-06,
+            "n": 10,
+            "cv": 0.018409,
+            "ci95_rel_half_width_pct": 1.3169
+          },
+          "k_micro_per_mm2": {
+            "mean": 25050.63492063,
+            "sd": 216.82982532,
+            "n": 10,
+            "cv": 0.008656,
+            "ci95_rel_half_width_pct": 0.6192
+          },
+          "k_micro_cells": {
+            "mean": 2254.55714286,
+            "sd": 19.51468428,
+            "n": 10,
+            "cv": 0.008656,
+            "ci95_rel_half_width_pct": 0.6192
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2321.6,
+            "sd": 13.30162897,
+            "n": 10,
+            "cv": 0.00573,
+            "ci95_rel_half_width_pct": 0.4099
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedDistal",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.929e-05,
+            "sd": 7.1e-07,
+            "n": 10,
+            "cv": 0.018003,
+            "ci95_rel_half_width_pct": 1.2879
+          },
+          "k_micro_per_mm2": {
+            "mean": 6974.6031746,
+            "sd": 345.19988031,
+            "n": 10,
+            "cv": 0.049494,
+            "ci95_rel_half_width_pct": 3.5406
+          },
+          "k_micro_cells": {
+            "mean": 627.71428571,
+            "sd": 31.06798923,
+            "n": 10,
+            "cv": 0.049494,
+            "ci95_rel_half_width_pct": 3.5406
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 668.5,
+            "sd": 25.76927542,
+            "n": 10,
+            "cv": 0.038548,
+            "ci95_rel_half_width_pct": 2.7576
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.698e-05,
+            "sd": 2.5e-07,
+            "n": 10,
+            "cv": 0.004431,
+            "ci95_rel_half_width_pct": 0.317
+          },
+          "k_micro_per_mm2": {
+            "mean": 13920.79365079,
+            "sd": 141.22019221,
+            "n": 10,
+            "cv": 0.010145,
+            "ci95_rel_half_width_pct": 0.7257
+          },
+          "k_micro_cells": {
+            "mean": 1252.87142857,
+            "sd": 12.7098173,
+            "n": 10,
+            "cv": 0.010145,
+            "ci95_rel_half_width_pct": 0.7257
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1311.1,
+            "sd": 21.61506676,
+            "n": 10,
+            "cv": 0.016486,
+            "ci95_rel_half_width_pct": 1.1794
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 7.515840461e-09,
+            "sd": 5.677561855e-10,
+            "n": 10,
+            "cv": 0.075541,
+            "ci95_rel_half_width_pct": 5.4039
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.8853235,
+            "sd": 0.6764239169,
+            "n": 10,
+            "cv": 0.358784,
+            "ci95_rel_half_width_pct": 25.6659
+          }
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 6.999e-05,
+            "sd": 1e-06,
+            "n": 10,
+            "cv": 0.014238,
+            "ci95_rel_half_width_pct": 1.0185
+          },
+          "k_micro_per_mm2": {
+            "mean": 19289.36507937,
+            "sd": 174.73788294,
+            "n": 10,
+            "cv": 0.009059,
+            "ci95_rel_half_width_pct": 0.648
+          },
+          "k_micro_cells": {
+            "mean": 1736.04285714,
+            "sd": 15.72640946,
+            "n": 10,
+            "cv": 0.009059,
+            "ci95_rel_half_width_pct": 0.648
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1803.8,
+            "sd": 21.51898387,
+            "n": 10,
+            "cv": 0.01193,
+            "ci95_rel_half_width_pct": 0.8534
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.13044515e-08,
+            "sd": 5.434660512e-10,
+            "n": 10,
+            "cv": 0.048075,
+            "ci95_rel_half_width_pct": 3.4391
+          },
+          "colicin_kills_per_sos": {
+            "mean": 1.466153762,
+            "sd": 0.9602303892,
+            "n": 10,
+            "cv": 0.654932,
+            "ci95_rel_half_width_pct": 46.851
+          }
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.789e-05,
+            "sd": 7.4e-07,
+            "n": 10,
+            "cv": 0.009552,
+            "ci95_rel_half_width_pct": 0.6833
+          },
+          "k_micro_per_mm2": {
+            "mean": 22706.98412698,
+            "sd": 121.29726275,
+            "n": 10,
+            "cv": 0.005342,
+            "ci95_rel_half_width_pct": 0.3821
+          },
+          "k_micro_cells": {
+            "mean": 2043.62857143,
+            "sd": 10.91675365,
+            "n": 10,
+            "cv": 0.005342,
+            "ci95_rel_half_width_pct": 0.3821
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2112.7,
+            "sd": 17.80168531,
+            "n": 10,
+            "cv": 0.008426,
+            "ci95_rel_half_width_pct": 0.6028
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0,
+          "colicin_t_unit_mol_m3": {
+            "mean": 1.392600829e-08,
+            "sd": 1.007492468e-09,
+            "n": 10,
+            "cv": 0.072346,
+            "ci95_rel_half_width_pct": 5.1753
+          },
+          "colicin_kills_per_sos": {
+            "mean": 0.6754379964,
+            "sd": 0.2763815954,
+            "n": 10,
+            "cv": 0.409189,
+            "ci95_rel_half_width_pct": 29.2716
+          }
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.173e-05,
+            "sd": 1.4e-06,
+            "n": 10,
+            "cv": 0.017087,
+            "ci95_rel_half_width_pct": 1.2224
+          },
+          "k_micro_per_mm2": {
+            "mean": 24652.6984127,
+            "sd": 197.87058215,
+            "n": 10,
+            "cv": 0.008026,
+            "ci95_rel_half_width_pct": 0.5742
+          },
+          "k_micro_cells": {
+            "mean": 2218.74285714,
+            "sd": 17.80835239,
+            "n": 10,
+            "cv": 0.008026,
+            "ci95_rel_half_width_pct": 0.5742
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2283.5,
+            "sd": 7.79244649,
+            "n": 10,
+            "cv": 0.003413,
+            "ci95_rel_half_width_pct": 0.2441
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedDistal",
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 3.939e-05,
+            "sd": 5e-07,
+            "n": 10,
+            "cv": 0.012597,
+            "ci95_rel_half_width_pct": 0.9012
+          },
+          "k_micro_per_mm2": {
+            "mean": 6942.6984127,
+            "sd": 522.68461863,
+            "n": 10,
+            "cv": 0.075286,
+            "ci95_rel_half_width_pct": 5.3856
+          },
+          "k_micro_cells": {
+            "mean": 624.84285714,
+            "sd": 47.04161568,
+            "n": 10,
+            "cv": 0.075286,
+            "ci95_rel_half_width_pct": 5.3856
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 658.8,
+            "sd": 48.76200707,
+            "n": 10,
+            "cv": 0.074016,
+            "ci95_rel_half_width_pct": 5.2948
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.678e-05,
+            "sd": 6.7e-07,
+            "n": 10,
+            "cv": 0.011875,
+            "ci95_rel_half_width_pct": 0.8495
+          },
+          "k_micro_per_mm2": {
+            "mean": 14067.46031746,
+            "sd": 233.96924708,
+            "n": 10,
+            "cv": 0.016632,
+            "ci95_rel_half_width_pct": 1.1898
+          },
+          "k_micro_cells": {
+            "mean": 1266.07142857,
+            "sd": 21.05723224,
+            "n": 10,
+            "cv": 0.016632,
+            "ci95_rel_half_width_pct": 1.1898
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1316.2,
+            "sd": 17.71251911,
+            "n": 10,
+            "cv": 0.013457,
+            "ci95_rel_half_width_pct": 0.9627
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7e-05,
+            "sd": 1.12e-06,
+            "n": 10,
+            "cv": 0.015962,
+            "ci95_rel_half_width_pct": 1.1419
+          },
+          "k_micro_per_mm2": {
+            "mean": 19412.53968254,
+            "sd": 162.02653027,
+            "n": 10,
+            "cv": 0.008346,
+            "ci95_rel_half_width_pct": 0.5971
+          },
+          "k_micro_cells": {
+            "mean": 1747.12857143,
+            "sd": 14.58238772,
+            "n": 10,
+            "cv": 0.008346,
+            "ci95_rel_half_width_pct": 0.5971
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1799.8,
+            "sd": 14.33565873,
+            "n": 10,
+            "cv": 0.007965,
+            "ci95_rel_half_width_pct": 0.5698
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.81e-05,
+            "sd": 1.25e-06,
+            "n": 10,
+            "cv": 0.016045,
+            "ci95_rel_half_width_pct": 1.1478
+          },
+          "k_micro_per_mm2": {
+            "mean": 22723.65079365,
+            "sd": 199.25598572,
+            "n": 10,
+            "cv": 0.008769,
+            "ci95_rel_half_width_pct": 0.6273
+          },
+          "k_micro_cells": {
+            "mean": 2045.12857143,
+            "sd": 17.93303871,
+            "n": 10,
+            "cv": 0.008769,
+            "ci95_rel_half_width_pct": 0.6273
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2113.2,
+            "sd": 8.84181982,
+            "n": 10,
+            "cv": 0.004184,
+            "ci95_rel_half_width_pct": 0.2993
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.232e-05,
+            "sd": 1.73e-06,
+            "n": 10,
+            "cv": 0.021064,
+            "ci95_rel_half_width_pct": 1.5068
+          },
+          "k_micro_per_mm2": {
+            "mean": 24551.42857143,
+            "sd": 235.52189608,
+            "n": 10,
+            "cv": 0.009593,
+            "ci95_rel_half_width_pct": 0.6862
+          },
+          "k_micro_cells": {
+            "mean": 2209.62857143,
+            "sd": 21.19697065,
+            "n": 10,
+            "cv": 0.009593,
+            "ci95_rel_half_width_pct": 0.6862
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2279.3,
+            "sd": 7.63107681,
+            "n": 10,
+            "cv": 0.003348,
+            "ci95_rel_half_width_pct": 0.2395
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        }
+      ]
+    },
+    {
+      "stratum": "ExposedDistal",
+      "oxygen_regime": "tissue_robin_inflamed_dtn",
+      "domain_depth_um": 150.0,
+      "patch_area_mm2": 0.09,
+      "knots": [
+        {
+          "supply_mult": 0.25,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 4.108e-05,
+            "sd": 4e-07,
+            "n": 10,
+            "cv": 0.00968,
+            "ci95_rel_half_width_pct": 0.6925
+          },
+          "k_micro_per_mm2": {
+            "mean": 7607.77777778,
+            "sd": 317.09719091,
+            "n": 10,
+            "cv": 0.041681,
+            "ci95_rel_half_width_pct": 2.9817
+          },
+          "k_micro_cells": {
+            "mean": 684.7,
+            "sd": 28.53874718,
+            "n": 10,
+            "cv": 0.041681,
+            "ci95_rel_half_width_pct": 2.9817
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 714.8,
+            "sd": 24.92566727,
+            "n": 10,
+            "cv": 0.034871,
+            "ci95_rel_half_width_pct": 2.4945
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 0.5,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 5.822e-05,
+            "sd": 7.7e-07,
+            "n": 10,
+            "cv": 0.013307,
+            "ci95_rel_half_width_pct": 0.9519
+          },
+          "k_micro_per_mm2": {
+            "mean": 14419.84126984,
+            "sd": 304.36689017,
+            "n": 10,
+            "cv": 0.021108,
+            "ci95_rel_half_width_pct": 1.5099
+          },
+          "k_micro_cells": {
+            "mean": 1297.78571429,
+            "sd": 27.39302011,
+            "n": 10,
+            "cv": 0.021108,
+            "ci95_rel_half_width_pct": 1.5099
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1363.2,
+            "sd": 14.25794126,
+            "n": 10,
+            "cv": 0.010459,
+            "ci95_rel_half_width_pct": 0.7482
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 0
+        },
+        {
+          "supply_mult": 1.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.159e-05,
+            "sd": 8.5e-07,
+            "n": 10,
+            "cv": 0.01193,
+            "ci95_rel_half_width_pct": 0.8534
+          },
+          "k_micro_per_mm2": {
+            "mean": 19816.19047619,
+            "sd": 211.84751752,
+            "n": 10,
+            "cv": 0.010691,
+            "ci95_rel_half_width_pct": 0.7648
+          },
+          "k_micro_cells": {
+            "mean": 1783.45714286,
+            "sd": 19.06627658,
+            "n": 10,
+            "cv": 0.010691,
+            "ci95_rel_half_width_pct": 0.7648
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 1849.2,
+            "sd": 18.30482632,
+            "n": 10,
+            "cv": 0.009899,
+            "ci95_rel_half_width_pct": 0.7081
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 6872
+        },
+        {
+          "supply_mult": 2.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 7.797e-05,
+            "sd": 9.1e-07,
+            "n": 10,
+            "cv": 0.011661,
+            "ci95_rel_half_width_pct": 0.8342
+          },
+          "k_micro_per_mm2": {
+            "mean": 23396.03174603,
+            "sd": 203.58238674,
+            "n": 10,
+            "cv": 0.008702,
+            "ci95_rel_half_width_pct": 0.6225
+          },
+          "k_micro_cells": {
+            "mean": 2105.64285714,
+            "sd": 18.32241481,
+            "n": 10,
+            "cv": 0.008702,
+            "ci95_rel_half_width_pct": 0.6225
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2151.6,
+            "sd": 13.67235654,
+            "n": 10,
+            "cv": 0.006355,
+            "ci95_rel_half_width_pct": 0.4546
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 850367
+        },
+        {
+          "supply_mult": 4.0,
+          "n_seeds": 10,
+          "mu_gross_per_s": {
+            "mean": 8.251e-05,
+            "sd": 1.65e-06,
+            "n": 10,
+            "cv": 0.020057,
+            "ci95_rel_half_width_pct": 1.4348
+          },
+          "k_micro_per_mm2": {
+            "mean": 25078.25396825,
+            "sd": 215.96513493,
+            "n": 10,
+            "cv": 0.008612,
+            "ci95_rel_half_width_pct": 0.616
+          },
+          "k_micro_cells": {
+            "mean": 2257.04285714,
+            "sd": 19.43686214,
+            "n": 10,
+            "cv": 0.008612,
+            "ci95_rel_half_width_pct": 0.616
+          },
+          "shed_rate_per_s": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 10,
+            "cv": 0.0,
+            "ci95_rel_half_width_pct": 0.0
+          },
+          "b_peak_cells": {
+            "mean": 2317.5,
+            "sd": 13.36870309,
+            "n": 10,
+            "cv": 0.005769,
+            "ci95_rel_half_width_pct": 0.4127
+          },
+          "max_reaction_clip_ratio": 0.0,
+          "negative_o2_excursions": 4849224
+        }
+      ]
+    }
+  ],
+  "validation_knots": [
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.35,
+      "n_seeds": 10,
+      "observed_k_micro_per_mm2": {
+        "mean": 10833.65079365,
+        "sd": 245.46136307,
+        "n": 10,
+        "cv": 0.022657,
+        "ci95_rel_half_width_pct": 1.6208
+      },
+      "interpolated_k_micro_per_mm2": 10506.728683,
+      "k_rel_err_pct": 3.0177,
+      "observed_mu_gross_per_s": {
+        "mean": 4.766e-05,
+        "sd": 3.3e-07,
+        "n": 10,
+        "cv": 0.006839,
+        "ci95_rel_half_width_pct": 0.4892
+      },
+      "interpolated_mu_gross_per_s": 4.755e-05,
+      "mu_rel_err_pct": 0.2336,
+      "pass_interpolation_gate": true
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.71,
+      "n_seeds": 10,
+      "observed_k_micro_per_mm2": {
+        "mean": 16887.46031746,
+        "sd": 238.30496348,
+        "n": 10,
+        "cv": 0.014111,
+        "ci95_rel_half_width_pct": 1.0095
+      },
+      "interpolated_k_micro_per_mm2": 16716.730845,
+      "k_rel_err_pct": 1.011,
+      "observed_mu_gross_per_s": {
+        "mean": 6.396e-05,
+        "sd": 7.4e-07,
+        "n": 10,
+        "cv": 0.011624,
+        "ci95_rel_half_width_pct": 0.8315
+      },
+      "interpolated_mu_gross_per_s": 6.325e-05,
+      "mu_rel_err_pct": 1.1141,
+      "pass_interpolation_gate": true
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 1.41,
+      "n_seeds": 10,
+      "observed_k_micro_per_mm2": {
+        "mean": 21326.50793651,
+        "sd": 198.6179538,
+        "n": 10,
+        "cv": 0.009313,
+        "ci95_rel_half_width_pct": 0.6662
+      },
+      "interpolated_k_micro_per_mm2": 21055.955729,
+      "k_rel_err_pct": 1.2686,
+      "observed_mu_gross_per_s": {
+        "mean": 7.434e-05,
+        "sd": 7.4e-07,
+        "n": 10,
+        "cv": 0.009998,
+        "ci95_rel_half_width_pct": 0.7152
+      },
+      "interpolated_mu_gross_per_s": 7.363e-05,
+      "mu_rel_err_pct": 0.9534,
+      "pass_interpolation_gate": true
+    },
+    {
+      "stratum": "ExposedProximal",
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 2.83,
+      "n_seeds": 10,
+      "observed_k_micro_per_mm2": {
+        "mean": 23781.42857143,
+        "sd": 137.69438466,
+        "n": 10,
+        "cv": 0.00579,
+        "ci95_rel_half_width_pct": 0.4142
+      },
+      "interpolated_k_micro_per_mm2": 23762.011295,
+      "k_rel_err_pct": 0.0816,
+      "observed_mu_gross_per_s": {
+        "mean": 8.015e-05,
+        "sd": 1.2e-06,
+        "n": 10,
+        "cv": 0.01501,
+        "ci95_rel_half_width_pct": 1.0737
+      },
+      "interpolated_mu_gross_per_s": 7.926e-05,
+      "mu_rel_err_pct": 1.1071,
+      "pass_interpolation_gate": true
+    }
+  ],
+  "validation_summary": {
+    "heldout_supply_knots_verified": [
+      0.35,
+      0.71,
+      1.41,
+      2.83
+    ],
+    "max_interpolation_rel_err_pct": 3.0177,
+    "interpolation_gate_threshold_pct": 15.0,
+    "all_knots_n_ge_10": true,
+    "inv_a2_outer_ge_inner_pass": true,
+    "validation_passed": true
+  }
+}

@@ -1327,11 +1327,19 @@ def _reduce_colicin_knot(
         )
     t_stat = _compute_kernel_knot_stat(t_unit_vals)
     kps_stat = _compute_kernel_knot_stat(kps_vals)
-    max_cv = max(float(t_stat["cv"]), float(kps_stat["cv"]))
-    if max_cv > CV_ESCALATION_THRESHOLD and n < ESCALATED_SEEDS_MIN:
+    # Escalation gates on the consumed observable only: colicin_t_unit_mol_m3
+    # is the kernel parameter the table interpolates into simulations, so its
+    # cross-seed spread is what replication can tighten. kills_per_sos is
+    # diagnostic provenance: its across-seed spread is intrinsic replicate
+    # divergence (spatial community structure), which replication does not
+    # reduce, so it must not drive escalation. Measured in the 2026-12-31
+    # production campaign: kills_per_sos CV 0.36-0.85 in every knot while
+    # t_unit CV stayed at 0.05-0.18.
+    t_cv = float(t_stat["cv"])
+    if t_cv > CV_ESCALATION_THRESHOLD and n < ESCALATED_SEEDS_MIN:
         raise ValueError(
             f"Adaptive escalation required for colicin knot "
-            f"({stratum_name}, {o2_name}, {sm}): CV={max_cv:.4f} > "
+            f"({stratum_name}, {o2_name}, {sm}): t_unit CV={t_cv:.4f} > "
             f"{CV_ESCALATION_THRESHOLD} with n={n} < {ESCALATED_SEEDS_MIN}"
         )
     return {
@@ -1762,9 +1770,11 @@ def _colicin_knot_cv_and_seeds(
         # CV estimation for escalation planning must tolerate partial knots
         # (2-9 verified seeds): the min-seed gate in _compute_kernel_knot_stat
         # is a knot-acceptance contract, not a property of the CV estimator.
+        # Escalation planning mirrors the knot-acceptance gate: only the
+        # consumed t_unit observable gates; kills_per_sos cross-seed spread is
+        # intrinsic replicate divergence and must not emit escalation jobs.
         t_vals = [float(r["implied_t_unit_mol_m3"]) for r in recs]
-        kps_vals = [float(r["kills_per_sos"]) for r in recs]
-        cv_map[key] = max(_cv_of(t_vals), _cv_of(kps_vals))
+        cv_map[key] = _cv_of(t_vals)
     return cv_map, seeds_map
 
 

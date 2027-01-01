@@ -1,0 +1,336 @@
+{
+  "failures": [
+    "colicin_ExposedProximal_s2p0_seed20262009: batch status FAILED",
+    "colicin_ExposedDistal_s2p0_seed20262008: batch status FAILED"
+  ],
+  "n_failures": 2,
+  "n_written": 65,
+  "rows": [
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_Crypt_s2p0_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s0p5_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s1p0_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_ExposedProximal_s2p0_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s0p5_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262008",
+      "block": "colicin_kernel",
+      "seed": 20262008
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s1p0_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262001",
+      "block": "colicin_kernel",
+      "seed": 20262001
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262002",
+      "block": "colicin_kernel",
+      "seed": 20262002
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262003",
+      "block": "colicin_kernel",
+      "seed": 20262003
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262004",
+      "block": "colicin_kernel",
+      "seed": 20262004
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262005",
+      "block": "colicin_kernel",
+      "seed": 20262005
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262006",
+      "block": "colicin_kernel",
+      "seed": 20262006
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262007",
+      "block": "colicin_kernel",
+      "seed": 20262007
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262009",
+      "block": "colicin_kernel",
+      "seed": 20262009
+    },
+    {
+      "arm_id": "colicin_ExposedDistal_s2p0_seed20262010",
+      "block": "colicin_kernel",
+      "seed": 20262010
+    }
+  ],
+  "schema": "wave_f2a_colicin_record_extraction_v1"
+}

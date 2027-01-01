@@ -691,6 +691,58 @@ def test_colicin_knot_rejects_nonpositive_t_unit() -> None:
         mod._reduce_colicin_knot("ExposedProximal", "tissue_robin_healthy_dtn", 1.0, recs)
 
 
+def _kernel_probe_records(t_unit_vals: list[float], kps_vals: list[float]) -> list[dict]:
+    return [
+        {
+            "arm_id": f"arm{i}",
+            "implied_t_unit_mol_m3": tu,
+            "kills_per_sos": kp,
+            "window_delta_colicin_kills": 1.0,
+            "window_delta_sos_inductions": 1.0,
+        }
+        for i, (tu, kp) in enumerate(zip(t_unit_vals, kps_vals, strict=True))
+    ]
+
+
+def test_colicin_knot_escalation_gates_on_t_unit_cv_only() -> None:
+    """kills_per_sos spread is intrinsic replicate divergence (measured CV
+    0.36-0.85 in the 2026-12-31 campaign) and must not trigger escalation;
+    only the consumed t_unit observable gates."""
+    mod = _load_campaign_module()
+    # tight t_unit (CV ~0.04) but wildly variable kills_per_sos (CV ~0.7,
+    # mirroring the measured production spread) -> no escalation
+    tight_tu = [2.4e-9 * (1.0 + 0.02 * ((i % 5) - 2)) for i in range(10)]
+    wild_kps = [0.2, 1.8, 0.3, 1.5, 0.4, 1.3, 0.5, 1.1, 0.25, 1.7]
+    knot = mod._reduce_colicin_knot(
+        "Crypt",
+        "tissue_robin_healthy_dtn",
+        1.0,
+        _kernel_probe_records(tight_tu, wild_kps),
+    )
+    assert knot["colicin_kills_per_sos"]["cv"] > 0.21
+    assert knot["n_seeds"] == 10
+    # inverted: high t_unit CV must still escalate even when kills_per_sos is tight
+    wild_tu = [1.0e-9, 4.0e-9, 1.2e-9, 3.6e-9, 1.4e-9, 3.2e-9, 1.6e-9, 2.8e-9, 1.1e-9, 3.9e-9]
+    tight_kps = [0.8] * 10
+    with pytest.raises(ValueError, match="t_unit CV"):
+        mod._reduce_colicin_knot(
+            "Crypt",
+            "tissue_robin_healthy_dtn",
+            1.0,
+            _kernel_probe_records(wild_tu, tight_kps),
+        )
+
+    # escalation planning mirrors the gate: high kills_per_sos spread with
+    # tight t_unit must not emit escalation jobs either
+    probe_recs = _kernel_probe_records(tight_tu, wild_kps)
+    for i, r in enumerate(probe_recs):
+        r["seed"] = i
+    key = ("Crypt", "tissue_robin_healthy_dtn", 1.0)
+    cv_map, seeds_map = mod._colicin_knot_cv_and_seeds({key: probe_recs})
+    assert cv_map[key] <= mod.CV_ESCALATION_THRESHOLD
+    assert mod.build_colicin_escalation_jobs(cv_map, seeds_map) == []
+
+
 def test_implied_t_unit_inversion_roundtrip(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "experiments"))
     from wave_f2.extract_f2a_colicin_records import invert_implied_t_unit
