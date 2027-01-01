@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -14,7 +16,10 @@ EXPERIMENTS_DIR = REPO_ROOT / "experiments"
 if str(EXPERIMENTS_DIR) not in sys.path:
     sys.path.insert(0, str(EXPERIMENTS_DIR))
 
-from stage3_scorecard.hygiene_validator import validate_markdown_tables_no_latex
+from stage3_scorecard.hygiene_validator import (
+    validate_markdown_table_column_counts,
+    validate_markdown_tables_no_latex,
+)
 from wave_f4.analyze_f4b_pr645_and_sublethal import (
     DEFAULT_F4A_EVAL_REL,
     DEFAULT_F4B_EVAL_REL,
@@ -23,11 +28,15 @@ from wave_f4.analyze_f4b_pr645_and_sublethal import (
     TARGET_CELL_ID,
     render_disclosure_markdown,
     run_offline_analysis,
+    validate_output_destinations,
 )
+from wave_f4.analyze_f4b_pr645_and_sublethal import main as f4b_offline_main
 from wave_f4.evaluators import (
     PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S,
     _classify_phase_regime,
 )
+
+from gut_ibm_tools.path_utils import PathValidationError
 
 
 def _assert_json_close(
@@ -242,3 +251,166 @@ def test_offline_f4b_sublethal_dnase_contrasts_and_pr645_disclosure():
     assert "f4b_interaction_indlys_cole2_1uM_s20280515" in md
     assert "inducible_lysogen:matched_non_dnase_comparator:1uM" in md
     assert "post hoc amendment" in md.lower()
+
+
+def test_offline_f4b_disclosure_markdown_table_columns_match_headers():
+    committed_md = (REPO_ROOT / DEFAULT_MD_OUT_REL).read_text(encoding="utf-8")
+    assert validate_markdown_table_column_counts(
+        committed_md, document_label="WAVE_F4B_PR645_DISCLOSURE_SUPPLEMENT"
+    ) == []
+
+
+@pytest.mark.parametrize(
+    ("json_rel", "md_rel", "match"),
+    [
+        (
+            "experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/blocked.json",
+            "experiments/wave_f4/safe_unused.md",
+            "locked archive directory",
+        ),
+        (
+            "experiments/wave_f4/safe_unused.json",
+            "experiments/cycle8_ops/blocked.md",
+            "locked archive directory",
+        ),
+        (
+            "experiments/wave_f4/prelaunch_cycle8/blocked.json",
+            "experiments/wave_f4/safe_unused.md",
+            "locked archive directory",
+        ),
+        (
+            "experiments/wave_f4/same_target.out",
+            "experiments/wave_f4/same_target.out",
+            "same file",
+        ),
+    ],
+)
+def test_validate_output_destinations_blocks_locked_archives_and_collisions(
+    json_rel: str,
+    md_rel: str,
+    match: str,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.chdir(REPO_ROOT)
+    inputs = (REPO_ROOT / DEFAULT_F4B_EVAL_REL, REPO_ROOT / DEFAULT_F4A_EVAL_REL)
+    with pytest.raises(PathValidationError, match=match):
+        validate_output_destinations(
+            json_out=Path(json_rel),
+            md_out=Path(md_rel),
+            input_paths=inputs,
+            require_within_cwd=True,
+        )
+
+
+def test_validate_output_destinations_blocks_input_overwrite_and_writes_neither_on_cli_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    # Input-file overwrite check independent of locked archive directories
+    fake_f4b = tmp_path / "f4b.json"
+    fake_f4a = tmp_path / "f4a.json"
+    fake_f4b.write_text("{}", encoding="utf-8")
+    fake_f4a.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(PathValidationError, match="read-only input file"):
+        validate_output_destinations(
+            json_out=fake_f4b,
+            md_out=tmp_path / "out.md",
+            input_paths=(fake_f4b, fake_f4a),
+            locked_dirs=(),
+        )
+    with pytest.raises(PathValidationError, match="read-only input file"):
+        validate_output_destinations(
+            json_out=tmp_path / "out.json",
+            md_out=fake_f4a,
+            input_paths=(fake_f4b, fake_f4a),
+            locked_dirs=(),
+        )
+
+    # CLI validates both destinations BEFORE writing either file
+    monkeypatch.chdir(REPO_ROOT)
+    scratch_dir = REPO_ROOT / "experiments" / "wave_f4" / f"tmp_guard_{uuid.uuid4().hex[:8]}"
+    valid_json = scratch_dir / "should_not_exist.json"
+    try:
+        with pytest.raises(PathValidationError, match="locked archive directory"):
+            f4b_offline_main(
+                [
+                    "--f4b-eval",
+                    str(DEFAULT_F4B_EVAL_REL),
+                    "--f4a-eval",
+                    str(DEFAULT_F4A_EVAL_REL),
+                    "--json-out",
+                    str(valid_json.relative_to(REPO_ROOT)),
+                    "--md-out",
+                    "experiments/cycle8_ops/must_not_write.md",
+                ]
+            )
+        assert not valid_json.exists()
+        assert not scratch_dir.exists()
+    finally:
+        shutil.rmtree(scratch_dir, ignore_errors=True)
+
+
+def test_offline_analysis_and_cli_succeed_with_relative_paths(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    # Direct API call with repo-relative input paths
+    payload = run_offline_analysis(
+        f4b_eval_path=DEFAULT_F4B_EVAL_REL,
+        f4a_eval_path=DEFAULT_F4A_EVAL_REL,
+    )
+    assert payload["sources_read_only"]["wave_f4b_evaluation"] == str(DEFAULT_F4B_EVAL_REL)
+    assert payload["sources_read_only"]["wave_f4a_evaluation"] == str(DEFAULT_F4A_EVAL_REL)
+
+    # CLI from REPO_ROOT with repo-relative inputs and repo-relative outputs
+    monkeypatch.chdir(REPO_ROOT)
+    scratch_dir = REPO_ROOT / "experiments" / "wave_f4" / f"tmp_rel_{uuid.uuid4().hex[:8]}"
+    rel_json = scratch_dir.relative_to(REPO_ROOT) / "contrasts.json"
+    rel_md = scratch_dir.relative_to(REPO_ROOT) / "disclosure.md"
+    try:
+        rc = f4b_offline_main(
+            [
+                "--f4b-eval",
+                str(DEFAULT_F4B_EVAL_REL),
+                "--f4a-eval",
+                str(DEFAULT_F4A_EVAL_REL),
+                "--json-out",
+                str(rel_json),
+                "--md-out",
+                str(rel_md),
+            ]
+        )
+        assert rc == 0
+        summary = json.loads(capsys.readouterr().out)
+        assert summary["json_out"] == str(rel_json)
+        assert summary["md_out"] == str(rel_md)
+        written_json = json.loads((REPO_ROOT / rel_json).read_text(encoding="utf-8"))
+        _assert_json_close(written_json, payload, rel_tol=1e-11, abs_tol=1e-15)
+        assert (REPO_ROOT / rel_md).read_text(encoding="utf-8") == render_disclosure_markdown(
+            payload
+        )
+    finally:
+        shutil.rmtree(scratch_dir, ignore_errors=True)
+
+    # CLI from external cwd with repo-relative inputs and cwd-relative outputs
+    monkeypatch.chdir(tmp_path)
+    rc_ext = f4b_offline_main(
+        [
+            "--f4b-eval",
+            str(DEFAULT_F4B_EVAL_REL),
+            "--f4a-eval",
+            str(DEFAULT_F4A_EVAL_REL),
+            "--json-out",
+            "out/contrasts.json",
+            "--md-out",
+            "out/disclosure.md",
+        ]
+    )
+    assert rc_ext == 0
+    ext_summary = json.loads(capsys.readouterr().out)
+    assert Path(ext_summary["json_out"]) == (tmp_path / "out/contrasts.json").resolve()
+    assert Path(ext_summary["md_out"]) == (tmp_path / "out/disclosure.md").resolve()
+    assert (tmp_path / "out/contrasts.json").is_file()
+    assert (tmp_path / "out/disclosure.md").is_file()

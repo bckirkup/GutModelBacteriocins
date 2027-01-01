@@ -29,7 +29,7 @@
 | Tier 2 Confirmatory (`CONFIRMATORY_TIER2`) | Locked paired-seed confirmatory Wave F2c, F3, and F4b evaluations supporting prospective manuscript claims. |
 | Proportion CI Estimators | Wilson score interval, Clopper-Pearson exact interval, Logit-transformed bootstrap CI (strictly bounded in [0, 1]) |
 | Multiplicity Control | Holm-Bonferroni FWER step-down across primary contrasts |
-| Poisson Reconciliation Gate | wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived |
+| Poisson Reconciliation Gate | wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived |
 | Biosafety Equivalence | Two One-Sided Tests (TOST, one-sided alpha = 0.05 per bound; 90% CI) against pre-registered +/- 2.5x (+/- 0.398 log10) biosafety margin |
 | 4-Endpoint Prophage Stratification | primary_prophage_induction, lysogen_normalized_hazard, secondary_lytic_kills, lysogenic_conversions (reservoir_depletion_stratified=true, unstratified_suppression_claim_barred=true) |
 

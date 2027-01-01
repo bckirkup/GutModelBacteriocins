@@ -36,7 +36,9 @@ from stage3_scorecard import (
 from stage3_scorecard.hygiene_validator import (
     DEFAULT_CAPABILITY_SUMMARY_REL,
     ScorecardHygieneError,
+    count_unescaped_markdown_table_columns,
     load_strict_json,
+    validate_markdown_table_column_counts,
     validate_markdown_tables_no_latex,
     validate_scorecard_v2,
 )
@@ -823,3 +825,84 @@ def test_native_f2b_f2c_f3_ingestion_and_provenance_boundaries():
             capability_summary=cap,
             pr552_baseline_verdicts=pr552,
         )
+
+
+@pytest.mark.parametrize(
+    ("mutated_eval", "mutated_capped"),
+    [
+        (25, 8),
+        (25, 7),
+        (24, 9),
+    ],
+)
+def test_rejects_declared_capability_summary_count_drift(
+    mutated_eval: int,
+    mutated_capped: int,
+):
+    payload, cap, pr552 = _baseline_payload_and_context()
+    drifted_cap = copy.deepcopy(cap)
+    drifted_cap["summary"]["evaluable_targets"] = mutated_eval
+    drifted_cap["summary"]["protocol_capped_targets"] = mutated_capped
+
+    with pytest.raises(ScorecardHygieneError) as exc_info:
+        validate_scorecard_v2(
+            payload["rows"],
+            capability_summary=drifted_cap,
+            pr552_baseline_verdicts=pr552,
+        )
+    assert any(
+        v.rule == "capability_summary_mismatch"
+        and v.field == "declared_capability_summary_counts"
+        for v in exc_info.value.violations
+    )
+
+
+def test_prospective_markdown_tables_have_exact_header_column_counts():
+    for pred_id in ("adv001", "adv016"):
+        md_path = (
+            REPO_ROOT
+            / f"experiments/stage3_scorecard/templates/{pred_id}_prospective_prediction_v2_template.md"
+        )
+        md_text = md_path.read_text(encoding="utf-8")
+        assert validate_markdown_table_column_counts(md_text, document_label=pred_id) == []
+
+        # Independently verify every table row matches its header column count
+        in_fence = False
+        header_cols: int | None = None
+        table_count = 0
+        for line in md_text.splitlines():
+            stripped = line.lstrip()
+            if stripped.startswith("```"):
+                in_fence = not in_fence
+                header_cols = None
+                continue
+            if in_fence:
+                continue
+            if not stripped.startswith("|"):
+                header_cols = None
+                continue
+            cols = count_unescaped_markdown_table_columns(stripped)
+            if header_cols is None:
+                header_cols = cols
+                table_count += 1
+            else:
+                assert cols == header_cols
+        assert table_count >= 5
+
+    # Escaping guarantees injected raw pipes inside spec cells preserve column counts
+    spec_with_pipe = build_adv016_v2_prediction()
+    spec_with_pipe["anchored_model_parameters"][0]["value"] = "bound |x| <= 1.0"
+    rendered = render_prospective_prediction_markdown(spec_with_pipe)
+    assert r"\|x\|" in rendered
+    assert validate_markdown_table_column_counts(rendered, document_label="adv016_pipe") == []
+
+    # Validator rejects unescaped pipe corruption in Markdown tables
+    spec_ok = build_adv001_v2_prediction()
+    corrupted_md = render_prospective_prediction_markdown(spec_ok).replace(
+        "abs(z) <= 3.0", "|z| <= 3.0"
+    )
+    with pytest.raises(ScorecardHygieneError) as exc_info:
+        validate_prospective_prediction_v2(spec_ok, markdown_text=corrupted_md)
+    assert any(
+        v.rule == "markdown_table_column_mismatch" for v in exc_info.value.violations
+    )

@@ -279,6 +279,69 @@ def validate_markdown_tables_no_latex(
     return violations
 
 
+def count_unescaped_markdown_table_columns(row_line: str) -> int:
+    """Count GFM pipe-table columns while ignoring backslash-escaped pipes (``\\|``)."""
+    stripped = row_line.strip()
+    stripped = stripped.removeprefix("|")
+    if stripped.endswith("|"):
+        trailing_bs = 0
+        idx = len(stripped) - 2
+        while idx >= 0 and stripped[idx] == "\\":
+            trailing_bs += 1
+            idx -= 1
+        if trailing_bs % 2 == 0:
+            stripped = stripped[:-1]
+    cols = 1
+    pos = 0
+    length = len(stripped)
+    while pos < length:
+        if stripped[pos] == "\\" and pos + 1 < length:
+            pos += 2
+            continue
+        if stripped[pos] == "|":
+            cols += 1
+        pos += 1
+    return cols
+
+
+def validate_markdown_table_column_counts(
+    markdown_text: str,
+    *,
+    document_label: str = "markdown",
+) -> list[HygieneViolation]:
+    """Verify every Markdown table row has the exact unescaped column count of its header."""
+    violations: list[HygieneViolation] = []
+    in_code_fence = False
+    expected_cols: int | None = None
+    for line_no, line in enumerate(markdown_text.splitlines(), start=1):
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            in_code_fence = not in_code_fence
+            expected_cols = None
+            continue
+        if in_code_fence:
+            continue
+        if not stripped.startswith("|"):
+            expected_cols = None
+            continue
+        cols = count_unescaped_markdown_table_columns(stripped)
+        if expected_cols is None:
+            expected_cols = cols
+        elif cols != expected_cols:
+            violations.append(
+                HygieneViolation(
+                    rule="markdown_table_column_mismatch",
+                    record_id=document_label,
+                    field=f"line_{line_no}",
+                    detail=(
+                        f"Markdown table row has {cols} unescaped column(s), "
+                        f"expected {expected_cols} to match header"
+                    ),
+                )
+            )
+    return violations
+
+
 def _check_required_and_verdict_fields(
     row: Mapping[str, Any], rid: str
 ) -> list[HygieneViolation]:
@@ -499,6 +562,36 @@ def _check_capability_summary_totals(
             )
         )
 
+    raw_eval = sum(1 for cap in cap_by_id.values() if bool(cap.get("evaluable")))
+    raw_capped = len(cap_by_id) - raw_eval
+    declared_eval = summary.get("evaluable_targets")
+    declared_capped = summary.get("protocol_capped_targets")
+    declared_valid = (
+        isinstance(declared_eval, int)
+        and not isinstance(declared_eval, bool)
+        and isinstance(declared_capped, int)
+        and not isinstance(declared_capped, bool)
+    )
+    if (
+        not declared_valid
+        or declared_eval != raw_eval
+        or declared_capped != raw_capped
+        or declared_eval + declared_capped != expected_total
+    ):
+        violations.append(
+            HygieneViolation(
+                rule=_RULE_CAPABILITY_MISMATCH,
+                record_id=_PORTFOLIO_RECORD_ID,
+                field="declared_capability_summary_counts",
+                detail=(
+                    f"Declared capability_summary counts (evaluable_targets={declared_eval!r}, "
+                    f"protocol_capped_targets={declared_capped!r}) do not match unmodified "
+                    f"per-target entries (evaluable={raw_eval}, protocol_capped={raw_capped}, "
+                    f"total={expected_total})"
+                ),
+            )
+        )
+
     effective_eval = sum(
         1 for rid, cap in cap_by_id.items() if _effective_evaluable(rid, cap)
     )
@@ -683,6 +776,9 @@ def validate_scorecard_v2(
                 validate_markdown_tables_no_latex(md_text, document_label=doc_label)
             )
             violations.extend(
+                validate_markdown_table_column_counts(md_text, document_label=doc_label)
+            )
+            violations.extend(
                 find_text_hygiene_violations(
                     md_text,
                     record_id=doc_label,
@@ -707,9 +803,11 @@ __all__ = [
     "DEFAULT_PR552_SCORES_REL",
     "HygieneViolation",
     "ScorecardHygieneError",
+    "count_unescaped_markdown_table_columns",
     "find_text_hygiene_violations",
     "load_strict_json",
     "reject_nonstandard_json_constant",
+    "validate_markdown_table_column_counts",
     "validate_markdown_tables_no_latex",
     "validate_scorecard_v2",
 ]

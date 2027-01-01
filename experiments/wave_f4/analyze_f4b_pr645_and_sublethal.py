@@ -41,7 +41,12 @@ for _p in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from gut_ibm_tools.path_utils import validate_input_path_within, write_text_file
+from gut_ibm_tools.path_utils import (
+    PathValidationError,
+    validate_input_path_within,
+    validate_path_syntax,
+    write_text_file,
+)
 
 from wave_f4.evaluators import (
     PHASE_SHIELDED_BASAL_MAX_H_NUC_PER_S,
@@ -60,6 +65,10 @@ DEFAULT_F4A_EVAL_REL = Path(
 )
 DEFAULT_JSON_OUT_REL = Path("experiments/wave_f4/WAVE_F4B_SUBLETHAL_CONTRASTS.json")
 DEFAULT_MD_OUT_REL = Path("experiments/wave_f4/WAVE_F4B_PR645_DISCLOSURE_SUPPLEMENT.md")
+LOCKED_ARCHIVE_DIRS: tuple[Path, ...] = (
+    (REPO_ROOT / "experiments" / "cycle8_ops").resolve(),
+    (REPO_ROOT / "experiments" / "wave_f4" / "prelaunch_cycle8").resolve(),
+)
 
 TARGET_CELL_ID = "susceptible:cole2_sublethal_dnase:1pM"
 COMPARATOR_CELL_IDS: tuple[str, ...] = (
@@ -88,9 +97,83 @@ _BOUNDS_COUNT_5 = "[-5.0, +5.0]"
 _BOUNDS_HAZARD = "[-1.0e-8, +1.0e-8]"
 
 
-def _load_strict_json(path: Path) -> dict[str, Any]:
+def _load_strict_json_with_path(path: Path) -> tuple[Path, dict[str, Any]]:
     safe = validate_input_path_within(REPO_ROOT, path)
-    return json.loads(safe.read_text(encoding="utf-8"))
+    return safe, json.loads(safe.read_text(encoding="utf-8"))
+
+
+def _validate_single_output_destination(
+    raw_path: Path,
+    *,
+    label: str,
+    resolved_inputs: tuple[Path, ...],
+    locked_dirs: tuple[Path, ...],
+    require_within_cwd: bool,
+) -> Path:
+    candidate = validate_path_syntax(raw_path)
+    if candidate.is_symlink():
+        raise PathValidationError(f"Refusing to overwrite symlink with {label}: {raw_path}")
+    resolved = candidate.resolve()
+    if resolved.exists() and not resolved.is_file():
+        raise PathValidationError(
+            f"Output path for {label} exists and is not a regular file: {raw_path}"
+        )
+    if require_within_cwd:
+        cwd = Path.cwd().resolve()
+        if not resolved.is_relative_to(cwd):
+            raise PathValidationError(
+                f"Output path for {label} must resolve under working directory {cwd}: {raw_path}"
+            )
+    for locked_dir in locked_dirs:
+        locked_resolved = locked_dir.resolve()
+        if resolved == locked_resolved or resolved.is_relative_to(locked_resolved):
+            raise PathValidationError(
+                f"Refusing to write {label} under locked archive directory "
+                f"{locked_resolved}: {raw_path}"
+            )
+    for input_path in resolved_inputs:
+        if resolved == input_path:
+            raise PathValidationError(
+                f"Refusing to overwrite read-only input file with {label}: {raw_path}"
+            )
+    return resolved
+
+
+def validate_output_destinations(
+    *,
+    json_out: Path,
+    md_out: Path,
+    input_paths: tuple[Path, ...],
+    locked_dirs: tuple[Path, ...] = LOCKED_ARCHIVE_DIRS,
+    require_within_cwd: bool = False,
+) -> tuple[Path, Path]:
+    """Resolve and validate both output destinations before writing either file."""
+    resolved_inputs = tuple(Path(p).resolve() for p in input_paths)
+    resolved_json = _validate_single_output_destination(
+        json_out,
+        label="--json-out",
+        resolved_inputs=resolved_inputs,
+        locked_dirs=locked_dirs,
+        require_within_cwd=require_within_cwd,
+    )
+    resolved_md = _validate_single_output_destination(
+        md_out,
+        label="--md-out",
+        resolved_inputs=resolved_inputs,
+        locked_dirs=locked_dirs,
+        require_within_cwd=require_within_cwd,
+    )
+    if resolved_json == resolved_md:
+        raise PathValidationError(
+            f"--json-out and --md-out resolve to the same file: {resolved_json}"
+        )
+    return resolved_json, resolved_md
+
+
+def _format_summary_path(resolved_path: Path) -> str:
+    if resolved_path.is_relative_to(REPO_ROOT):
+        return str(resolved_path.relative_to(REPO_ROOT))
+    return str(resolved_path)
 
 
 def _se_from_ci95(ci95: dict[str, Any]) -> float:
@@ -297,8 +380,8 @@ def run_offline_analysis(
     f4a_eval_path: Path = REPO_ROOT / DEFAULT_F4A_EVAL_REL,
 ) -> dict[str, Any]:
     """Compute all deterministic offline PR-E Wave F4a/F4b contrasts and disclosure data."""
-    f4b = _load_strict_json(f4b_eval_path)
-    f4a = _load_strict_json(f4a_eval_path)
+    safe_f4b_path, f4b = _load_strict_json_with_path(f4b_eval_path)
+    safe_f4a_path, f4a = _load_strict_json_with_path(f4a_eval_path)
 
     cells = f4b["cell_summaries"]
     target = cells[TARGET_CELL_ID]
@@ -442,8 +525,8 @@ def run_offline_analysis(
     return {
         "schema_version": "wave_f4_pr_e_offline_hygiene.v1",
         "sources_read_only": {
-            "wave_f4b_evaluation": str(f4b_eval_path.relative_to(REPO_ROOT)),
-            "wave_f4a_evaluation": str(f4a_eval_path.relative_to(REPO_ROOT)),
+            "wave_f4b_evaluation": str(safe_f4b_path.relative_to(REPO_ROOT)),
+            "wave_f4a_evaluation": str(safe_f4a_path.relative_to(REPO_ROOT)),
         },
         "methodological_note": (
             "Per-replicate raw HDF5 trajectories are archived off-repo in S3; all Welch "
@@ -672,17 +755,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--md-out", type=Path, default=REPO_ROOT / DEFAULT_MD_OUT_REL)
     args = parser.parse_args(argv)
 
-    payload = run_offline_analysis(f4b_eval_path=args.f4b_eval, f4a_eval_path=args.f4a_eval)
+    safe_f4b = validate_input_path_within(REPO_ROOT, args.f4b_eval)
+    safe_f4a = validate_input_path_within(REPO_ROOT, args.f4a_eval)
+    resolved_json_out, resolved_md_out = validate_output_destinations(
+        json_out=args.json_out,
+        md_out=args.md_out,
+        input_paths=(safe_f4b, safe_f4a),
+        require_within_cwd=True,
+    )
+
+    payload = run_offline_analysis(f4b_eval_path=safe_f4b, f4a_eval_path=safe_f4a)
     md = render_disclosure_markdown(payload)
 
-    write_text_file(args.json_out, dumps_strict_json(payload) + "\n")
-    write_text_file(args.md_out, md)
+    write_text_file(resolved_json_out, dumps_strict_json(payload) + "\n")
+    write_text_file(resolved_md_out, md)
 
     print(
         json.dumps(
             {
-                "json_out": str(args.json_out.relative_to(REPO_ROOT)),
-                "md_out": str(args.md_out.relative_to(REPO_ROOT)),
+                "json_out": _format_summary_path(resolved_json_out),
+                "md_out": _format_summary_path(resolved_md_out),
                 "secondary_to_primary_ratio_of_means": round(
                     payload["sublethal_dnase_profile"]["secondary_to_primary_ratio_of_means"], 4
                 ),

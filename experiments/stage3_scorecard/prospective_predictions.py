@@ -23,6 +23,7 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
         sys.path.insert(0, _path)
 
 from gut_ibm_tools.path_utils import write_json_file, write_text_file
+
 from stage3_scorecard import (
     AMR_DURC_STEWARDSHIP_BOUNDARIES,
     BIOSAFETY_SCOPE_BOUNDARIES,
@@ -36,6 +37,7 @@ from stage3_scorecard.hygiene_validator import (
     HygieneViolation,
     ScorecardHygieneError,
     find_text_hygiene_violations,
+    validate_markdown_table_column_counts,
     validate_markdown_tables_no_latex,
 )
 
@@ -78,7 +80,7 @@ _STATISTICAL_STANDARDS: dict[str, Any] = {
         "multiplicity_correction": "Holm-Bonferroni FWER step-down across primary contrasts",
         "poisson_reconciliation_gate": (
             "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): "
-            "grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, exact integral "
+            "grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral "
             "consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across "
             "active per-arm and pooled-cell tests with verbatim unadjusted warnings archived"
         ),
@@ -451,7 +453,7 @@ def build_adv016_v2_prediction() -> dict[str, Any]:
             {
                 "parameter": "amended_poisson_reconciliation_gate (PR #645)",
                 "value": (
-                    "wave_f4_poisson_reconciliation_gate.v2: grand-total |z| <= 3.0, cell chi-square "
+                    "wave_f4_poisson_reconciliation_gate.v2: grand-total abs(z) <= 3.0, cell chi-square "
                     "GOF p >= 0.01, exact integral consistency, Holm-Bonferroni FWER = 0.01"
                 ),
                 "anchor": (
@@ -553,7 +555,7 @@ def build_adv016_v2_prediction() -> dict[str, Any]:
                     "Post-purge superficial/deep ratio <= 1.0, inverse transit scaling, conservation "
                     "failure, or failure of PR #645 amended Poisson reconciliation gate "
                     "(wave_f4_poisson_reconciliation_gate.v2, Holm-Bonferroni FWER = 0.01, grand-total "
-                    "|z| <= 3.0, cell chi-square GOF p >= 0.01, integral consistency; post hoc amendment "
+                    "abs(z) <= 3.0, cell chi-square GOF p >= 0.01, integral consistency; post hoc amendment "
                     "replacing repealed unadjusted gate with verbatim unadjusted warning disclosure)"
                 ),
             ),
@@ -578,7 +580,7 @@ def build_adv016_v2_prediction() -> dict[str, Any]:
             (
                 "Post hoc Poisson gate amendment transparency (PR #645): wave_f4_poisson_reconciliation_gate.v2 "
                 "(Holm-Bonferroni FWER = 0.01 across active per-arm and pooled-cell tests plus grand-total "
-                "|z| <= 3.0, cell chi-square GOF p >= 0.01, and exact integral consistency) supersedes the "
+                "abs(z) <= 3.0, cell chi-square GOF p >= 0.01, and exact integral consistency) supersedes the "
                 "repealed unadjusted gate; all unadjusted diagnostic warnings are disclosed verbatim."
             ),
             (
@@ -641,11 +643,22 @@ def build_adv016_v2_prediction() -> dict[str, Any]:
     )
 
 
+def _escape_markdown_table_cell(value: Any) -> str:
+    """Escape unescaped pipes and flatten newlines for GitHub-Flavored Markdown tables."""
+    text = str(value).replace("\r\n", " ").replace("\n", " ")
+    return re.sub(r"(?<!\\)\|", r"\\|", text)
+
+
+def _format_markdown_table_row(*cells: Any) -> str:
+    return "| " + " | ".join(_escape_markdown_table_cell(cell) for cell in cells) + " |"
+
+
 def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
     """Deterministically render a validated v2.1 prospective prediction spec to Markdown.
 
-    Guarantees zero LaTeX ``$`` delimiters in Markdown tables and explicit
-    ``PENDING_CYCLE8_LOCKED_RUNS`` placeholders for all unexecuted Cycle 8 outputs.
+    Guarantees zero LaTeX ``$`` delimiters in Markdown tables, properly escaped
+    table cells, and explicit ``PENDING_CYCLE8_LOCKED_RUNS`` placeholders for
+    all unexecuted Cycle 8 outputs.
     """
     biosafety = spec["biosafety_scope_boundaries"]
     stewardship = spec["amr_durc_stewardship_boundaries"]
@@ -676,24 +689,58 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
         "",
         "| Scope Parameter | Frozen Computational Value | Operational Interpretation |",
         _MD_TABLE_SEP_3,
-        f"| `conjugation_modeled` | `{biosafety['conjugation_modeled']}` | Conjugative plasmid transfer is excluded from the solver; results cannot rule out HGT by conjugation. |",
-        f"| `transduction_modeled` | `{str(biosafety['transduction_modeled']).lower()}` | Generalized and specialized phage transduction are unmodeled outside solver scope. |",
-        f"| `orthogonal_kill_switch_required` | `{str(biosafety['orthogonal_kill_switch_required']).lower()}` | Any translational deployment requires an independent SOS-orthogonal kill switch outside the computational scope. |",
-        f"| `amr_selection_modeled` | `{str(stewardship['amr_selection_modeled']).lower()}` | Antimicrobial resistance (AMR) selection and resistance-gene transfer are unmodeled outside computational scope. |",
-        f"| `durc_wet_lab_protocol_excluded` | `{str(stewardship['durc_wet_lab_protocol_excluded']).lower()}` | No wet-lab, animal, or dual-use research of concern (DURC) optimization protocols are designed or endorsed. |",
-        f"| `wet_lab_gain_of_function_prohibited` | `{str(stewardship['wet_lab_gain_of_function_prohibited']).lower()}` | Gain-of-function or enhanced-virulence engineering is strictly outside and prohibited from study scope. |",
+        _format_markdown_table_row(
+            "`conjugation_modeled`",
+            f"`{biosafety['conjugation_modeled']}`",
+            "Conjugative plasmid transfer is excluded from the solver; results cannot rule out HGT by conjugation.",
+        ),
+        _format_markdown_table_row(
+            "`transduction_modeled`",
+            f"`{str(biosafety['transduction_modeled']).lower()}`",
+            "Generalized and specialized phage transduction are unmodeled outside solver scope.",
+        ),
+        _format_markdown_table_row(
+            "`orthogonal_kill_switch_required`",
+            f"`{str(biosafety['orthogonal_kill_switch_required']).lower()}`",
+            "Any translational deployment requires an independent SOS-orthogonal kill switch outside the computational scope.",
+        ),
+        _format_markdown_table_row(
+            "`amr_selection_modeled`",
+            f"`{str(stewardship['amr_selection_modeled']).lower()}`",
+            "Antimicrobial resistance (AMR) selection and resistance-gene transfer are unmodeled outside computational scope.",
+        ),
+        _format_markdown_table_row(
+            "`durc_wet_lab_protocol_excluded`",
+            f"`{str(stewardship['durc_wet_lab_protocol_excluded']).lower()}`",
+            "No wet-lab, animal, or dual-use research of concern (DURC) optimization protocols are designed or endorsed.",
+        ),
+        _format_markdown_table_row(
+            "`wet_lab_gain_of_function_prohibited`",
+            f"`{str(stewardship['wet_lab_gain_of_function_prohibited']).lower()}`",
+            "Gain-of-function or enhanced-virulence engineering is strictly outside and prohibited from study scope.",
+        ),
         "",
         "## 2. Two-Tier Statistical Reporting Standards",
         "",
         "| Reporting Element | Locked Stage 3 / ASM mSystems Standard |",
         "| :--- | :--- |",
-        f"| Tier 1 Exploratory (`{t1['label']}`) | {t1['role']} |",
-        f"| Tier 2 Confirmatory (`{t2['label']}`) | {t2['role']} |",
-        f"| Proportion CI Estimators | {', '.join(t2['proportion_ci_methods'])} (strictly bounded in {t2['proportion_ci_domain']}) |",
-        f"| Multiplicity Control | {t2['multiplicity_correction']} |",
-        f"| Poisson Reconciliation Gate | {t2['poisson_reconciliation_gate']} |",
-        f"| Biosafety Equivalence | {t2['equivalence_framework']} |",
-        f"| 4-Endpoint Prophage Stratification | {', '.join(t2['prophage_stratified_endpoints'])} (reservoir_depletion_stratified={str(t2['reservoir_depletion_stratified']).lower()}, unstratified_suppression_claim_barred={str(t2['unstratified_suppression_claim_barred']).lower()}) |",
+        _format_markdown_table_row(f"Tier 1 Exploratory (`{t1['label']}`)", t1["role"]),
+        _format_markdown_table_row(f"Tier 2 Confirmatory (`{t2['label']}`)", t2["role"]),
+        _format_markdown_table_row(
+            "Proportion CI Estimators",
+            f"{', '.join(t2['proportion_ci_methods'])} (strictly bounded in {t2['proportion_ci_domain']})",
+        ),
+        _format_markdown_table_row("Multiplicity Control", t2["multiplicity_correction"]),
+        _format_markdown_table_row("Poisson Reconciliation Gate", t2["poisson_reconciliation_gate"]),
+        _format_markdown_table_row("Biosafety Equivalence", t2["equivalence_framework"]),
+        _format_markdown_table_row(
+            "4-Endpoint Prophage Stratification",
+            (
+                f"{', '.join(t2['prophage_stratified_endpoints'])} "
+                f"(reservoir_depletion_stratified={str(t2['reservoir_depletion_stratified']).lower()}, "
+                f"unstratified_suppression_claim_barred={str(t2['unstratified_suppression_claim_barred']).lower()})"
+            ),
+        ),
         "",
         "## 3. Mechanistic Formulation and Anchored Parameters",
         "",
@@ -707,7 +754,7 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
 
     for item in spec["anchored_model_parameters"]:
         lines.append(
-            f"| {item['parameter']} | {item['value']} | {item['anchor']} |"
+            _format_markdown_table_row(item["parameter"], item["value"], item["anchor"])
         )
 
     lines.extend(
@@ -722,10 +769,16 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
 
     for pred in spec["predictions"]:
         lines.append(
-            f"| {pred['id']} | {pred['wave_source']} | {pred['statistical_tier']} | "
-            f"{pred['primary_metric']} ({pred['metric_unit']}) | "
-            f"{pred['falsification_threshold']} | {pred['post_cycle8_result']} | "
-            f"{pred['post_cycle8_ci95']} | {pred['post_cycle8_verdict']} |"
+            _format_markdown_table_row(
+                pred["id"],
+                pred["wave_source"],
+                pred["statistical_tier"],
+                f"{pred['primary_metric']} ({pred['metric_unit']})",
+                pred["falsification_threshold"],
+                pred["post_cycle8_result"],
+                pred["post_cycle8_ci95"],
+                pred["post_cycle8_verdict"],
+            )
         )
 
     lines.extend(["", "### Detailed Prospective Hypotheses", ""])
@@ -746,7 +799,7 @@ def render_prospective_prediction_markdown(spec: Mapping[str, Any]) -> str:
         ]
     )
     for ref in spec["peer_reviewed_anchors"]:
-        lines.append(f"| {ref['citation']} | {ref['doi']} | {ref['role']} |")
+        lines.append(_format_markdown_table_row(ref["citation"], ref["doi"], ref["role"]))
 
     lines.append("")
     return "\n".join(lines)
@@ -960,6 +1013,9 @@ def validate_prospective_prediction_v2(
     if markdown_text is not None:
         violations.extend(
             validate_markdown_tables_no_latex(markdown_text, document_label=pred_id)
+        )
+        violations.extend(
+            validate_markdown_table_column_counts(markdown_text, document_label=pred_id)
         )
         violations.extend(
             find_text_hygiene_violations(

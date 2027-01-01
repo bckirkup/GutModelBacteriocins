@@ -37,7 +37,7 @@
       ],
       "proportion_ci_domain": "[0, 1]",
       "multiplicity_correction": "Holm-Bonferroni FWER step-down across primary contrasts",
-      "poisson_reconciliation_gate": "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived",
+      "poisson_reconciliation_gate": "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived",
       "equivalence_framework": "Two One-Sided Tests (TOST, one-sided alpha = 0.05 per bound; 90% CI) against pre-registered +/- 2.5x (+/- 0.398 log10) biosafety margin",
       "prophage_stratified_endpoints": [
         "primary_prophage_induction",
@@ -89,7 +89,7 @@
     },
     {
       "parameter": "amended_poisson_reconciliation_gate (PR #645)",
-      "value": "wave_f4_poisson_reconciliation_gate.v2: grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, Holm-Bonferroni FWER = 0.01",
+      "value": "wave_f4_poisson_reconciliation_gate.v2: grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, Holm-Bonferroni FWER = 0.01",
       "anchor": "Post hoc amendment (PR #645) replacing the repealed unadjusted per-arm/pooled gate; all unadjusted diagnostic warnings are archived verbatim in WAVE_F4B_PR645_DISCLOSURE_SUPPLEMENT.md"
     },
     {
@@ -152,7 +152,7 @@
       "statistical_tier": "CONFIRMATORY_TIER2",
       "primary_metric": "purge_superficial_enrichment_transit_scaling_and_pr645_poisson_gate",
       "metric_unit": "superficial/deep ratio, producer slope, and Holm FWER = 0.01 gate",
-      "falsification_threshold": "Post-purge superficial/deep ratio <= 1.0, inverse transit scaling, conservation failure, or failure of PR #645 amended Poisson reconciliation gate (wave_f4_poisson_reconciliation_gate.v2, Holm-Bonferroni FWER = 0.01, grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, integral consistency; post hoc amendment replacing repealed unadjusted gate with verbatim unadjusted warning disclosure)",
+      "falsification_threshold": "Post-purge superficial/deep ratio <= 1.0, inverse transit scaling, conservation failure, or failure of PR #645 amended Poisson reconciliation gate (wave_f4_poisson_reconciliation_gate.v2, Holm-Bonferroni FWER = 0.01, grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, integral consistency; post hoc amendment replacing repealed unadjusted gate with verbatim unadjusted warning disclosure)",
       "post_cycle8_result": "PENDING_CYCLE8_LOCKED_RUNS",
       "post_cycle8_ci95": "PENDING_CYCLE8_LOCKED_RUNS",
       "post_cycle8_verdict": "PENDING_CYCLE8_LOCKED_RUNS"
@@ -162,7 +162,7 @@
     "Purely computational falsification: no wet-lab or animal arm is planned or assumed; prospective claims are evaluated solely on locked Cycle 8 Wave F1-F4 paired-seed computational runs.",
     "Mandatory biosafety and AMR/DURC stewardship disclaimer: conjugation_modeled = 0, transduction_modeled = false, orthogonal_kill_switch_required = true, amr_selection_modeled = false, and durc_wet_lab_protocol_excluded = true must be preserved verbatim in every manuscript table and summary JSON.",
     "Mandatory 4-endpoint prophage stratification: primary_prophage_induction, lysogen_normalized_hazard, secondary_lytic_kills, and lysogenic_conversions must all be reported; unstratified suppression claims are programmatically barred.",
-    "Post hoc Poisson gate amendment transparency (PR #645): wave_f4_poisson_reconciliation_gate.v2 (Holm-Bonferroni FWER = 0.01 across active per-arm and pooled-cell tests plus grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, and exact integral consistency) supersedes the repealed unadjusted gate; all unadjusted diagnostic warnings are disclosed verbatim.",
+    "Post hoc Poisson gate amendment transparency (PR #645): wave_f4_poisson_reconciliation_gate.v2 (Holm-Bonferroni FWER = 0.01 across active per-arm and pooled-cell tests plus grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, and exact integral consistency) supersedes the repealed unadjusted gate; all unadjusted diagnostic warnings are disclosed verbatim.",
     "Tier 1 (EXPLORATORY_TIER1) outputs are strictly segregated from Tier 2 (CONFIRMATORY_TIER2) Holm-Bonferroni and TOST inference."
   ],
   "peer_reviewed_anchors": [

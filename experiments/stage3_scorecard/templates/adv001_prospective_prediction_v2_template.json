@@ -37,7 +37,7 @@
       ],
       "proportion_ci_domain": "[0, 1]",
       "multiplicity_correction": "Holm-Bonferroni FWER step-down across primary contrasts",
-      "poisson_reconciliation_gate": "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total |z| <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived",
+      "poisson_reconciliation_gate": "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived",
       "equivalence_framework": "Two One-Sided Tests (TOST, one-sided alpha = 0.05 per bound; 90% CI) against pre-registered +/- 2.5x (+/- 0.398 log10) biosafety margin",
       "prophage_stratified_endpoints": [
         "primary_prophage_induction",
