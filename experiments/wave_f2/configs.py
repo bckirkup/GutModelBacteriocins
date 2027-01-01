@@ -62,6 +62,59 @@ B4_V2_HORIZON_S: float = 172800.0  # 48 h
 SPAT_MICROSCOPY_HORIZON_S: float = 86400.0  # 24 h
 SPAT_SNAPSHOT_INTERVAL_S: float = 3600.0
 
+# Extended Wave F2 sub-waves (PR-C: ADV-049 uniform-z control & ADV-051 colicin robustness).
+# Kept separate from WAVE_F2_SUB_WAVES so the 7-sub-wave base campaign contract stays intact.
+WAVE_F2B_UNIFORM_Z_SUB_WAVE: str = "F2b_uniform_z_control"
+WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE: str = "F2a_colicin_robustness_90"
+WAVE_F2_EXTENDED_SUB_WAVES: tuple[str, ...] = (
+    WAVE_F2B_UNIFORM_Z_SUB_WAVE,
+    WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE,
+)
+WAVE_F2_ALL_SUB_WAVES: tuple[str, ...] = (*WAVE_F2_SUB_WAVES, *WAVE_F2_EXTENDED_SUB_WAVES)
+
+F2B_UNIFORM_Z_DEFAULT_SEEDS: tuple[int, ...] = tuple(range(20262601, 20262621))  # Tier-2 n=20
+F2B_UNIFORM_Z_SLAB_FRACTION: float = 1.0  # depth-uniform across full 150 um mucus slab
+
+# Paired uniform-z inoculation controls (2 conditions x 20 paired seeds = 40 arms <= 150)
+F2B_UNIFORM_Z_CONDITIONS: tuple[dict[str, Any], ...] = (
+    {
+        "condition_id": "healthy_distal_uniform_z",
+        "target_ids": ["SPAT-08", "SPAT-09"],
+        "oxygen_regime": "tissue_robin_healthy_dtn",
+        "inner_penetration": 0.05,
+        "outer_retention": 0.50,
+        "use_dualzone_150um_stratum": True,
+        "lattice_enabled": True,
+        "lattice_nx": 6,
+        "lattice_ny": 6,
+        "lattice_p_local": 0.80,
+        "patch_depth_m": 150.0e-6,
+        "live_immigration_z_slab_fraction": F2B_UNIFORM_Z_SLAB_FRACTION,
+    },
+    {
+        "condition_id": "inflamed_distal_uniform_z",
+        "target_ids": ["SPAT-08", "SPAT-09"],
+        "oxygen_regime": "tissue_robin_inflamed_dtn",
+        "inner_penetration": 0.25,
+        "outer_retention": 0.35,
+        "use_dualzone_150um_stratum": True,
+        "lattice_enabled": True,
+        "lattice_nx": 6,
+        "lattice_ny": 6,
+        "lattice_p_local": 0.80,
+        "patch_depth_m": 150.0e-6,
+        "live_immigration_z_slab_fraction": F2B_UNIFORM_Z_SLAB_FRACTION,
+    },
+)
+
+# Expanded 90-arm colicin-kernel robustness grid (ADV-051):
+#   - 3 strata x s in {0.25, 4.0} x tissue_robin_healthy_dtn x 10 seeds = 60 arms
+#   - 3 strata x s = 1.0 x tissue_robin_antibiotic_dtn x 10 seeds = 30 arms
+F2A_COLICIN_ROBUSTNESS_GRID: tuple[tuple[str, str, tuple[float, ...]], ...] = (
+    ("tissue_robin_healthy_dtn", "healthy_dtn", (0.25, 4.0)),
+    ("tissue_robin_antibiotic_dtn", "antibiotic_dtn", (1.0,)),
+)
+
 F2A_REGIME_BY_SUB_WAVE: dict[str, str] = {
     "F2a_knots_anoxic": "anoxic",
     "F2a_knots_healthy_dtn": "tissue_robin_healthy_dtn",
@@ -1054,10 +1107,17 @@ def build_f2b_spat_microscopy_configs(
     bio_dt_s: float = DEFAULT_BIO_DT_S,
     wave_f0_signed_bio_dt: float | None = None,
     seeds: tuple[int, ...] = F2B_DEFAULT_SEEDS,
+    live_immigration_z_slab_fraction: float | None = None,
 ) -> list[WaveF2ArmSpec]:
     """Build C++ Layer-2 lean-snapshot microscopy batch configs (``SPAT-08/09/03``)."""
     if len(seeds) < 10:
         raise ValueError(f"F2b_spat_microscopy requires n >= 10 seeds/condition, got {len(seeds)}")
+    if live_immigration_z_slab_fraction is not None:
+        sf = float(live_immigration_z_slab_fraction)
+        if not math.isfinite(sf) or sf <= 0.0 or sf > 1.0:
+            raise ValueError(
+                f"live_immigration_z_slab_fraction must lie in (0, 1], got {live_immigration_z_slab_fraction!r}"
+            )
     dt_s, pending_lock = resolve_bio_dt(
         bio_dt_s=bio_dt_s,
         wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
@@ -1160,6 +1220,11 @@ def build_f2b_spat_microscopy_configs(
                     # balanced quasi-steady community in all four audit
                     # patches; disclosed Grade-C structural prior.
                     "live_immigration_rate_per_s": 0.02,
+                    **(
+                        {"live_immigration_z_slab_fraction": float(live_immigration_z_slab_fraction)}
+                        if live_immigration_z_slab_fraction is not None
+                        else {}
+                    ),
                     "live_physics_mode": "inherit",
                     "live_oxygen_preset": o2_name,
                     "audit": {
@@ -1370,6 +1435,266 @@ def build_f2c_b4_v2_paired_configs(
     return arms
 
 
+def build_f2b_uniform_z_control_configs(
+    *,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+    seeds: tuple[int, ...] = F2B_UNIFORM_Z_DEFAULT_SEEDS,
+    live_immigration_z_slab_fraction: float = F2B_UNIFORM_Z_SLAB_FRACTION,
+) -> list[WaveF2ArmSpec]:
+    """Build 40-arm F2b depth-uniform inoculation control (ADV-049).
+
+    Pairs ``n = 20`` seeds across ``healthy_distal_uniform_z`` and
+    ``inflamed_distal_uniform_z`` with ``layer2.live_immigration_z_slab_fraction = 1.0``
+    so continuous luminal inoculation is distributed uniformly across the entire
+    ``150 um`` mucus slab, decomposing top-slab boundary confounding and the
+    colitis sterility inversion.
+    """
+    if len(seeds) < 20 or len(set(seeds)) != len(seeds):
+        raise ValueError(
+            f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} requires >= 20 unique paired seeds (40 arms), "
+            f"got {len(seeds)} ({len(set(seeds))} unique)"
+        )
+    slab_frac = float(live_immigration_z_slab_fraction)
+    if not math.isfinite(slab_frac) or slab_frac <= 0.0 or slab_frac > 1.0:
+        raise ValueError(
+            f"live_immigration_z_slab_fraction must lie in (0, 1], got {live_immigration_z_slab_fraction!r}"
+        )
+    dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    mod = load_ptv2_campaign_module()
+    arms: list[WaveF2ArmSpec] = []
+
+    for cond in F2B_UNIFORM_Z_CONDITIONS:
+        o2_name = str(cond["oxygen_regime"])
+        if o2_name not in mod.OXYGEN_REGIMES:
+            raise ValueError(f"Unknown Stage-0 DtN oxygen regime: {o2_name!r}")
+        nx = int(cond["lattice_nx"])
+        ny = int(cond["lattice_ny"])
+        n_patches = nx * ny
+        live_audit_indices = sorted(
+            {
+                (ny // 4) * nx + (nx // 4),
+                (ny // 4) * nx + (3 * nx // 4),
+                (3 * ny // 4) * nx + (nx // 4),
+                (3 * ny // 4) * nx + (3 * nx // 4),
+            }
+        )
+        for seed in seeds:
+            arm_id = f"f2b_uz_{cond['condition_id']}_seed{seed}"
+            cfg: dict[str, Any] = {
+                "seed": int(seed),
+                "bio_dt": dt_s,
+                "total_time": SPAT_MICROSCOPY_HORIZON_S,
+                "motility.enabled": True,
+                "motility.swim_speed": float(mod.SUCCESSOR_MOTILITY_SWIM_SPEED_M_PER_S),
+                "motility.energy_taxis_enabled": bool(mod.SUCCESSOR_MOTILITY_ENERGY_TAXIS_ENABLED),
+                "motility.energy_taxis_floor": float(mod.SUCCESSOR_MOTILITY_ENERGY_TAXIS_FLOOR),
+                "motility.surface_sensing_enabled": bool(
+                    mod.SUCCESSOR_MOTILITY_SURFACE_SENSING_ENABLED
+                ),
+                "motility.surface_sensing_depth": 10.0e-6,
+                "motility.surface_sensing_floor": 0.3,
+                "mucosal_adhesion.enabled": True,
+                "mucosal_adhesion.site_density_per_m3": float(mod.SUCCESSOR_C_SITE_PER_M3),
+                "mucosal_adhesion.k_on_per_s": float(mod.SUCCESSOR_K_ON_PER_S),
+                "mucosal_adhesion.k_off_per_s": float(mod.SUCCESSOR_K_OFF_PER_S),
+                "mucosal_adhesion.binding_zone_mode": str(mod.SUCCESSOR_BINDING_ZONE_MODE),
+                "mucosal_adhesion.binding_zone_depth_m": 0.0,
+                "space_limited_growth.enabled": True,
+                "space_limited_growth.mode": "projected_2d",
+                "space_limited_growth.probe_radius_m": float(mod.SUCCESSOR_PROBE_RADIUS_M),
+                "space_limited_growth.arrest_areal_fraction": float(mod.SUCCESSOR_THETA_ARREST),
+                "space_limited_growth.slab_height_m": float(mod.SUCCESSOR_SLAB_HEIGHT_M),
+                "domain_x": 300.0e-6,
+                "domain_y": 300.0e-6,
+                "domain_z": float(cond["patch_depth_m"]),
+                "qssa.drift_envelope_policy": "auto",
+                "closure.enforce_reaction_clip": True,
+                "qssa.fmm_near_cutoff": 20.0e-6,
+                "metabolism.yield_carbon": float(mod.LOCKED_PINS["yield_carbon_mol_per_kg"]),
+                "metabolism.acid_inhibition_enabled": False,
+                "metabolism.acid_inhibition_Ki": float(mod.LOCKED_PINS["acid_inhibition_Ki_mM"]),
+                "oxygen.preset": o2_name,
+                "_oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+                "initial_strains": [
+                    {"type": 1, "name": "focal_ecoli", "count": 20, "plasmids": []},
+                ],
+                "layer2": {
+                    "enabled": True,
+                    "n_patches": n_patches,
+                    "patch_lateral_m": 60.0e-6,
+                    "patch_depth_m": float(cond["patch_depth_m"]),
+                    "mucus_thickness_m": float(cond["patch_depth_m"]),
+                    "use_dualzone_150um_stratum": bool(cond["use_dualzone_150um_stratum"]),
+                    "inner_penetration": float(cond["inner_penetration"]),
+                    "outer_retention": float(cond["outer_retention"]),
+                    "lattice_enabled": bool(cond["lattice_enabled"]),
+                    "lattice_nx": nx,
+                    "lattice_ny": ny,
+                    "patch_spacing_um": 60.0,
+                    "lattice_p_local": float(cond["lattice_p_local"]),
+                    "lattice_periodic_bc": True,
+                    "initial_patch_fraction": 1.0,
+                    "initial_founder_cells": 20,
+                    "initial_pool_cells": 120,
+                    "live_immigration_rate_per_s": 0.02,
+                    "live_immigration_z_slab_fraction": slab_frac,
+                    "live_physics_mode": "inherit",
+                    "live_oxygen_preset": o2_name,
+                    "audit": {
+                        "patch_indices": live_audit_indices.copy(),
+                        "halt_on_exceed": False,
+                    },
+                    "summary_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
+                    "timeseries_file": f"out/{arm_id}_ts.csv",
+                    "provenance_file": f"out/{arm_id}_prov.json",
+                    "lean_snapshot_file": f"out/{arm_id}_lean_snapshot.h5",
+                    "lean_snapshot_interval_steps": max(1, round(SPAT_SNAPSHOT_INTERVAL_S / dt_s)),
+                    "lean_snapshot_patch_spacing_um": 60.0,
+                },
+                "_wave_f2_layer2_spec": {
+                    "c1_mucus_weights": dict(LOCKED_C1_MUCUS_WEIGHTS),
+                    "microcolony_coupling_mode": "sparse_microcolony_occupancy",
+                    "f_ecoli": 0.003,
+                    "inoculation_mode": "uniform_z_150um",
+                    "live_immigration_z_slab_fraction": slab_frac,
+                    "lean_snapshot_schema": {
+                        "schema_version": "1.0.0",
+                        "agent_record_bytes": 30,
+                        "lattice_patch_record_bytes": 18,
+                        "snapshot_interval_s": SPAT_SNAPSHOT_INTERVAL_S,
+                        "output_file": f"out/{arm_id}_lean_snapshot.h5",
+                    },
+                    "cpp_lean_snapshot_writer_wiring_required": False,
+                    "cpp_writer_prerequisite": (
+                        "Completed: MucusSegment::init() validates layer2.lean_snapshot_* and "
+                        "layer2.live_immigration_z_slab_fraction keys and MucusSegment::run() "
+                        "invokes gutibm::write_lean_microscopy_snapshot() directly."
+                    ),
+                },
+                "_off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),
+            }
+            assert_strict_cpp_config_keys(
+                cfg, context=f"Wave F2 {WAVE_F2B_UNIFORM_Z_SUB_WAVE} {arm_id}"
+            )
+            validate_campaign_numerics(cfg, f"Wave F2 {WAVE_F2B_UNIFORM_Z_SUB_WAVE} {arm_id}")
+            arms.append(
+                WaveF2ArmSpec(
+                    sub_wave=WAVE_F2B_UNIFORM_Z_SUB_WAVE,
+                    arm_id=arm_id,
+                    block="spat_uniform_z_control",
+                    treatment=str(cond["condition_id"]),
+                    seed=int(seed),
+                    tier="tier2_microscopy_control",
+                    config=cfg,
+                    metadata={
+                        "condition_id": str(cond["condition_id"]),
+                        "target_ids": list(cond["target_ids"]),
+                        "oxygen_regime": o2_name,
+                        "inner_penetration": float(cond["inner_penetration"]),
+                        "outer_retention": float(cond["outer_retention"]),
+                        "lattice_nx": nx,
+                        "lattice_ny": ny,
+                        "lattice_p_local": float(cond["lattice_p_local"]),
+                        "inoculation_mode": "uniform_z_150um",
+                        "live_immigration_z_slab_fraction": slab_frac,
+                        "mucus_slab_depth_um": float(cond["patch_depth_m"]) * 1.0e6,
+                        "pair_seed": int(seed),
+                        "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+                        "bio_dt_s": dt_s,
+                        "pending_wave_f0_lock": pending_lock,
+                    },
+                )
+            )
+
+    if len(arms) > MAX_ARMS_PER_SUB_WAVE:
+        raise ValueError(
+            f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} exceeded ceiling {MAX_ARMS_PER_SUB_WAVE}: {len(arms)}"
+        )
+    return arms
+
+
+def build_f2a_colicin_robustness_90_configs(
+    *,
+    t_unit_injection: TUnitPatchInjection,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+    seeds: tuple[int, ...] | None = None,
+) -> list[WaveF2ArmSpec]:
+    """Build 90-arm expanded colicin-kernel robustness sub-wave (ADV-051).
+
+    Covers supply boundaries and murine Strep-SPF antibiotic oxygenation:
+      - 3 strata x s in {0.25, 4.0} x tissue_robin_healthy_dtn x 10 seeds = 60 arms
+      - 3 strata x s = 1.0 x tissue_robin_antibiotic_dtn x 10 seeds = 30 arms
+    Total = 90 CPU-Spot arms (<= 150 ceiling).
+    """
+    if t_unit_injection is None:
+        raise ValueError(
+            f"{WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE} requires post-Wave-F1 "
+            "t_unit_patch_mol_m3 JSON injection"
+        )
+    dt_s, pending_lock = resolve_bio_dt(
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+    )
+    mod = load_ptv2_campaign_module()
+    active_seeds = tuple(mod.DEFAULT_SEEDS) if seeds is None else tuple(int(s) for s in seeds)
+    if len(active_seeds) < 10 or len(set(active_seeds)) != len(active_seeds):
+        raise ValueError(
+            f"{WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE} requires >= 10 unique seeds/knot, "
+            f"got {len(active_seeds)} ({len(set(active_seeds))} unique)"
+        )
+
+    arms: list[WaveF2ArmSpec] = []
+    for o2_name, o2_short, supply_mults in F2A_COLICIN_ROBUSTNESS_GRID:
+        if o2_name not in mod.OXYGEN_REGIMES:
+            raise ValueError(f"Unknown Stage-0 DtN oxygen regime: {o2_name!r}")
+        for stratum_name, geom in mod.GEOMETRY_STRATA.items():
+            for sm in supply_mults:
+                sm_tag = str(sm).replace(".", "p")
+                for seed in active_seeds:
+                    raw = mod._build_colicin_job(stratum_name, geom, sm, int(seed))
+                    raw["oxygen_regime"] = o2_name
+                    raw["arm_id"] = f"colicin_{stratum_name}_{o2_short}_s{sm_tag}_seed{int(seed)}"
+                    cfg = _normalize_ptv2_job_config(
+                        raw,
+                        bio_dt_s=dt_s,
+                        t_unit_injection=t_unit_injection,
+                    )
+                    arms.append(
+                        WaveF2ArmSpec(
+                            sub_wave=WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE,
+                            arm_id=str(raw["arm_id"]),
+                            block="colicin_kernel_robustness",
+                            treatment=f"{stratum_name}:{o2_name}:s{sm}",
+                            seed=int(seed),
+                            tier="tier2_colicin_robustness",
+                            config=cfg,
+                            metadata={
+                                "stratum": str(stratum_name),
+                                "oxygen_regime": o2_name,
+                                "supply_mult": float(sm),
+                                "t_unit_patch_mol_m3": float(t_unit_injection.value_mol_m3),
+                                "t_unit_wave_f1_status": t_unit_injection.source_status,
+                                "t_unit_source_sha256": t_unit_injection.source_sha256,
+                                "oxygen_preset_hash": CANONICAL_OXYGEN_PRESET_HASH,
+                                "bio_dt_s": dt_s,
+                                "pending_wave_f0_lock": pending_lock,
+                            },
+                        )
+                    )
+
+    if len(arms) > MAX_ARMS_PER_SUB_WAVE:
+        raise ValueError(
+            f"{WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE} exceeded ceiling "
+            f"{MAX_ARMS_PER_SUB_WAVE}: {len(arms)}"
+        )
+    return arms
+
+
 def build_wave_f2_sub_wave(
     sub_wave: str,
     *,
@@ -1377,7 +1702,7 @@ def build_wave_f2_sub_wave(
     wave_f0_signed_bio_dt: float | None = None,
     t_unit_injection: TUnitPatchInjection | None = None,
 ) -> list[WaveF2ArmSpec]:
-    """Dispatch builder for any base Wave F2 sub-wave."""
+    """Dispatch builder for any base or extended Wave F2 sub-wave."""
     if sub_wave in WAVE_F2A_SUB_WAVES:
         return build_f2a_sub_wave_configs(
             sub_wave,
@@ -1385,8 +1710,24 @@ def build_wave_f2_sub_wave(
             wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
             t_unit_injection=t_unit_injection,
         )
+    if sub_wave == WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE:
+        if t_unit_injection is None:
+            raise ValueError(
+                f"{WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE} requires post-Wave-F1 "
+                "t_unit_patch_mol_m3 JSON injection"
+            )
+        return build_f2a_colicin_robustness_90_configs(
+            t_unit_injection=t_unit_injection,
+            bio_dt_s=bio_dt_s,
+            wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+        )
     if sub_wave == WAVE_F2B_SUB_WAVE:
         return build_f2b_spat_microscopy_configs(
+            bio_dt_s=bio_dt_s,
+            wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+        )
+    if sub_wave == WAVE_F2B_UNIFORM_Z_SUB_WAVE:
+        return build_f2b_uniform_z_control_configs(
             bio_dt_s=bio_dt_s,
             wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
         )
@@ -1400,4 +1741,6 @@ def build_wave_f2_sub_wave(
             bio_dt_s=bio_dt_s,
             wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
         )
-    raise ValueError(f"Unknown Wave F2 sub_wave {sub_wave!r}; expected one of {WAVE_F2_SUB_WAVES}")
+    raise ValueError(
+        f"Unknown Wave F2 sub_wave {sub_wave!r}; expected one of {WAVE_F2_ALL_SUB_WAVES}"
+    )

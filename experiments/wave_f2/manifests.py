@@ -32,6 +32,9 @@ from wave_f2 import (
     WAVE_F2C_SUB_WAVE,
 )
 from wave_f2.configs import (
+    F2B_UNIFORM_Z_SLAB_FRACTION,
+    WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE,
+    WAVE_F2B_UNIFORM_Z_SUB_WAVE,
     TUnitPatchInjection,
     WaveF2ArmSpec,
     assert_strict_cpp_config_keys,
@@ -255,7 +258,7 @@ def _assemble_manifest_from_arms(
         "upstream_git_sha": upstream_git_sha,
         "arms": arm_entries,
     }
-    if sub_wave == WAVE_F2B_SUB_WAVE:
+    if sub_wave in {WAVE_F2B_SUB_WAVE, WAVE_F2B_UNIFORM_Z_SUB_WAVE}:
         manifest["off_sandbox_czi_psf_scope"] = dict(OFF_SANDBOX_CZI_PSF_SCOPE)
         manifest["cpp_lean_snapshot_writer_wiring_required"] = False
         manifest["cpp_lean_snapshot_writer_prerequisite"] = (
@@ -263,6 +266,15 @@ def _assemble_manifest_from_arms(
             "MucusSegment::run() invokes gutibm::write_lean_microscopy_snapshot() "
             "(src/layer2/segment_microscopy_io.cpp) directly."
         )
+    if sub_wave == WAVE_F2B_UNIFORM_Z_SUB_WAVE:
+        manifest["uniform_z_inoculation_control"] = {
+            "enabled": True,
+            "inoculation_mode": "uniform_z_150um",
+            "live_immigration_z_slab_fraction": F2B_UNIFORM_Z_SLAB_FRACTION,
+            "mucus_slab_depth_um": 150.0,
+            "n_paired_seeds": len({arm.seed for arm in arms}),
+            "conditions": sorted({arm.treatment for arm in arms}),
+        }
 
     manifest_text = dumps_strict_json(manifest)
     assert_no_quarantined_constants(manifest_text, context=f"manifest:{sub_wave}")
@@ -489,3 +501,51 @@ def write_adaptive_escalation_manifests(
         allow_external=True,
     )
     return summary
+
+
+def write_f2b_uniform_z_control_manifest(
+    output_dir: str | Path,
+    *,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+    image: str | None = None,
+    ecr: Any | None = None,
+    skip_aws: bool = True,
+    upstream_git_sha: str | None = None,
+) -> dict[str, Any]:
+    """Write the 40-arm F2b_uniform_z_control manifest and arm configs (ADV-049)."""
+    return write_wave_f2_manifests(
+        output_dir,
+        sub_waves=(WAVE_F2B_UNIFORM_Z_SUB_WAVE,),
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+        image=image,
+        ecr=ecr,
+        skip_aws=skip_aws,
+        upstream_git_sha=upstream_git_sha,
+    )
+
+
+def write_f2a_colicin_robustness_90_manifest(
+    output_dir: str | Path,
+    *,
+    t_unit_injection: TUnitPatchInjection,
+    bio_dt_s: float = DEFAULT_BIO_DT_S,
+    wave_f0_signed_bio_dt: float | None = None,
+    image: str | None = None,
+    ecr: Any | None = None,
+    skip_aws: bool = True,
+    upstream_git_sha: str | None = None,
+) -> dict[str, Any]:
+    """Write the 90-arm F2a_colicin_robustness_90 manifest and arm configs (ADV-051)."""
+    return write_wave_f2_manifests(
+        output_dir,
+        sub_waves=(WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE,),
+        bio_dt_s=bio_dt_s,
+        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
+        t_unit_injection=t_unit_injection,
+        image=image,
+        ecr=ecr,
+        skip_aws=skip_aws,
+        upstream_git_sha=upstream_git_sha,
+    )

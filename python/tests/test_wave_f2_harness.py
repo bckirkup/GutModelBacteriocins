@@ -896,13 +896,14 @@ def test_evaluate_f2c_b4_v2_tier2_paired_delta_fc() -> None:
     null_records: list[dict[str, Any]] = []
     for s_idx in range(20):
         seed = 20263001 + s_idx
-        base = 0.50 + 0.005 * ((s_idx % 3) - 1)
+        base = 0.50 + 0.005 * ((s_idx % 3) - 1) + 1.0e-4 * (s_idx - 9.5)
+        delta = 0.002 * ((-1) ** s_idx) + 5.0e-5 * (s_idx - 9.5)
         null_records.append(
             {
                 "arm_id": f"prod_{seed}",
                 "seed": seed,
                 "treatment": "cole2_producer",
-                "final_producer_fraction": base + 0.002 * ((-1) ** s_idx),
+                "final_producer_fraction": base + delta,
                 "termination_reason_code": 0,
                 "negative_o2_excursions": 0,
                 "all_species_clip_to_flux_max": 1.0e-5,

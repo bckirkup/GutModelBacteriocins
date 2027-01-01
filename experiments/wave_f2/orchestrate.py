@@ -29,7 +29,11 @@ from wave_f2 import (
     TIER2_MIN_PAIRED_SEEDS,
     WAVE_F2_SUB_WAVES,
 )
-from wave_f2.configs import TUnitPatchInjection, load_post_wave_f1_t_unit_patch
+from wave_f2.configs import (
+    WAVE_F2_ALL_SUB_WAVES,
+    TUnitPatchInjection,
+    load_post_wave_f1_t_unit_patch,
+)
 from wave_f2.evaluators import (
     evaluate_f2a_patch_table,
     evaluate_f2b_spat_microscopy,
@@ -66,9 +70,9 @@ def _add_sub_wave_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--sub-waves",
         nargs="+",
-        choices=list(WAVE_F2_SUB_WAVES),
+        choices=list(WAVE_F2_ALL_SUB_WAVES),
         default=list(WAVE_F2_SUB_WAVES),
-        help="Subset of bounded Wave F2 sub-waves (<= 150 arms each).",
+        help="Subset of bounded Wave F2 base or extended sub-waves (<= 150 arms each).",
     )
 
 
