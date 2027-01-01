@@ -1,0 +1,18 @@
+{
+  "collection": "experiments/release_v2_1_3_d02a3492/canary_f2c_readout/CYCLE8_COLLECTION.json",
+  "created_at_utc": "2027-01-01T16:45:37Z",
+  "expected_arms": 40,
+  "failures": [],
+  "final_population": {
+    "max": 0,
+    "min": 0,
+    "zero_count": 0
+  },
+  "measured_instance_hours": 0.06561444444444445,
+  "passed": true,
+  "readout_valid_arms": 40,
+  "schema": "cycle8_canary_readout.v1",
+  "succeeded_arms": 40,
+  "termination_reason_codes": [],
+  "zero_final_population_arms": 0
+}

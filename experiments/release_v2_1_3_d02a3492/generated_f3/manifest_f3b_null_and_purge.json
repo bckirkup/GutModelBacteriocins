@@ -1,0 +1,3119 @@
+{
+  "arms": [
+    {
+      "arm_id": "human_longitudinal_null_r00",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "95443ba22fe7fb7e26c35d8109878e400c58ebba0e0dffa99400adfb5580e31f",
+      "host_preset": "human_mri_v2",
+      "index": 0,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830100,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r00.json",
+      "seed": 830100,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r01",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "e4e0bf9326ea8b8fdf27af51c00f3e931c9259c3162534c49d0618eb44beb483",
+      "host_preset": "human_mri_v2",
+      "index": 1,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830101,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r01.json",
+      "seed": 830101,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r02",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "c4a98d1d08bb08c88e5bf585c3bec2df88eabb68509423a62c2f650a1317deba",
+      "host_preset": "human_mri_v2",
+      "index": 2,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830102,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r02.json",
+      "seed": 830102,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r03",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "11f50f551bdd7db6e3d6b5251939d2bb311a6d8f8ad8402d536b82baf53b6202",
+      "host_preset": "human_mri_v2",
+      "index": 3,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830103,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r03.json",
+      "seed": 830103,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r04",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "6d872e4fab1bfc19c95de7190bacacf10486d51de14523cb4b7616bf0f74280b",
+      "host_preset": "human_mri_v2",
+      "index": 4,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830104,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r04.json",
+      "seed": 830104,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r05",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "b209fea219d4e50238e940622a84e8cb5aca5fb244f5a505819912387c79e57a",
+      "host_preset": "human_mri_v2",
+      "index": 5,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830105,
+        "replicate_index": 5
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r05.json",
+      "seed": 830105,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r06",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "b2abd397d5fa7029dc2370a908fabecebfc4f06271ea5c46e63f5386c6a5dbbd",
+      "host_preset": "human_mri_v2",
+      "index": 6,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830106,
+        "replicate_index": 6
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r06.json",
+      "seed": 830106,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r07",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "1cb91d724b457b57308ad3bb08501f0af3e60f51ca1bbfef1c42c9db6a8ee226",
+      "host_preset": "human_mri_v2",
+      "index": 7,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830107,
+        "replicate_index": 7
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r07.json",
+      "seed": 830107,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r08",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "f1d22fafdf91519f3ccffaa8fa9578e2be5c88a769e6f107645d6c3d5e471ab4",
+      "host_preset": "human_mri_v2",
+      "index": 8,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830108,
+        "replicate_index": 8
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r08.json",
+      "seed": 830108,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r09",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "7be2ce9b539b7163a421fc74a0c0c3eaf09a7fd6291faae8937bd023aab50ac7",
+      "host_preset": "human_mri_v2",
+      "index": 9,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830109,
+        "replicate_index": 9
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r09.json",
+      "seed": 830109,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r10",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "70d16259b9715d88fd9e9d66912f43082b4f3d9c368e0dcbaac9c57612b8ffea",
+      "host_preset": "human_mri_v2",
+      "index": 10,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830110,
+        "replicate_index": 10
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r10.json",
+      "seed": 830110,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r11",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "8f66ca13772e4c63519841e0ea1be713532f42ca5697eefe2146b1193e45d3e0",
+      "host_preset": "human_mri_v2",
+      "index": 11,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830111,
+        "replicate_index": 11
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r11.json",
+      "seed": 830111,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r12",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "2911c3b51c4b846931e4eca3fc8881d59ce654b941dba77b9b8cc16d053c0ecd",
+      "host_preset": "human_mri_v2",
+      "index": 12,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830112,
+        "replicate_index": 12
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r12.json",
+      "seed": 830112,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r13",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "818a9c4125f628537465ac8468278f5ea51a1878c0edfea95a1e6870e290c383",
+      "host_preset": "human_mri_v2",
+      "index": 13,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830113,
+        "replicate_index": 13
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r13.json",
+      "seed": 830113,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r14",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "cab91e194d67817ffeadd8e5c79747f817be9a77763b20657fa29ff15d56c08e",
+      "host_preset": "human_mri_v2",
+      "index": 14,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830114,
+        "replicate_index": 14
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r14.json",
+      "seed": 830114,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r15",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "9d7e311f0afdd21132bc9a9761c5fd783cf510a7bd13900289826dd1e81395b3",
+      "host_preset": "human_mri_v2",
+      "index": 15,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830115,
+        "replicate_index": 15
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r15.json",
+      "seed": 830115,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r16",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "331cba70f5b9901bfab4c38f1aece1fb45ea3262c98cbf9ab2eb4c3bf2f22d53",
+      "host_preset": "human_mri_v2",
+      "index": 16,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830116,
+        "replicate_index": 16
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r16.json",
+      "seed": 830116,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r17",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "9b035c0173ca011f732e51f0e90051d816fd6aa92c809db70c074710e445c612",
+      "host_preset": "human_mri_v2",
+      "index": 17,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830117,
+        "replicate_index": 17
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r17.json",
+      "seed": 830117,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r18",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "987ebb228c2b7b7956592b67f7c21f92e4557b7c7218e4a86b8d3faab8c4506d",
+      "host_preset": "human_mri_v2",
+      "index": 18,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830118,
+        "replicate_index": 18
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r18.json",
+      "seed": 830118,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_null_r19",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "bd93f479878ce096c96dd6cf38f724d0f9073ab3384267c0fa03e7171efb5d70",
+      "host_preset": "human_mri_v2",
+      "index": 19,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830119,
+        "replicate_index": 19
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/human_longitudinal_null_r19.json",
+      "seed": 830119,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r00",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "d4bc92317f97b11f412f04177a5817cde6dc0785a8a4f0d20b15a1d4768ea159",
+      "host_preset": "human_mri_v2",
+      "index": 20,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830200,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r00.json",
+      "seed": 830200,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r01",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "aac35b50f951b76b5103ab35eac3adb3d5b92e8cff40b30b6228e91d8df0ac4a",
+      "host_preset": "human_mri_v2",
+      "index": 21,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830201,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r01.json",
+      "seed": 830201,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r02",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "10134dbfd4cb9d832b60858524c2fad83344287fd559fceeddc2ba1b57909c9f",
+      "host_preset": "human_mri_v2",
+      "index": 22,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830202,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r02.json",
+      "seed": 830202,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r03",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "4dfe9f286b42d5d487998e4bebb3af7c5511218f9eee64ea63c12db76a3ec935",
+      "host_preset": "human_mri_v2",
+      "index": 23,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830203,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r03.json",
+      "seed": 830203,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r04",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "95501b823d36259840da5b9c0d18c589202d952f0ab0f9690c17680cd36ac654",
+      "host_preset": "human_mri_v2",
+      "index": 24,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830204,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r04.json",
+      "seed": 830204,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r05",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "2f17fc2f1a311c034d7b784af58022c042286676db488c7a64a92a8101a215ed",
+      "host_preset": "human_mri_v2",
+      "index": 25,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830205,
+        "replicate_index": 5
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r05.json",
+      "seed": 830205,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r06",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "b83f45c80a23ad7a03293dff0667f0506a1e413f923c5629023657f31a4d4bdb",
+      "host_preset": "human_mri_v2",
+      "index": 26,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830206,
+        "replicate_index": 6
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r06.json",
+      "seed": 830206,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r07",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "3542d9ad4ee36ee9d725303f4d65f80da7ff8a831f63bb39b6614f0233dbcf89",
+      "host_preset": "human_mri_v2",
+      "index": 27,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830207,
+        "replicate_index": 7
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r07.json",
+      "seed": 830207,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r08",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "8a0701009264d1e18cb022d3f938ad736b2183a112f84b4efc505d9efd0a5f59",
+      "host_preset": "human_mri_v2",
+      "index": 28,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830208,
+        "replicate_index": 8
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r08.json",
+      "seed": 830208,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_null_r09",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "a664fe9f658854021b2540bb8b21aeab56f98f8677c6b97a0233ba97d1bc1437",
+      "host_preset": "human_mri_v2",
+      "index": 29,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830209,
+        "replicate_index": 9
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/muc_strata_human_null_r09.json",
+      "seed": 830209,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r00",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "5a699b63f1204c8d60c71daf4995011567d32c819d5eec5e7c34d72422a1d372",
+      "host_preset": "porcine_consistent",
+      "index": 30,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830300,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r00.json",
+      "seed": 830300,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r01",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "c07bac0ca4b05f8950cd8f46c7fc075571f3a09560714cb67db90076dd72821d",
+      "host_preset": "porcine_consistent",
+      "index": 31,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830301,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r01.json",
+      "seed": 830301,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r02",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "d9139b4a6bdd772f9c5ae676977acdf83b53c5e8977e09c7c0ddaee7538e45ca",
+      "host_preset": "porcine_consistent",
+      "index": 32,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830302,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r02.json",
+      "seed": 830302,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r03",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "8c3bd25f405fc6872d5c3c470b8b285624a2cda102ec3fa2bac747b42a52f28b",
+      "host_preset": "porcine_consistent",
+      "index": 33,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830303,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r03.json",
+      "seed": 830303,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r04",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "4c1f56d4fa0cd2877f448ac95171b0e546adf5c9c95fdb8dfbdbaf688dc935a2",
+      "host_preset": "porcine_consistent",
+      "index": 34,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830304,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r04.json",
+      "seed": 830304,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r05",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "ca10513d797a0da7f2367f446d4ab8281df411beb03acc5ae872157b1a73260e",
+      "host_preset": "porcine_consistent",
+      "index": 35,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830305,
+        "replicate_index": 5
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r05.json",
+      "seed": 830305,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r06",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "81fa12b1fd37d5741e22cb059aeec585e33014ea3572f425f8869035ea0abd1d",
+      "host_preset": "porcine_consistent",
+      "index": 36,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830306,
+        "replicate_index": 6
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r06.json",
+      "seed": 830306,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r07",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "687fdbb5176baea176df1800d54071c4b292a3a456eb7559932f61c5fb7a30e3",
+      "host_preset": "porcine_consistent",
+      "index": 37,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830307,
+        "replicate_index": 7
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r07.json",
+      "seed": 830307,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r08",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "2c78b1b652af6209c3994f504cfb45574c3179c12e39f82d2f02bdfe510c3012",
+      "host_preset": "porcine_consistent",
+      "index": 38,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830308,
+        "replicate_index": 8
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r08.json",
+      "seed": 830308,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_null_r09",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "8e282327d7a600ae76037512cf0fba7e18c98c7abb671449048d3374e50ea23a",
+      "host_preset": "porcine_consistent",
+      "index": 39,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830309,
+        "replicate_index": 9
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/host_eco01_porcine_null_r09.json",
+      "seed": 830309,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r00",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "d6eabb7f6756f119f4991096854dbc2d90b43771a160f66ae639cf28fc2f734e",
+      "host_preset": "murine_conventional_spf",
+      "index": 40,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830500,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r00.json",
+      "seed": 830500,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r01",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "0787f1b6c5c2c3344bc4cfcc3721b243b36837588429b217a1905f7823485e78",
+      "host_preset": "murine_conventional_spf",
+      "index": 41,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830501,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r01.json",
+      "seed": 830501,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r02",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "2e4360a4b6eb77a1874d5c0572dc17e04acda8eb15cceb38a6f9488b7b6774a2",
+      "host_preset": "murine_conventional_spf",
+      "index": 42,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830502,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r02.json",
+      "seed": 830502,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r03",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "a1c27bf774bca2f2282708404f073dcf457b73df1bf4ceb45db6aa6673638bb9",
+      "host_preset": "murine_conventional_spf",
+      "index": 43,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830503,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r03.json",
+      "seed": 830503,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r04",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "faa383dfd2a927d2509354c8e9aac29f5267025bfd72c547e1d3162a19fa3723",
+      "host_preset": "murine_conventional_spf",
+      "index": 44,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830504,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r04.json",
+      "seed": 830504,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r05",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "9f019daf386db0f439913b3d4778111375aeabeaa9fd2e92600d73d2acc5ab2e",
+      "host_preset": "murine_conventional_spf",
+      "index": 45,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830505,
+        "replicate_index": 5
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r05.json",
+      "seed": 830505,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r06",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "352fa68bed7d963c4ee5212e8406bc24603a8ceb668a6fa3c884ce4d9f9a2aff",
+      "host_preset": "murine_conventional_spf",
+      "index": 46,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830506,
+        "replicate_index": 6
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r06.json",
+      "seed": 830506,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r07",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "bb94cb680a5762ee9414be13002e502df2f2cfadbe6bef57cb623488c095948d",
+      "host_preset": "murine_conventional_spf",
+      "index": 47,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830507,
+        "replicate_index": 7
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r07.json",
+      "seed": 830507,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r08",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "69dc861aa093533018d301890880811a35b1e5e130b3b96b199f5e0e82bffb1a",
+      "host_preset": "murine_conventional_spf",
+      "index": 48,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830508,
+        "replicate_index": 8
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r08.json",
+      "seed": 830508,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_null_r09",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "325b6d4e67dd15b6f0a43c9720d37321e1a757acca3e23029e95da7dc202cd5c",
+      "host_preset": "murine_conventional_spf",
+      "index": 49,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830509,
+        "replicate_index": 9
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/kin_col10_murine_spf_null_r09.json",
+      "seed": 830509,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r00",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "4e77e00a79ea80af127ff0753dabc5793ebf6d1c6b521decd627de30520939a9",
+      "host_preset": "human_mri_v2",
+      "index": 50,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830700,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r00.json",
+      "seed": 830700,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r01",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "01d0392d1a6e7c65181f7c5cada01a2d6bcace96e9855f52bba5c6cc67aa96a0",
+      "host_preset": "human_mri_v2",
+      "index": 51,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830701,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r01.json",
+      "seed": 830701,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r02",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "04803df5b6a7208ec5ee459ae3d7e84a9e01581f6c511e30d69f74541fd4307f",
+      "host_preset": "human_mri_v2",
+      "index": 52,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830702,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r02.json",
+      "seed": 830702,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r03",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "901282dd7812da0f8b895b7451249b946936ef7f641b7d259aaec939f4b438f4",
+      "host_preset": "human_mri_v2",
+      "index": 53,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830703,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r03.json",
+      "seed": 830703,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r04",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "4d09a7f9e51cc1d1c8bcf1f6fb925bd4105bc9e20ad40b4ab2fb3cb8c27246d3",
+      "host_preset": "human_mri_v2",
+      "index": 54,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830704,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r04.json",
+      "seed": 830704,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r05",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "09900e7748a7e7e082dd4b64213c28c1ca7cb58dfca249a8b0fd07762b9795e6",
+      "host_preset": "human_mri_v2",
+      "index": 55,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830705,
+        "replicate_index": 5
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r05.json",
+      "seed": 830705,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r06",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "17c48bf5226b2c75a7b04eed75b69de741c703a0c2072760fa7aa312bfd21a9b",
+      "host_preset": "human_mri_v2",
+      "index": 56,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830706,
+        "replicate_index": 6
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r06.json",
+      "seed": 830706,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r07",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "28a36d6c1e523190862b557999c030734b95af367d2d1c94616793d8173a055d",
+      "host_preset": "human_mri_v2",
+      "index": 57,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830707,
+        "replicate_index": 7
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r07.json",
+      "seed": 830707,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r08",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "8b60bcf391b9f7305597179ba5bba4e9162f4b0826341f0affb7ac7cda926434",
+      "host_preset": "human_mri_v2",
+      "index": 58,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830708,
+        "replicate_index": 8
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r08.json",
+      "seed": 830708,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_null_r09",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "54f1bcb2f363e8580a1e67a35293431e5a2e94741ae4c95d2a36ba0199491c98",
+      "host_preset": "human_mri_v2",
+      "index": 59,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830709,
+        "replicate_index": 9
+      },
+      "model_variant": "demographic_null",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3b_null_and_purge/train_diag_long07_null_r09.json",
+      "seed": 830709,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_null_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "4ccd8af43db19beacdfa5a5fcc0a6316357a18039187a5bfa3ccc97ccb939b84",
+      "host_preset": "carnivore_fast",
+      "index": 60,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830400,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_carnivore_fast_null_r00.json",
+      "seed": 830400,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_null_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "4b501804199f5b8f829168788f743b842fd9cf9b849f64f0ab17416031a1a254",
+      "host_preset": "carnivore_fast",
+      "index": 61,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830401,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_carnivore_fast_null_r01.json",
+      "seed": 830401,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_null_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "40c56df39b99abe9f849e97b566d7ca48a1b7da932c924126b6e2538c508be8c",
+      "host_preset": "carnivore_fast",
+      "index": 62,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830402,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_carnivore_fast_null_r02.json",
+      "seed": 830402,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_null_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "1b6b75a9f3fc458223a2d9209365898b45f3ca9a6de29149722b4ea8b4ca7f90",
+      "host_preset": "carnivore_fast",
+      "index": 63,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830403,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_carnivore_fast_null_r03.json",
+      "seed": 830403,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_null_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "5dd53a995bae418a9c2b8ed0480705579bb1b907ff5fd0fa630d6fb423eaa71a",
+      "host_preset": "carnivore_fast",
+      "index": 64,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830404,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_carnivore_fast_null_r04.json",
+      "seed": 830404,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_null_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "09fa6a23146b3060e1083973f8b92b24ee743077ee703d8feb74ddd474840997",
+      "host_preset": "murine_consistent",
+      "index": 65,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830410,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_murine_consistent_null_r00.json",
+      "seed": 830410,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_null_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "a05a75d0c2fb1b27cfd317a2328934bc4bcb34ba6dfd078dffacf85e57005765",
+      "host_preset": "murine_consistent",
+      "index": 66,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830411,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_murine_consistent_null_r01.json",
+      "seed": 830411,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_null_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "021e8c2822ddee99bc4c619a54950b7988d547037a1011e7d119ef56ffd26ca0",
+      "host_preset": "murine_consistent",
+      "index": 67,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830412,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_murine_consistent_null_r02.json",
+      "seed": 830412,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_null_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "f7cb1e7f1cba1ba8f5a43b9a01294c0fbf57e36816d8c7ffbc7518abb1b32098",
+      "host_preset": "murine_consistent",
+      "index": 68,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830413,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_murine_consistent_null_r03.json",
+      "seed": 830413,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_null_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "fcb476d9335a35b44c0c30f1ed88b08a9fcacda1d9ef82c227e4108def4b7b9a",
+      "host_preset": "murine_consistent",
+      "index": 69,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830414,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_murine_consistent_null_r04.json",
+      "seed": 830414,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_null_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "502fa0b0b71179aac57651beb1555c93b0f021e2c72e3311101edf9a1c948819",
+      "host_preset": "rat_consistent",
+      "index": 70,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830420,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_rat_consistent_null_r00.json",
+      "seed": 830420,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_null_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "2ea82384bee95d010cf0ac19327be02c8cf7be6914e4d24a75db5bc14cbeb47e",
+      "host_preset": "rat_consistent",
+      "index": 71,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830421,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_rat_consistent_null_r01.json",
+      "seed": 830421,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_null_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "83b4ab8329273eae65d697f080422285a74bc16ea9872aa4334ea3fd28916d41",
+      "host_preset": "rat_consistent",
+      "index": 72,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830422,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_rat_consistent_null_r02.json",
+      "seed": 830422,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_null_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "a1bfb528fbc606965cfbfa69a773091e8e5611362d3f6b69259fdf182e54d5d3",
+      "host_preset": "rat_consistent",
+      "index": 73,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830423,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_rat_consistent_null_r03.json",
+      "seed": 830423,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_null_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "a09396b6dd48ce405424d4d9c1f3c00fd2243dcf5e406f353294eb2414feeb47",
+      "host_preset": "rat_consistent",
+      "index": 74,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830424,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_rat_consistent_null_r04.json",
+      "seed": 830424,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_null_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "f87f5b05588d026cb37ccbeb27510bc95dedb3049ec2932af31fe9556fca28b0",
+      "host_preset": "porcine_consistent",
+      "index": 75,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830430,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_porcine_consistent_null_r00.json",
+      "seed": 830430,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_null_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "0c358da86181ae7df2237378323e198f9323f3278c60c46fd11a8164e81e754d",
+      "host_preset": "porcine_consistent",
+      "index": 76,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830431,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_porcine_consistent_null_r01.json",
+      "seed": 830431,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_null_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "44008938f6a490d474b92c654f75551efe06a2d926ab214f91b4fbb3c58ea0a7",
+      "host_preset": "porcine_consistent",
+      "index": 77,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830432,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_porcine_consistent_null_r02.json",
+      "seed": 830432,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_null_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "1684fff5d8efe89b7b36883db28f1ea2a888584936b3cafc46ab4a041d13f7dc",
+      "host_preset": "porcine_consistent",
+      "index": 78,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830433,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_porcine_consistent_null_r03.json",
+      "seed": 830433,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_null_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "01ceda4c0ba12fff8869eee3da082689a04e2c1303703806ebbb84503ef5db90",
+      "host_preset": "porcine_consistent",
+      "index": 79,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830434,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_porcine_consistent_null_r04.json",
+      "seed": 830434,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_null_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "1c82e5d8fc2e8a3a1fcd33d20d6a32ac3f64e72a7ea29864cc87000759c05acb",
+      "host_preset": "human_mri_v2",
+      "index": 80,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830440,
+        "replicate_index": 0
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_human_mri_v2_null_r00.json",
+      "seed": 830440,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_null_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "9ebc0521475f3c83c2d0101bc722cb5f2c38d43cb9a55add54d0a63a94b7ec43",
+      "host_preset": "human_mri_v2",
+      "index": 81,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830441,
+        "replicate_index": 1
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_human_mri_v2_null_r01.json",
+      "seed": 830441,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_null_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "d0700914534e1581ff044c89de18f7bc6e20e9505addcf0104b19fbd63feb3bb",
+      "host_preset": "human_mri_v2",
+      "index": 82,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830442,
+        "replicate_index": 2
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_human_mri_v2_null_r02.json",
+      "seed": 830442,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_null_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "d13c80aa6c8ba394192ed414d381f031f52b02882d4674190c2546b381de4e95",
+      "host_preset": "human_mri_v2",
+      "index": 83,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830443,
+        "replicate_index": 3
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_human_mri_v2_null_r03.json",
+      "seed": 830443,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_null_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "b5a486e1472f7581bdbc0f089b008262c7d62eedff1a7be533da74019ec1ef1e",
+      "host_preset": "human_mri_v2",
+      "index": 84,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830444,
+        "replicate_index": 4
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/tr12_human_mri_v2_null_r04.json",
+      "seed": 830444,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "col07_c00_null",
+      "benchmark_id": "COL-07",
+      "config_sha256": "d217bec96b4c1bddad65ae64831c70071211e92a46adc64b694c8bd387c1ae2b",
+      "host_preset": "murine_strep_spf",
+      "index": 85,
+      "metadata": {
+        "cage_id": 0,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830600,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/col07_c00_null.json",
+      "seed": 830600,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c01_null",
+      "benchmark_id": "COL-07",
+      "config_sha256": "6c2ccaa7715577992130af06c82bc0054e699a481c16ec2340f4624d900c01a5",
+      "host_preset": "murine_strep_spf",
+      "index": 86,
+      "metadata": {
+        "cage_id": 1,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830610,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/col07_c01_null.json",
+      "seed": 830610,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c02_null",
+      "benchmark_id": "COL-07",
+      "config_sha256": "aeecf3467a217aca80819ac59b2e668f2e7805533439269b0f846664139801ac",
+      "host_preset": "murine_strep_spf",
+      "index": 87,
+      "metadata": {
+        "cage_id": 2,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830620,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/col07_c02_null.json",
+      "seed": 830620,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c03_null",
+      "benchmark_id": "COL-07",
+      "config_sha256": "f9b609a2db2d589473b70af84f365b4773eee2fbac6f4c890357ddbfc5c6cc63",
+      "host_preset": "murine_strep_spf",
+      "index": 88,
+      "metadata": {
+        "cage_id": 3,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830630,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/col07_c03_null.json",
+      "seed": 830630,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c04_null",
+      "benchmark_id": "COL-07",
+      "config_sha256": "c0c6bf37a1e9ad149fee2baca905bf109c01126d375c94927d0cc55bbe42b1af",
+      "host_preset": "murine_strep_spf",
+      "index": 89,
+      "metadata": {
+        "cage_id": 4,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830640,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/col07_c04_null.json",
+      "seed": 830640,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c05_null",
+      "benchmark_id": "COL-07",
+      "config_sha256": "149083fb15917e95f89c46fa56ab610ae5f0c59e079b561d02ca056a54852d1f",
+      "host_preset": "murine_strep_spf",
+      "index": 90,
+      "metadata": {
+        "cage_id": 5,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830650,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "demographic_null",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/col07_c05_null.json",
+      "seed": 830650,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r00",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "af7afa33c742d2204901251b005d12df564e7fc743e3c2e6cbb71ea5b5e1cd36",
+      "host_preset": "human_mri_v2",
+      "index": 91,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830800,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 0
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r00.json",
+      "seed": 830800,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r01",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "13a7576aebb99a6ef35add1f8d51121c8961184d8983e98f6da5427f0f4a99d1",
+      "host_preset": "human_mri_v2",
+      "index": 92,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830801,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 1
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r01.json",
+      "seed": 830801,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r02",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "d131dd7cd69f582f95c64baff92547816024ecca413cff11b9d17755f0f09ee0",
+      "host_preset": "human_mri_v2",
+      "index": 93,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830802,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 2
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r02.json",
+      "seed": 830802,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r03",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "4ba8e7ac06a91af7e38c319ef62a664dd4eaa70d60da9c1275cd2af980dd0ef8",
+      "host_preset": "human_mri_v2",
+      "index": 94,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830803,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 3
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r03.json",
+      "seed": 830803,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r04",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "d0eab2edc64e15303ebd79ba8cace213dbdb9931d5b0a7199fb835992ee3c0ce",
+      "host_preset": "human_mri_v2",
+      "index": 95,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830804,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 4
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r04.json",
+      "seed": 830804,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r05",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "a42439129dfbcfeecead5263a61cf2df430024921abca2bd556cfc2754f7182f",
+      "host_preset": "human_mri_v2",
+      "index": 96,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830805,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 5
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r05.json",
+      "seed": 830805,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r06",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "a565fdefb7cadaf86c7c9f3d9e35dc8e1e36ba31e0153997ce0d68d03569ffb3",
+      "host_preset": "human_mri_v2",
+      "index": 97,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830806,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 6
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r06.json",
+      "seed": 830806,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r07",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "bb69ea1ecd65da9cc09e16f7ea473f2b355f253913117a2c963f3044e7107a79",
+      "host_preset": "human_mri_v2",
+      "index": 98,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830807,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 7
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r07.json",
+      "seed": 830807,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r08",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "0cb0699c015a9fb5d832d7c238e65cf6c48ebc0e0cdb972583370cf53f2aa149",
+      "host_preset": "human_mri_v2",
+      "index": 99,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830808,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 8
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r08.json",
+      "seed": 830808,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r09",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "c6cb7e6827d2802dfa5cea51ba7d6f67fedca1f05eba09d118a0303bd6f9c223",
+      "host_preset": "human_mri_v2",
+      "index": 100,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830809,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 9
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r09.json",
+      "seed": 830809,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r10",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "9af6f16fc300a41373d6c3dcf7c971f391e6daa439267a28329fd90688180a54",
+      "host_preset": "human_mri_v2",
+      "index": 101,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830810,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 10
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r10.json",
+      "seed": 830810,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r11",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "f6da53025a9e4329b59d417037fcd8b71b801333fbd0878c0e69b19517d82d88",
+      "host_preset": "human_mri_v2",
+      "index": 102,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830811,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 11
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r11.json",
+      "seed": 830811,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r12",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "70e7c87f875e702b2878a8c537fd1bd4d7262109c4504d5f543098ce53ef98e0",
+      "host_preset": "human_mri_v2",
+      "index": 103,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830812,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 12
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r12.json",
+      "seed": 830812,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r13",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "14d69dbf9e3ed453c4927a355dfaebb83f63f4c7a75e7ece9341721e704c6a70",
+      "host_preset": "human_mri_v2",
+      "index": 104,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830813,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 13
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r13.json",
+      "seed": 830813,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r14",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "627aeda21a96b3de82a658c7215a4b94bbd57514a0cac0fd147af87ce1958560",
+      "host_preset": "human_mri_v2",
+      "index": 105,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830814,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 14
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r14.json",
+      "seed": 830814,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r15",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "9b8db2e33e2a4831711e4a430f117269e181d87311921f2cc3252dc3ef1ba222",
+      "host_preset": "human_mri_v2",
+      "index": 106,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830815,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 15
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r15.json",
+      "seed": 830815,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r16",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "08f27e009355c0cceace1e4dfeebe9c6b77adc096ac149ae5bddb76e1e406b3e",
+      "host_preset": "human_mri_v2",
+      "index": 107,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830816,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 16
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r16.json",
+      "seed": 830816,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r17",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "f623927150d26581134901f24150b236170c71d96c9e55a0c4ba7c5ffefc4bb1",
+      "host_preset": "human_mri_v2",
+      "index": 108,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830817,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 17
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r17.json",
+      "seed": 830817,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r18",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "8dcb33be86d4747013484297ccca6e8e8bb5689e0cfc954d78e1d597bfd5f006",
+      "host_preset": "human_mri_v2",
+      "index": 109,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830818,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 18
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r18.json",
+      "seed": 830818,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_lumen_only_r19",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "3144530f9ac2a7ad51f30ee68fbc530c736204e7b4f53890f9f541a272755a66",
+      "host_preset": "human_mri_v2",
+      "index": 110,
+      "metadata": {
+        "f_ecoli_post_purge": -1.0,
+        "paired_seed": 830819,
+        "protocol_index": 0,
+        "purge_protocol": "lumen_only",
+        "replicate_index": 19
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_lumen_only_r19.json",
+      "seed": 830819,
+      "target_ids": [
+        "PurgeProtocol"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r00",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "71c8378d129e99d61ce251254d451ed89c1e559695d02c5f4ab84cf84eea92df",
+      "host_preset": "human_mri_v2",
+      "index": 111,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830800,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 0
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r00.json",
+      "seed": 830800,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r01",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "eba6327cb4beec795284f7c1e677e866440b0dbf2bc920f65ca8aa33cc93a362",
+      "host_preset": "human_mri_v2",
+      "index": 112,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830801,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 1
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r01.json",
+      "seed": 830801,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r02",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "97c0d53ecdfeae18f42ed8031aa57a3676ef306cfda6051a75933cf62ec739f3",
+      "host_preset": "human_mri_v2",
+      "index": 113,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830802,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 2
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r02.json",
+      "seed": 830802,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r03",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "332a544998c3337040dd034b84b4ca0f669261e4dac3383ae89b6eec41d1cdd3",
+      "host_preset": "human_mri_v2",
+      "index": 114,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830803,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 3
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r03.json",
+      "seed": 830803,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r04",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "fac43c9008bf6e23f4445dc40c43d839d3b2d0262cba30a196a37f40e4346af0",
+      "host_preset": "human_mri_v2",
+      "index": 115,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830804,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 4
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r04.json",
+      "seed": 830804,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r05",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "eeae835db6306454dd9d520f61f0d25736d02b3458f4bf01fad5409d040078c8",
+      "host_preset": "human_mri_v2",
+      "index": 116,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830805,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 5
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r05.json",
+      "seed": 830805,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r06",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "5c8867e4ecfac1caadc85b806c65a754a64069485bc07e70407789624032b1e2",
+      "host_preset": "human_mri_v2",
+      "index": 117,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830806,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 6
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r06.json",
+      "seed": 830806,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r07",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "7004a24b644f23feaf1be0cdd831672879630c051a9fb8dad19cc6f4c617da31",
+      "host_preset": "human_mri_v2",
+      "index": 118,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830807,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 7
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r07.json",
+      "seed": 830807,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r08",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "dd36791972a108e0fca25768e7ce42698ef250ac6258ea55ff65f5d514fa494d",
+      "host_preset": "human_mri_v2",
+      "index": 119,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830808,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 8
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r08.json",
+      "seed": 830808,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r09",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "52ccd7612b864d34ac9b12a3d99a3da6dea26e8d34704d8a12e2c25a1bc312db",
+      "host_preset": "human_mri_v2",
+      "index": 120,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830809,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 9
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r09.json",
+      "seed": 830809,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r10",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "5b1edd3dbdb8b8dd4f2eed34be8696ff39b098fb01082e1b2dfae39c482daf98",
+      "host_preset": "human_mri_v2",
+      "index": 121,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830810,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 10
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r10.json",
+      "seed": 830810,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r11",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "a923df3ae4651164b7b2aeda696c3033e3c3acc9513ee87cdb192f95676785de",
+      "host_preset": "human_mri_v2",
+      "index": 122,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830811,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 11
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r11.json",
+      "seed": 830811,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r12",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "47ca09e650290a37a813a4c7435fc9fc31c221c4dc373b4cd904e023bd4e0c43",
+      "host_preset": "human_mri_v2",
+      "index": 123,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830812,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 12
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r12.json",
+      "seed": 830812,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r13",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "097a62623d08662236d752bca72af9daa4af784ef50e521b99e160ac4952762a",
+      "host_preset": "human_mri_v2",
+      "index": 124,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830813,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 13
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r13.json",
+      "seed": 830813,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r14",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "ffeb001cd026506c9ac5e20e78ab5278d61fdaf825867700472686e864c9828d",
+      "host_preset": "human_mri_v2",
+      "index": 125,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830814,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 14
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r14.json",
+      "seed": 830814,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r15",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "3f33878112bfd80921e48a709174b29c4242357cf4e6e22a399233b714631844",
+      "host_preset": "human_mri_v2",
+      "index": 126,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830815,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 15
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r15.json",
+      "seed": 830815,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r16",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "7627a544e8072cfe9e3acb49c9e17a8543eae5835fbc8e2ab9d3b9301ca6879f",
+      "host_preset": "human_mri_v2",
+      "index": 127,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830816,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 16
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r16.json",
+      "seed": 830816,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r17",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "96df2ccfea98cfe1de4cdb1660b1e9343ca72cfe187f93e53dfe7d3ca78c09c8",
+      "host_preset": "human_mri_v2",
+      "index": 128,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830817,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 17
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r17.json",
+      "seed": 830817,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r18",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "2e0af07112fff4318e1c62248a2320b686e6bb8eb18bd9a974949d228228d8da",
+      "host_preset": "human_mri_v2",
+      "index": 129,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830818,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 18
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r18.json",
+      "seed": 830818,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_coordinated_mucosal_flush_r19",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "4eb1346d4292a9a7f42753ad46e3be8de8db40df644829bf280312160719c364",
+      "host_preset": "human_mri_v2",
+      "index": 130,
+      "metadata": {
+        "f_ecoli_post_purge": 0.02,
+        "paired_seed": 830819,
+        "protocol_index": 1,
+        "purge_protocol": "coordinated_mucosal_flush",
+        "replicate_index": 19
+      },
+      "model_variant": "purge_protocol",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_null_and_purge/purge_coordinated_mucosal_flush_r19.json",
+      "seed": 830819,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    }
+  ],
+  "benchmark_arm_counts": {
+    "COL-07": 6,
+    "HOST-ECO-01": 10,
+    "KIN-COL-10": 10,
+    "LONG-01": 20,
+    "LONG-07": 10,
+    "MUC-16S-05": 10,
+    "PurgeProtocol": 40,
+    "TR-12": 25
+  },
+  "benchmark_partition_manifest": {
+    "COL-07": {
+      "cohousing_coupling_implemented": true,
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_strep_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_ecology",
+      "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
+      "source_depth": "Abstract-Only (Paywalled)"
+    },
+    "F3D-LYSOGEN": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2+murine_strep_spf",
+      "partition": "lysogen_hazard_campaign",
+      "pillar": "pillar4_prophage_biocontainment",
+      "reference": "Wave F4b human & Wave F4a murine prophage hazard handoffs + PRO-04 (Hu et al. 2023, DOI:10.1038/s41522-023-00445-w)",
+      "source_depth": "Full-Text"
+    },
+    "HOST-ECO-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "porcine_consistent",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_host_ecology",
+      "reference": "Abraham, Gordon et al. 2012 AEM (DOI:10.1128/aem.01688-12)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-09": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Majeed, Gillor, Kerr & Riley 2010 ISME J (DOI:10.1038/ismej.2010.90)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-10": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Gordon, Riley & Pinou 1998 Microbiology (DOI:10.1099/00221287-144-8-2233)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "KIN-COL-11": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Bosak et al. 2018 Sci Rep (DOI:10.1038/s41598-018-30729-7)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Gordon et al. 2015 Environ Microbiol Rep (DOI:10.1111/1758-2229.12300)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Dixit et al. 2018 Environ Microbiol (DOI:10.1111/1462-2920.14028)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-04": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Garud et al. 2019 PLoS Biol (DOI:10.1371/journal.pbio.3000102)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-06": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Hildebrand et al. 2021 Cell Host Microbe (DOI:10.1016/j.chom.2021.05.008)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-07": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Wolff, Shoemaker & Garud 2023 mBio (DOI:10.1128/mbio.02502-22)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-08": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Chen & Garud 2022 Genome Research (DOI:10.1101/gr.276306.121)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Whole-microbiome mucosal 16S Enterobacteriaceae relative abundance (%)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-05": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Yilmaz et al. 2026 (DOI:10.1080/19490976.2026.2635866)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Biopsy qPCR 16S operon copies/mg mucosal E. coli",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-03": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Regional biopsy qPCR proximal-distal mucosal E. coli copies/mg",
+      "source_depth": "Full-Text"
+    },
+    "PurgeProtocol": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_perturbation",
+      "reference": "PR-B2 / C1-05 lumen_only vs coordinated_mucosal_flush recovery + mechanical_only negative control (MUC-16S-05)",
+      "source_depth": "Full-Text"
+    },
+    "TR-12": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "5_host_comparative_suite",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_transit_turnover",
+      "reference": "Barnes, Sidhu & Gordon 2007 Microbiology (DOI:10.1099/mic.2007/007120-0)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    }
+  },
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "secondary_amplification_modeled_layer3": false,
+    "transduction_modeled": false
+  },
+  "calibration_provenance": {
+    "dry_run_fixture": false,
+    "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+    "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+    "f4a_murine_h_1pM_per_s": 2.1662164510794354e-06,
+    "f4a_murine_h_1uM_per_s": 1.9999999999991253e-06,
+    "f4a_recalibration_status": "CALIBRATED_POST_WAVE_F4A_MURINE",
+    "patch_knot_rel_se": {
+      "k_micro_per_mm2": 0.008724367789921701,
+      "mu_gross_per_s": 0.004158203936010866,
+      "shed_rate_per_s": 0.0
+    },
+    "patch_table_v2_format_version": 4,
+    "patch_table_v2_path": "/home/ubuntu/repos/GutModelBacteriocins/data/patch_table_v2_locked.json",
+    "patch_table_v2_selftest": false,
+    "patch_table_v2_sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "patch_table_v2_validation_passed": true,
+    "production_status": "CALIBRATED_POST_WAVE_F1_AND_F4",
+    "prophage_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+    "prophage_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac",
+    "prophage_biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "secondary_amplification_modeled_layer3": false,
+      "transduction_modeled": false
+    },
+    "prophage_hazard_components": {
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "h_nuclease_1pM_bootstrap_ci95": {
+        "alpha": 0.05,
+        "ci_high": 7.395045151069871e-08,
+        "ci_low": 5.2319301467518174e-08,
+        "estimate": 6.330470032686595e-08,
+        "method": "bootstrap_pooled_ratio",
+        "n": 20
+      },
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_ros_per_s": 0.0,
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "prophage_hazard_consumption": {
+      "b12_shielded_h_nuclease_1uM_per_s_directly_tested_in_f3d": true,
+      "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed_in_f3a_f3c": true,
+      "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
+      "engine_status_serialization": "CALIBRATED_POST_WAVE_F4",
+      "f3c_non_lysogenic_dead_knob_stripped": true,
+      "f3d_lysogen_campaign_active": true,
+      "h_nuclease_1pM_per_s_retained_as_provenance": true,
+      "layer3_scalar_per_s": "h_total_1pM_per_s",
+      "reason": "Layer-3 exposes one concentration-independent first-order induction hazard; F3a-F3c retain h_total_1pM_per_s provenance on non-lysogenic strains with the vacuous F3c dead knob stripped, while F3d activates is_lysogen=true across host-matched F4b/F4a shielded, unshielded, PRO-04, and CI95 cells"
+    },
+    "prophage_inducible_hazard_per_s": 1.8330470032685602e-07,
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
+    "raw_spatial_hetero_ci95_high_ratio": 1.4727940820718168,
+    "raw_spatial_hetero_ci95_low_ratio": 1.0821814680112778,
+    "raw_spatial_hetero_overlap_ratio": 1.393456305802311,
+    "spatial_hetero_ci95_high": 0.42,
+    "spatial_hetero_ci95_low": 0.25,
+    "spatial_hetero_overlap": 0.33,
+    "spatial_hetero_overlap_source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "t_unit_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "t_unit_artifact_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "campaign": "cycle8_wave_f3_integrated_layer3",
+  "compute": {
+    "estimated_cpu_hours": 10.968,
+    "instance_type": "c6i.large",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.1.3-d02a3492"
+    ],
+    "digest": "sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "launch_blockers": [],
+  "max_arms_per_sub_wave": 150,
+  "partition_arm_counts": {
+    "held_out_frozen_validation": 121,
+    "train_calibration_fit": 10
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "ready_for_launch": true,
+  "schema_version": "wave_f3_batch_manifest.v1",
+  "sub_wave": "F3b_null_and_purge",
+  "total_arms": 131,
+  "train_benchmarks_excluded_from_heldout": [
+    "LONG-07",
+    "LONG-04",
+    "LONG-06"
+  ],
+  "upstream_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa"
+}

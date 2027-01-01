@@ -1,0 +1,171 @@
+{
+  "schema": "release_v2_1_3_campaign_gate_ledger.v1",
+  "created_at_utc": "2027-01-01T16:50:00Z",
+  "campaign_release": "release-v2.1.3-d02a3492",
+  "execution_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa",
+  "decision": "NO_GO_CANARY_PAIRWISE_UNIQUENESS_FAILED",
+  "remaining_738_arms_submitted": false,
+  "repair_or_resubmit_of_same_configs_would_not_help": true,
+  "release_image": {
+    "canonical_jobdef_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "job_definition": {
+      "name": "gutibm-release-cpu-d02a3492",
+      "revision": 1,
+      "arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-d02a3492:1",
+      "timeout_seconds": 21600
+    },
+    "binary_sha256": "1ad3007188e8fb64e74ddb24ac617cf594d1543f290d651c69c0deee3a3868ef",
+    "entry_sh_sha256": "c801d2c954c908603d6ac83ab67d7f8370f65bd19b825afa41a9b70486b64380"
+  },
+  "patch_table_v2": {
+    "local_path": "data/patch_table_v2_locked.json",
+    "s3_uri": "s3://gutibm-inputs-994254241749/release-v2.1.3-d02a3492/patch_table_v2_locked.json",
+    "sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "repo_s3_byte_parity": true
+  },
+  "canary": {
+    "sub_wave": "F2c_b4_v2_paired",
+    "arms": 40,
+    "batch_parent_job_id": "fe5ce82f-b193-47ee-8523-ea8d36b12f13",
+    "receipt_parity": "40/40 valid gutibm_completion_receipt.v1",
+    "collection_complete": true,
+    "readout_valid_arms": 40,
+    "recovery_candidates": 0,
+    "measured_instance_hours": 0.06561444444444445
+  },
+  "pairwise_uniqueness": {
+    "checks": {
+      "delta_f_c": {
+        "collisions": [
+          {
+            "abs_diff": 2.7755575615628914e-17,
+            "seed_a": 20263009,
+            "seed_b": 20263016,
+            "value_a": 0.0013329727351892862,
+            "value_b": 0.001332972735189314
+          }
+        ],
+        "label": "f2c:delta_f_c",
+        "min_pairwise_abs_diff": 2.7755575615628914e-17,
+        "n_collisions": 1,
+        "n_seeds": 20,
+        "passed": false,
+        "tol": 1e-12
+      },
+      "f_c_kill_null": {
+        "collisions": [
+          {
+            "abs_diff": 5.551115123125783e-17,
+            "seed_a": 20263009,
+            "seed_b": 20263016,
+            "value_a": 0.17221624923803122,
+            "value_b": 0.17221624923803128
+          }
+        ],
+        "label": "f2c:f_c_kill_null",
+        "min_pairwise_abs_diff": 5.551115123125783e-17,
+        "n_collisions": 1,
+        "n_seeds": 20,
+        "passed": false,
+        "tol": 1e-12
+      },
+      "f_c_producer": {
+        "collisions": [
+          {
+            "abs_diff": 8.326672684688674e-17,
+            "seed_a": 20263009,
+            "seed_b": 20263016,
+            "value_a": 0.1735492219732205,
+            "value_b": 0.1735492219732206
+          }
+        ],
+        "label": "f2c:f_c_producer",
+        "min_pairwise_abs_diff": 8.326672684688674e-17,
+        "n_collisions": 1,
+        "n_seeds": 20,
+        "passed": false,
+        "tol": 1e-12
+      }
+    },
+    "passed": false,
+    "tol": 1e-12
+  },
+  "f2c_effect_size_summary": {
+    "n_paired_seeds": 20,
+    "delta_f_c_mean": 0.0012922360319988057,
+    "delta_f_c_median": 0.0013401637883079104,
+    "student_t_p_two_sided": 1.4997102394828017e-15,
+    "tost_equivalent": true
+  },
+  "collision_evidence": {
+    "records": [
+      {
+        "seed": 20263009,
+        "treatment": "cole2_producer",
+        "array_index": 16,
+        "batch_job_id": "fe5ce82f-b193-47ee-8523-ea8d36b12f13:16",
+        "source_s3_uri": "s3://gutibm-outputs-994254241749/wavef2/d02a3492/release-v2.1.3-d02a3492/f2c_b4_v2_paired/outputs/16/output.layer2/attempt_1/f2c_b4v2_cole2_producer_seed20263009_ts.csv",
+        "sha256": "24e0331cb8e5a9d7fe83e4a006f92579fb39b0c0678f369819317ccbbc807773",
+        "preserved_file": "experiments/release_v2_1_3_d02a3492/canary_collision_evidence/cole2_producer_seed20263009_ts.csv"
+      },
+      {
+        "seed": 20263009,
+        "treatment": "kill_null",
+        "array_index": 17,
+        "batch_job_id": "fe5ce82f-b193-47ee-8523-ea8d36b12f13:17",
+        "source_s3_uri": "s3://gutibm-outputs-994254241749/wavef2/d02a3492/release-v2.1.3-d02a3492/f2c_b4_v2_paired/outputs/17/output.layer2/attempt_1/f2c_b4v2_kill_null_seed20263009_ts.csv",
+        "sha256": "e63f250af063bf3f082df7c3e04e3a7df090837ed0c0d0266b36908e0a980e33",
+        "preserved_file": "experiments/release_v2_1_3_d02a3492/canary_collision_evidence/kill_null_seed20263009_ts.csv"
+      },
+      {
+        "seed": 20263016,
+        "treatment": "cole2_producer",
+        "array_index": 30,
+        "batch_job_id": "fe5ce82f-b193-47ee-8523-ea8d36b12f13:30",
+        "source_s3_uri": "s3://gutibm-outputs-994254241749/wavef2/d02a3492/release-v2.1.3-d02a3492/f2c_b4_v2_paired/outputs/30/output.layer2/attempt_1/f2c_b4v2_cole2_producer_seed20263016_ts.csv",
+        "sha256": "24e0331cb8e5a9d7fe83e4a006f92579fb39b0c0678f369819317ccbbc807773",
+        "preserved_file": "experiments/release_v2_1_3_d02a3492/canary_collision_evidence/cole2_producer_seed20263016_ts.csv"
+      },
+      {
+        "seed": 20263016,
+        "treatment": "kill_null",
+        "array_index": 31,
+        "batch_job_id": "fe5ce82f-b193-47ee-8523-ea8d36b12f13:31",
+        "source_s3_uri": "s3://gutibm-outputs-994254241749/wavef2/d02a3492/release-v2.1.3-d02a3492/f2c_b4_v2_paired/outputs/31/output.layer2/attempt_1/f2c_b4v2_kill_null_seed20263016_ts.csv",
+        "sha256": "e63f250af063bf3f082df7c3e04e3a7df090837ed0c0d0266b36908e0a980e33",
+        "preserved_file": "experiments/release_v2_1_3_d02a3492/canary_collision_evidence/kill_null_seed20263016_ts.csv"
+      }
+    ],
+    "pairwise_file_equality": [
+      {
+        "treatment": "cole2_producer",
+        "timeseries_sha256_equal": true,
+        "sha256": "24e0331cb8e5a9d7fe83e4a006f92579fb39b0c0678f369819317ccbbc807773"
+      },
+      {
+        "treatment": "kill_null",
+        "timeseries_sha256_equal": true,
+        "sha256": "e63f250af063bf3f082df7c3e04e3a7df090837ed0c0d0266b36908e0a980e33"
+      }
+    ]
+  },
+  "mucosal_floor_gate": {
+    "evaluated": false,
+    "reason": "logical conjunction already failed on pairwise uniqueness; no auxiliary coupled-takeover spend was incurred after the NO-GO",
+    "passed": false
+  },
+  "structural_root_cause": {
+    "classification": "measured repeat of ADV-047 discrete multinomial initialization collision",
+    "colliding_seeds": [
+      20263009,
+      20263016
+    ],
+    "observed_initialization": "both seeds realize crypt_seeded=4, crypt_empty=5, ExposedProximal=46, ExposedDistal=45 on 100 pure-tabulated patches",
+    "mechanism": "pure genotype-aware tabulated stepping is deterministic after t=0; with lattice_enabled=false, same stratum-count multisets are dynamically identical apart from floating-point reduction order",
+    "source_audit": "experiments/wave_f2/diagnostics/ADV047_SEED_COLLISION_AUDIT.md"
+  },
+  "required_next_decision": [
+    "accept NO-GO for the current pre-registered F2c seed/design and do not launch the 738-arm campaign",
+    "or approve a new explicitly versioned design/code amendment before any regenerated canary; post-hoc seed cherry-picking is not a valid repair"
+  ]
+}

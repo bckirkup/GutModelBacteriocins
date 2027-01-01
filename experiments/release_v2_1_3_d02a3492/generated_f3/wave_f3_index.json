@@ -1,0 +1,355 @@
+{
+  "arm_count_breakdown": {
+    "arm_count_reconciliation_note": "Pre-PR-D F3a-F3c totaled 368 arms (91 F3a + 131 F3b + 146 F3c); a stale 374 figure in earlier notes reflected pre-graduation single-host COL-07 counts (+3 F3a, +3 F3b). PR-D adds 20 paired mechanical-only purge negative controls (F3b_purge_controls) -> 388 F3a-F3c arms, plus 220 host-matched F3d lysogen arms (140 F3d_human_lysogen + 80 F3d_murine_lysogen) -> 608 total Wave F3 arms, every sub-wave strictly <= 150 arms.",
+    "core_f3a_f3c_arms": 388,
+    "f3d_lysogen_arms": 220,
+    "pre_pr_d_core_f3a_f3c_arms": 368,
+    "total_arms": 608
+  },
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "secondary_amplification_modeled_layer3": false,
+    "transduction_modeled": false
+  },
+  "calibration_provenance": {
+    "dry_run_fixture": false,
+    "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+    "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+    "f4a_murine_h_1pM_per_s": 2.1662164510794354e-06,
+    "f4a_murine_h_1uM_per_s": 1.9999999999991253e-06,
+    "f4a_recalibration_status": "CALIBRATED_POST_WAVE_F4A_MURINE",
+    "patch_knot_rel_se": {
+      "k_micro_per_mm2": 0.008724367789921701,
+      "mu_gross_per_s": 0.004158203936010866,
+      "shed_rate_per_s": 0.0
+    },
+    "patch_table_v2_format_version": 4,
+    "patch_table_v2_path": "/home/ubuntu/repos/GutModelBacteriocins/data/patch_table_v2_locked.json",
+    "patch_table_v2_selftest": false,
+    "patch_table_v2_sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "patch_table_v2_validation_passed": true,
+    "production_status": "CALIBRATED_POST_WAVE_F1_AND_F4",
+    "prophage_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+    "prophage_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac",
+    "prophage_biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "secondary_amplification_modeled_layer3": false,
+      "transduction_modeled": false
+    },
+    "prophage_hazard_components": {
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "h_nuclease_1pM_bootstrap_ci95": {
+        "alpha": 0.05,
+        "ci_high": 7.395045151069871e-08,
+        "ci_low": 5.2319301467518174e-08,
+        "estimate": 6.330470032686595e-08,
+        "method": "bootstrap_pooled_ratio",
+        "n": 20
+      },
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_ros_per_s": 0.0,
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "prophage_hazard_consumption": {
+      "b12_shielded_h_nuclease_1uM_per_s_directly_tested_in_f3d": true,
+      "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed_in_f3a_f3c": true,
+      "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
+      "engine_status_serialization": "CALIBRATED_POST_WAVE_F4",
+      "f3c_non_lysogenic_dead_knob_stripped": true,
+      "f3d_lysogen_campaign_active": true,
+      "h_nuclease_1pM_per_s_retained_as_provenance": true,
+      "layer3_scalar_per_s": "h_total_1pM_per_s",
+      "reason": "Layer-3 exposes one concentration-independent first-order induction hazard; F3a-F3c retain h_total_1pM_per_s provenance on non-lysogenic strains with the vacuous F3c dead knob stripped, while F3d activates is_lysogen=true across host-matched F4b/F4a shielded, unshielded, PRO-04, and CI95 cells"
+    },
+    "prophage_inducible_hazard_per_s": 1.8330470032685602e-07,
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
+    "raw_spatial_hetero_ci95_high_ratio": 1.4727940820718168,
+    "raw_spatial_hetero_ci95_low_ratio": 1.0821814680112778,
+    "raw_spatial_hetero_overlap_ratio": 1.393456305802311,
+    "spatial_hetero_ci95_high": 0.42,
+    "spatial_hetero_ci95_low": 0.25,
+    "spatial_hetero_overlap": 0.33,
+    "spatial_hetero_overlap_source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "t_unit_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "t_unit_artifact_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "max_arms_per_sub_wave": 150,
+  "per_benchmark_cost_override_prohibited": true,
+  "production_status": "CALIBRATED_POST_WAVE_F1_AND_F4",
+  "ready_for_launch": true,
+  "schema_version": "wave_f3_manifest_index.v1",
+  "sub_waves": {
+    "F3a_primary_heldout": {
+      "benchmark_arm_counts": {
+        "COL-07": 6,
+        "HOST-ECO-01": 10,
+        "KIN-COL-10": 10,
+        "LONG-01": 20,
+        "LONG-07": 10,
+        "MUC-16S-05": 10,
+        "TR-12": 25
+      },
+      "estimated_cpu_hours": 10.315,
+      "launch_blockers": [],
+      "manifest_file": "manifest_f3a_primary_heldout.json",
+      "manifest_sha256": "6be0d624410f71193c644e64f079fc4c8d460e41b8f7b6dd685c0381372c64a9",
+      "ready_for_launch": true,
+      "total_arms": 91
+    },
+    "F3b_null_and_purge": {
+      "benchmark_arm_counts": {
+        "COL-07": 6,
+        "HOST-ECO-01": 10,
+        "KIN-COL-10": 10,
+        "LONG-01": 20,
+        "LONG-07": 10,
+        "MUC-16S-05": 10,
+        "PurgeProtocol": 40,
+        "TR-12": 25
+      },
+      "estimated_cpu_hours": 10.968,
+      "launch_blockers": [],
+      "manifest_file": "manifest_f3b_null_and_purge.json",
+      "manifest_sha256": "e03ed22a23f1d28f37a5600e213573cd6d187d4d7bac26c1f1a93620b121c960",
+      "ready_for_launch": true,
+      "total_arms": 131
+    },
+    "F3b_purge_controls": {
+      "benchmark_arm_counts": {
+        "PurgeProtocol": 20
+      },
+      "estimated_cpu_hours": 0.327,
+      "launch_blockers": [],
+      "manifest_file": "manifest_f3b_purge_controls.json",
+      "manifest_sha256": "57501e0a7a4b20d2a390215b201c1e843d51acf8057d3e8444e5ac432cf99cf9",
+      "ready_for_launch": true,
+      "total_arms": 20
+    },
+    "F3c_global_sensitivity": {
+      "benchmark_arm_counts": {
+        "GLOBAL-SENSITIVITY": 146
+      },
+      "estimated_cpu_hours": 13.981,
+      "launch_blockers": [],
+      "manifest_file": "manifest_f3c_global_sensitivity.json",
+      "manifest_sha256": "0ce9695cb271c790169ccc2aaaa1a963ef0c1e1882e88dfc7b948844ac45f7b0",
+      "ready_for_launch": true,
+      "total_arms": 146
+    },
+    "F3d_human_lysogen": {
+      "benchmark_arm_counts": {
+        "F3D-LYSOGEN": 140
+      },
+      "estimated_cpu_hours": 9.8,
+      "f3d_campaign_summary": {
+        "biosafety_scope_boundaries": {
+          "conjugation_modeled": 0,
+          "orthogonal_kill_switch_required": true,
+          "secondary_amplification_modeled_layer3": false,
+          "transduction_modeled": false
+        },
+        "cells": {
+          "D1_ctrl_0": {
+            "block": "D1",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "none",
+            "handoff_source": "control_zero_hazard",
+            "hazard_label": "prophage_free_control",
+            "hazard_per_s": 0.0,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          },
+          "D1_f4b_1pM_unshielded": {
+            "block": "D1",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b",
+            "handoff_source": "locked_wave_f4b_handoff",
+            "hazard_label": "f4b_human_1pM_unshielded",
+            "hazard_per_s": 1.8330470032685602e-07,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          },
+          "D1_f4b_1uM_shielded": {
+            "block": "D1",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b",
+            "handoff_source": "locked_wave_f4b_handoff",
+            "hazard_label": "f4b_human_1uM_b12_shielded",
+            "hazard_per_s": 1.2000009690060793e-07,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          },
+          "D3_pro04_11x": {
+            "block": "D3",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b_PRO04_11x",
+            "handoff_source": "locked_wave_f4b_handoff:pro04_11x_bracket",
+            "hazard_label": "pro04_secondary_amplification_11x_h_total_1pM",
+            "hazard_per_s": 2.0163517035954164e-06,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          },
+          "D3_pro04_5x": {
+            "block": "D3",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b_PRO04_5x",
+            "handoff_source": "locked_wave_f4b_handoff:pro04_5x_bracket",
+            "hazard_label": "pro04_secondary_amplification_5x_h_total_1pM",
+            "hazard_per_s": 9.165235016342801e-07,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          },
+          "D4_f4b_ci95_high": {
+            "block": "D4",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b_CI95_high",
+            "handoff_source": "locked_wave_f4b_handoff:ci95_high",
+            "hazard_label": "f4b_ci95_high_envelope",
+            "hazard_per_s": 1.9395045151068882e-07,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          },
+          "D4_f4b_ci95_low": {
+            "block": "D4",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b_CI95_low",
+            "handoff_source": "locked_wave_f4b_handoff:ci95_low",
+            "hazard_label": "f4b_ci95_low_envelope",
+            "hazard_per_s": 1.723193014675083e-07,
+            "host_preset": "human_mri_v2",
+            "is_isogenic_csr": false,
+            "sub_wave": "F3d_human_lysogen",
+            "total_days": 90.0
+          }
+        },
+        "is_lysogen_active": true,
+        "locked_handoffs": {
+          "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+          "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+          "f4b_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+          "f4b_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac"
+        },
+        "lysogen_target_strain_type": 1,
+        "n_cells": 7,
+        "n_paired_seeds_per_cell": 20,
+        "sub_wave": "F3d_human_lysogen"
+      },
+      "launch_blockers": [],
+      "manifest_file": "manifest_f3d_human_lysogen.json",
+      "manifest_sha256": "321371e4c860fe2206ca2125da2339a31afe15f11b8b884bf92c2c3d7e336ad2",
+      "ready_for_launch": true,
+      "total_arms": 140
+    },
+    "F3d_murine_lysogen": {
+      "benchmark_arm_counts": {
+        "F3D-LYSOGEN": 80
+      },
+      "estimated_cpu_hours": 1.867,
+      "f3d_campaign_summary": {
+        "biosafety_scope_boundaries": {
+          "conjugation_modeled": 0,
+          "orthogonal_kill_switch_required": true,
+          "secondary_amplification_modeled_layer3": false,
+          "transduction_modeled": false
+        },
+        "cells": {
+          "D2_ctrl_0": {
+            "block": "D2",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "none",
+            "handoff_source": "control_zero_hazard",
+            "hazard_label": "prophage_free_control",
+            "hazard_per_s": 0.0,
+            "host_preset": "murine_strep_spf",
+            "is_isogenic_csr": true,
+            "sub_wave": "F3d_murine_lysogen",
+            "total_days": 30.0
+          },
+          "D2_f4a_murine_1pM_unshielded": {
+            "block": "D2",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4a",
+            "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+            "hazard_label": "f4a_murine_1pM_unshielded",
+            "hazard_per_s": 2.1662164510794354e-06,
+            "host_preset": "murine_strep_spf",
+            "is_isogenic_csr": true,
+            "sub_wave": "F3d_murine_lysogen",
+            "total_days": 30.0
+          },
+          "D2_f4a_murine_1uM_shielded": {
+            "block": "D2",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4a",
+            "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+            "hazard_label": "f4a_murine_1uM_b12_shielded",
+            "hazard_per_s": 1.9999999999991253e-06,
+            "host_preset": "murine_strep_spf",
+            "is_isogenic_csr": true,
+            "sub_wave": "F3d_murine_lysogen",
+            "total_days": 30.0
+          },
+          "D2_human_1pM_comparator": {
+            "block": "D2",
+            "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+            "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+            "handoff_source": "locked_wave_f4b_handoff",
+            "hazard_label": "human_1pM_comparator_in_murine_host",
+            "hazard_per_s": 1.8330470032685602e-07,
+            "host_preset": "murine_strep_spf",
+            "is_isogenic_csr": true,
+            "sub_wave": "F3d_murine_lysogen",
+            "total_days": 30.0
+          }
+        },
+        "is_lysogen_active": true,
+        "locked_handoffs": {
+          "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+          "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+          "f4b_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+          "f4b_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac"
+        },
+        "lysogen_target_strain_type": 1,
+        "n_cells": 4,
+        "n_paired_seeds_per_cell": 20,
+        "sub_wave": "F3d_murine_lysogen"
+      },
+      "launch_blockers": [],
+      "manifest_file": "manifest_f3d_murine_lysogen.json",
+      "manifest_sha256": "818ffcb6671a4619c9b3362e80e0f2a172bec9209ba1b951c06b22ec86a57325",
+      "ready_for_launch": true,
+      "total_arms": 80
+    }
+  },
+  "total_arms": 608
+}

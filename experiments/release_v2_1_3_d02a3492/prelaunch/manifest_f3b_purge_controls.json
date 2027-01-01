@@ -1,0 +1,22 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries_verified": true,
+  "ecr_verification": {
+    "archival_tags": [
+      "release-v2.1.3-d02a3492"
+    ],
+    "digest": "sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "quarantine_scan_clean": true,
+  "ready_for_launch": true,
+  "sub_wave": "F3b_purge_controls",
+  "synthetic_patch_table_allowed": false,
+  "total_arms": 20,
+  "valid": true
+}
+

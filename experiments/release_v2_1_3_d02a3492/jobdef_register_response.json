@@ -1,0 +1,5 @@
+{
+    "jobDefinitionName": "gutibm-release-cpu-d02a3492",
+    "jobDefinitionArn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-d02a3492:1",
+    "revision": 1
+}

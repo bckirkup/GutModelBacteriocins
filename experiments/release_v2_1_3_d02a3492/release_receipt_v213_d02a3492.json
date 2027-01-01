@@ -1,0 +1,47 @@
+{
+  "schema": "wave_f2_release_image_receipt_v1",
+  "generated_utc": "2027-01-01T16:31:39Z",
+  "release_tag": "release-v2.1.3-d02a3492",
+  "release_version": "2.1.3",
+  "candidate_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa",
+  "execution_sha_source": "built directly from clean post-PR-#671 main checkout d02a34923687a4f6242db8274d37f66fa8b740fa; embedded git SHA verified in /opt/gutibm/gut_ibm with no -dirty suffix",
+  "verification_campaign_pr": "https://github.com/bckirkup/GutModelBacteriocins/pull/671",
+  "binary_sha256": "1ad3007188e8fb64e74ddb24ac617cf594d1543f290d651c69c0deee3a3868ef",
+  "entry_sh_sha256": "c801d2c954c908603d6ac83ab67d7f8370f65bd19b825afa41a9b70486b64380",
+  "platform": "linux/amd64",
+  "linux_amd64_image_manifest_digest": "sha256:1742eeb093650777dc18e5c4b69c50790ed12bd154d02ec215216afd0739ab19",
+  "completion_receipt_schema": "gutibm_completion_receipt.v1",
+  "completion_receipt_entrypoints_verified": [
+    "deploy/aws/entry.sh",
+    "deploy/aws/layer2/layer2_entry.py"
+  ],
+  "patchtable_v2_loader_markers_verified": [
+    "minimum_compatible_release",
+    "measured per-knot colicin t_unit support",
+    "monotone nearest measured knot clamping"
+  ],
+  "base_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.1.3-d02a3492-base",
+    "digest": "sha256:d5f59d84e675139a350fd3845aba6ca567fe7357c1a3efd8b6d666e1c2912d0f",
+    "wrapper_build_time_reference": "gutibm-release-v2.1.3-d02a3492-base:local"
+  },
+  "wrapper_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.1.3-d02a3492",
+    "digest": "sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f"
+  },
+  "canonical_jobdef_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+  "job_definition": {
+    "name": "gutibm-release-cpu-d02a3492",
+    "revision": 1,
+    "arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-d02a3492:1",
+    "timeout_seconds": 21600
+  },
+  "archival_digest_untouched": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f",
+  "patch_table_v2": {
+    "local_path": "data/patch_table_v2_locked.json",
+    "s3_uri": "s3://gutibm-inputs-994254241749/release-v2.1.3-d02a3492/patch_table_v2_locked.json",
+    "sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "repo_s3_byte_parity": true
+  },
+  "collection_base_image_override": "gutibm-release-v2.1.3-d02a3492-base:local"
+}

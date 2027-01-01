@@ -1,0 +1,9 @@
+{
+  "dry_run": false,
+  "launch_id": "release-v2.1.3-d02a3492",
+  "sub_waves": {
+    "F2c_b4_v2_paired": "fe5ce82f-b193-47ee-8523-ea8d36b12f13"
+  },
+  "total_arms": 40,
+  "wave": "f2"
+}

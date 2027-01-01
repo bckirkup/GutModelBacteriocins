@@ -1,0 +1,43 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "campaign": "cycle8_wave_f2_patchtable_spat_b4",
+  "max_arms_per_sub_wave": 150,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "pending_wave_f0_lock": false,
+  "schema_version": "wave_f2_manifest_index.v1",
+  "sub_waves": {
+    "F2a_colicin_robustness_90": {
+      "block_arm_counts": {
+        "colicin_kernel_robustness": 90
+      },
+      "estimated_cpu_hours": 19.8,
+      "manifest_file": "manifest_f2a_colicin_robustness_90.json",
+      "manifest_sha256": "4aa1c11a67c60446143791f974c4b3abe210f16523a9fab4a41fc85bdb18d508",
+      "total_arms": 90
+    },
+    "F2b_uniform_z_control": {
+      "block_arm_counts": {
+        "spat_uniform_z_control": 40
+      },
+      "estimated_cpu_hours": 2.2,
+      "manifest_file": "manifest_f2b_uniform_z_control.json",
+      "manifest_sha256": "b11eeaab47ad1d69ce39cdf96d366397046a699e053c09e9b501f0c843eecc61",
+      "total_arms": 40
+    },
+    "F2c_b4_v2_paired": {
+      "block_arm_counts": {
+        "b4_v2_paired": 40
+      },
+      "estimated_cpu_hours": 4.4,
+      "manifest_file": "manifest_f2c_b4_v2_paired.json",
+      "manifest_sha256": "8d763f4f36cc12e36aab000ce6dd05793a33849bcfbbd83235ced538492aa54d",
+      "total_arms": 40
+    }
+  },
+  "total_arms": 170
+}

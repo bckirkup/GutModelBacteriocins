@@ -1,0 +1,18 @@
+{
+  "arms_checked_on_disk": 40,
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "ecr_archival_tags": [
+    "release-v2.1.3-d02a3492"
+  ],
+  "ecr_verified": true,
+  "oxygen_preset_hash": "7bfe901346d98657",
+  "passed": true,
+  "pending_wave_f0_lock": false,
+  "sub_wave": "F2c_b4_v2_paired",
+  "total_arms": 40
+}

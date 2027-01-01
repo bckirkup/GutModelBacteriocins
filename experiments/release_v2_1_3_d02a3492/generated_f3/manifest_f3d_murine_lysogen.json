@@ -1,0 +1,2822 @@
+{
+  "arms": [
+    {
+      "arm_id": "f3d_d2_ctrl_0_r00",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "8599a7d412de9de357c6875d278c460a08e4765d6f2626b84a28c6e69f070a02",
+      "host_preset": "murine_strep_spf",
+      "index": 0,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834200,
+        "replicate_index": 0,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r00.json",
+      "seed": 834200,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r01",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "03ea401e1b8c0aaca0d0a819bec495aee32223ad44a99b6d3cb081c020571ffd",
+      "host_preset": "murine_strep_spf",
+      "index": 1,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834201,
+        "replicate_index": 1,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r01.json",
+      "seed": 834201,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r02",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "0134394bc9f44c6808456c25d8b4cf2973f125f8bd802912579b57320244a2c3",
+      "host_preset": "murine_strep_spf",
+      "index": 2,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834202,
+        "replicate_index": 2,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r02.json",
+      "seed": 834202,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r03",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "58c7b3ecc78bd8301f0f81a093cfed4f62484ff964b432fc5c44824405c44701",
+      "host_preset": "murine_strep_spf",
+      "index": 3,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834203,
+        "replicate_index": 3,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r03.json",
+      "seed": 834203,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r04",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "33ddfac9697c2dc0270b4bd9d7e8ff457055a0f25c1d620f4c7367576fb6fc7d",
+      "host_preset": "murine_strep_spf",
+      "index": 4,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834204,
+        "replicate_index": 4,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r04.json",
+      "seed": 834204,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r05",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "7cb0ac7cd4e6204a4681724d38acfbc8ba5ad9a6e0f9d56846ceac70a4832052",
+      "host_preset": "murine_strep_spf",
+      "index": 5,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834205,
+        "replicate_index": 5,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r05.json",
+      "seed": 834205,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r06",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "27bf2ffe6e4d69e7246f097f2f1b7e791703690b510a57baa7a6fead8b56c2b7",
+      "host_preset": "murine_strep_spf",
+      "index": 6,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834206,
+        "replicate_index": 6,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r06.json",
+      "seed": 834206,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r07",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "c82b6df79114a35bc8732d01c45f955b89ac6cb9c0e6cc6a7f6531290592d311",
+      "host_preset": "murine_strep_spf",
+      "index": 7,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834207,
+        "replicate_index": 7,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r07.json",
+      "seed": 834207,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r08",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "0fe77fe9fd606a3ff59d9c50838d5936ea38f4b6303b12a6e4bb60dd27d6e556",
+      "host_preset": "murine_strep_spf",
+      "index": 8,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834208,
+        "replicate_index": 8,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r08.json",
+      "seed": 834208,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r09",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "7aa487d6a23a4f420a55fefbfd2ac06b5222e91004e22e9a6688631919d1ae8c",
+      "host_preset": "murine_strep_spf",
+      "index": 9,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834209,
+        "replicate_index": 9,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r09.json",
+      "seed": 834209,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r10",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "afbef630b2a93a58e2e7189fac059b75b1f51b8ed432feee153c3578ea12b187",
+      "host_preset": "murine_strep_spf",
+      "index": 10,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834210,
+        "replicate_index": 10,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r10.json",
+      "seed": 834210,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r11",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "368c5b04164f733e972a73e7b7ea06eb07d3f3647fd2b895ba53fad06ba5a40e",
+      "host_preset": "murine_strep_spf",
+      "index": 11,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834211,
+        "replicate_index": 11,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r11.json",
+      "seed": 834211,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r12",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "0f07f978a77c5f3bc54b7304250c433017afcc99cb64bc81529b45d6260fb285",
+      "host_preset": "murine_strep_spf",
+      "index": 12,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834212,
+        "replicate_index": 12,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r12.json",
+      "seed": 834212,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r13",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "24f92c709ff9e80080b65226b0ad5306e043a2b5228a59fea5c9a5adf16ef71e",
+      "host_preset": "murine_strep_spf",
+      "index": 13,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834213,
+        "replicate_index": 13,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r13.json",
+      "seed": 834213,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r14",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "e3ba5410e7caa23fe27904a3c5c859ac3f0e563f5bb481ee78afae4e880e9163",
+      "host_preset": "murine_strep_spf",
+      "index": 14,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834214,
+        "replicate_index": 14,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r14.json",
+      "seed": 834214,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r15",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "1fad442fb32d9dbbdf3ed2e6420c23478c06b2963b396d380f9b4e3c95c7caa8",
+      "host_preset": "murine_strep_spf",
+      "index": 15,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834215,
+        "replicate_index": 15,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r15.json",
+      "seed": 834215,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r16",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "3354bca6db74514302b239e7f9e8fb66ef166450ceb6a097d35d604655d4cd9b",
+      "host_preset": "murine_strep_spf",
+      "index": 16,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834216,
+        "replicate_index": 16,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r16.json",
+      "seed": 834216,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r17",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "2b46e3d1e4ca8c64a86d6152272071e89ea44bd49b3075ad43dfd55d449820a0",
+      "host_preset": "murine_strep_spf",
+      "index": 17,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834217,
+        "replicate_index": 17,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r17.json",
+      "seed": 834217,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r18",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "d4fa8d2d3dc978ab04029cd89944aa50269b2578a09299cc08d85bac659e811a",
+      "host_preset": "murine_strep_spf",
+      "index": 18,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834218,
+        "replicate_index": 18,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r18.json",
+      "seed": 834218,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_ctrl_0_r19",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "56e07932edd71add8e582703c31bb736be6fc9c04ebbdc2b1b4b77a809f36572",
+      "host_preset": "murine_strep_spf",
+      "index": 19,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_ctrl_0",
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834219,
+        "replicate_index": 19,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_ctrl_0_r19.json",
+      "seed": 834219,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r00",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "41494f61898b4def466003424107e4c764439c9875e2ed26f3e3e0c7f9f470a3",
+      "host_preset": "murine_strep_spf",
+      "index": 20,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834200,
+        "replicate_index": 0,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r00.json",
+      "seed": 834200,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r01",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "55c31d6948057667eebd4408be0711f133115958c171aac59ac5bcc173781432",
+      "host_preset": "murine_strep_spf",
+      "index": 21,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834201,
+        "replicate_index": 1,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r01.json",
+      "seed": 834201,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r02",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "f1acf077f1c9098227d84d799d94391eec35dab4401211eeae659df667ea50f6",
+      "host_preset": "murine_strep_spf",
+      "index": 22,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834202,
+        "replicate_index": 2,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r02.json",
+      "seed": 834202,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r03",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "d3ec5316534dd972d8df8ade5ad72d5ff7087f00bf00555d187ebb4eb29bef66",
+      "host_preset": "murine_strep_spf",
+      "index": 23,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834203,
+        "replicate_index": 3,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r03.json",
+      "seed": 834203,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r04",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "00cf6f8327a0e1662d5a43a4c039e8cca3c0e42894147a42d5d32bfbc33f0035",
+      "host_preset": "murine_strep_spf",
+      "index": 24,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834204,
+        "replicate_index": 4,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r04.json",
+      "seed": 834204,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r05",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "2428af74a00341dd61e890a1b40cd40bd1f5fd55ee6ea6ddb39e3180bc854da5",
+      "host_preset": "murine_strep_spf",
+      "index": 25,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834205,
+        "replicate_index": 5,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r05.json",
+      "seed": 834205,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r06",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "4997fdab1dea11b9cc2dab148b59fb0ccfdc5b88328d35bd75eb29c9462dc0a7",
+      "host_preset": "murine_strep_spf",
+      "index": 26,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834206,
+        "replicate_index": 6,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r06.json",
+      "seed": 834206,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r07",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "3c0d494ea5884a7b2beec62563c9035457e5728f2ea89a72f6273603d2f31190",
+      "host_preset": "murine_strep_spf",
+      "index": 27,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834207,
+        "replicate_index": 7,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r07.json",
+      "seed": 834207,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r08",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "ef13d131e33831b1740c8d2baff379f271c143bcbe1a0a3c24f6db0e29b264df",
+      "host_preset": "murine_strep_spf",
+      "index": 28,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834208,
+        "replicate_index": 8,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r08.json",
+      "seed": 834208,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r09",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "bf6ac0878c0d232ad5ee8d2550032367b8ac4a3bab07de2f59d0a4e29a813cc9",
+      "host_preset": "murine_strep_spf",
+      "index": 29,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834209,
+        "replicate_index": 9,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r09.json",
+      "seed": 834209,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r10",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "5f3f269319cd9ebb821952aae252f2291a06a74054c40c8a9bfb482e8bc5d132",
+      "host_preset": "murine_strep_spf",
+      "index": 30,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834210,
+        "replicate_index": 10,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r10.json",
+      "seed": 834210,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r11",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "40e7b1725d9d6d25a174bdc261adaaaae2cb18976d708a3d20dbb63234440e7b",
+      "host_preset": "murine_strep_spf",
+      "index": 31,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834211,
+        "replicate_index": 11,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r11.json",
+      "seed": 834211,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r12",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "fad0dbac9b8981b6a83be8c9dc45268e1fe34f21f7c88baeb71d57f178abb42b",
+      "host_preset": "murine_strep_spf",
+      "index": 32,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834212,
+        "replicate_index": 12,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r12.json",
+      "seed": 834212,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r13",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "752a9c118c2510e6173a65e374ee246d665e1f53983964054fee6fbd8c3535ba",
+      "host_preset": "murine_strep_spf",
+      "index": 33,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834213,
+        "replicate_index": 13,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r13.json",
+      "seed": 834213,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r14",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "fd9ecaabc5587179e7184108ede0f1fed25fc7b07e39b3a9c7f950b6ebcff09c",
+      "host_preset": "murine_strep_spf",
+      "index": 34,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834214,
+        "replicate_index": 14,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r14.json",
+      "seed": 834214,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r15",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "e3591386b78ebb75d065b32555880697fedb0738d5fad90f174c5c4843ae2939",
+      "host_preset": "murine_strep_spf",
+      "index": 35,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834215,
+        "replicate_index": 15,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r15.json",
+      "seed": 834215,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r16",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "aa46fcb3fff53bac03e4eeaa21e120b0031aeaaa9d5b063219bb6634333f5842",
+      "host_preset": "murine_strep_spf",
+      "index": 36,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834216,
+        "replicate_index": 16,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r16.json",
+      "seed": 834216,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r17",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "a752de445721b3af502104b10bffddc73cfe79b10400a47dad1b3f2a6bd90c3a",
+      "host_preset": "murine_strep_spf",
+      "index": 37,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834217,
+        "replicate_index": 17,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r17.json",
+      "seed": 834217,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r18",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "8a6662752e0e62518352eada2f029b981218188f9fa26349e8fd7bb8ecf06092",
+      "host_preset": "murine_strep_spf",
+      "index": 38,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834218,
+        "replicate_index": 18,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r18.json",
+      "seed": 834218,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1um_shielded_r19",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "e3260a306c0639457e35e3f91bc048ec3c808cfef746e337f5a34ba814a1c033",
+      "host_preset": "murine_strep_spf",
+      "index": 39,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1uM_shielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834219,
+        "replicate_index": 19,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1um_shielded_r19.json",
+      "seed": 834219,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r00",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "d625b0407bac0d7f2f58fda68c84e29fa87b0a8e37300b6c22145d8bc6209d9a",
+      "host_preset": "murine_strep_spf",
+      "index": 40,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834200,
+        "replicate_index": 0,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r00.json",
+      "seed": 834200,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r01",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "c67afb1300bb8b1eedd2952eee9a20046a39494f811e03586ae748dc8e2756c4",
+      "host_preset": "murine_strep_spf",
+      "index": 41,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834201,
+        "replicate_index": 1,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r01.json",
+      "seed": 834201,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r02",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "5a0993898cb5e925693f33c39776a8017981fec610a91eaeb7ebb990230a0e85",
+      "host_preset": "murine_strep_spf",
+      "index": 42,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834202,
+        "replicate_index": 2,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r02.json",
+      "seed": 834202,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r03",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "15a70f3d069f52a02f867b73bedab1a3d755960929c9074fb0741fc6550a6153",
+      "host_preset": "murine_strep_spf",
+      "index": 43,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834203,
+        "replicate_index": 3,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r03.json",
+      "seed": 834203,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r04",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "fbe27aa59b038c25ce38af625dadbded3a159d6715d9d536975c4eb376856a91",
+      "host_preset": "murine_strep_spf",
+      "index": 44,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834204,
+        "replicate_index": 4,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r04.json",
+      "seed": 834204,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r05",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "aaef0601b133df8a2515013aad5e857ff7d9f1f09369ebe3c70a3f0a5341f943",
+      "host_preset": "murine_strep_spf",
+      "index": 45,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834205,
+        "replicate_index": 5,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r05.json",
+      "seed": 834205,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r06",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "05a05fc5db8dd61e44a4758b71311c68f8efbc1a4cdb7cc26074a178bc1c7ec3",
+      "host_preset": "murine_strep_spf",
+      "index": 46,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834206,
+        "replicate_index": 6,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r06.json",
+      "seed": 834206,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r07",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "b89fdf5cc65d17799919d18efdb92a6165d3931b79841f5400f04fe98de100db",
+      "host_preset": "murine_strep_spf",
+      "index": 47,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834207,
+        "replicate_index": 7,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r07.json",
+      "seed": 834207,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r08",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "f527b63308e99cc2ca90ba38e19322be8e9676c3ede1ba87d51a0a0ea74b4c2b",
+      "host_preset": "murine_strep_spf",
+      "index": 48,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834208,
+        "replicate_index": 8,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r08.json",
+      "seed": 834208,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r09",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "dc650090436da485cfd1033fc22e4dd4485ac7c3ac70456341992ddae29e12f1",
+      "host_preset": "murine_strep_spf",
+      "index": 49,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834209,
+        "replicate_index": 9,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r09.json",
+      "seed": 834209,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r10",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "084359d58707d670b70bc48c0ba3dcdfd81b8de7cfed18c8c709e15cb77e2592",
+      "host_preset": "murine_strep_spf",
+      "index": 50,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834210,
+        "replicate_index": 10,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r10.json",
+      "seed": 834210,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r11",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "98f838914bc01dcc491b36408ba18cd5f40613b17619a95a61dcb354440545d2",
+      "host_preset": "murine_strep_spf",
+      "index": 51,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834211,
+        "replicate_index": 11,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r11.json",
+      "seed": 834211,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r12",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "da571d1382dad7321c03f5a0848a1ecbc0584c6830375af3f26d265272eb41a3",
+      "host_preset": "murine_strep_spf",
+      "index": 52,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834212,
+        "replicate_index": 12,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r12.json",
+      "seed": 834212,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r13",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "797b7b8c2e2b29403341a27d3c3dc8211330c0969f3d04918de224e67db4aab5",
+      "host_preset": "murine_strep_spf",
+      "index": 53,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834213,
+        "replicate_index": 13,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r13.json",
+      "seed": 834213,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r14",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "038d43c856f0c33aa4060c2b71f4dd2dee0e93c875dad5cc52c7c2c9944cd53b",
+      "host_preset": "murine_strep_spf",
+      "index": 54,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834214,
+        "replicate_index": 14,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r14.json",
+      "seed": 834214,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r15",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "e4a79b13694896a487288f14e81d6e9876ec9ca3c70e7158fe4f305d33e64988",
+      "host_preset": "murine_strep_spf",
+      "index": 55,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834215,
+        "replicate_index": 15,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r15.json",
+      "seed": 834215,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r16",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "da97fe109ec4a27fbb6805f36e50622ff99e6661c025ee29c5748f617eb73eaa",
+      "host_preset": "murine_strep_spf",
+      "index": 56,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834216,
+        "replicate_index": 16,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r16.json",
+      "seed": 834216,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r17",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "0b2eadb6fb712fa8ce7acdd18a55b6e822d58f08cef9c8053b40ef9690078cbc",
+      "host_preset": "murine_strep_spf",
+      "index": 57,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834217,
+        "replicate_index": 17,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r17.json",
+      "seed": 834217,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r18",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "279b8564684c1a5528bca4ba9b177f47a8d60700a8c64f925d8bd86cdfc869de",
+      "host_preset": "murine_strep_spf",
+      "index": 58,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834218,
+        "replicate_index": 18,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r18.json",
+      "seed": 834218,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_f4a_murine_1pm_unshielded_r19",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "0b99eac872a369d3105cbcc602393a229cdb3f4e968a526f7ef988a4b69a1af0",
+      "host_preset": "murine_strep_spf",
+      "index": 59,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_f4a_murine_1pM_unshielded",
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834219,
+        "replicate_index": 19,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_f4a_murine_1pm_unshielded_r19.json",
+      "seed": 834219,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r00",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "4b3d2c2ebba01333471864a14361dca9e6d3fab5d6f8b07a9fc62f865e29a9a1",
+      "host_preset": "murine_strep_spf",
+      "index": 60,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834200,
+        "replicate_index": 0,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r00.json",
+      "seed": 834200,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r01",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "2a8b1a1140e1d3e7c7a7f32d05f769af5daceb90e9cdea4d0e16e4996733d051",
+      "host_preset": "murine_strep_spf",
+      "index": 61,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834201,
+        "replicate_index": 1,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r01.json",
+      "seed": 834201,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r02",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "924c9d6083b06f6d6b352b2795ce3856ec9099873b22daa7cb0b749dcf8f5770",
+      "host_preset": "murine_strep_spf",
+      "index": 62,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834202,
+        "replicate_index": 2,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r02.json",
+      "seed": 834202,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r03",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "1d9a4fb5a380ca1726985db53245f73efed5ae2cb6b83a2ea1ad78ebbe14e59d",
+      "host_preset": "murine_strep_spf",
+      "index": 63,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834203,
+        "replicate_index": 3,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r03.json",
+      "seed": 834203,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r04",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "5a2d8371321e03cbfaaf212153538cfe517c54784671f9c98c15a3b2cf304f3b",
+      "host_preset": "murine_strep_spf",
+      "index": 64,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834204,
+        "replicate_index": 4,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r04.json",
+      "seed": 834204,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r05",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "0107fee1b783860f1b41a00d911f9bff9df07951b4c3d4160e71cad1dd711f00",
+      "host_preset": "murine_strep_spf",
+      "index": 65,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834205,
+        "replicate_index": 5,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r05.json",
+      "seed": 834205,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r06",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "4b0577b78e04a50f7bb552752a98b2ebc5fe15b97da11200ddfdd127d74c81e6",
+      "host_preset": "murine_strep_spf",
+      "index": 66,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834206,
+        "replicate_index": 6,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r06.json",
+      "seed": 834206,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r07",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "6a1b1f800e8d36d584470b7de62fbc0129dfed8e31a52d37b2fbfcd755ff4ca2",
+      "host_preset": "murine_strep_spf",
+      "index": 67,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834207,
+        "replicate_index": 7,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r07.json",
+      "seed": 834207,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r08",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "d8939bf396709ce98014fb1a28ab42710066411add2a9803626dafb9742a309d",
+      "host_preset": "murine_strep_spf",
+      "index": 68,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834208,
+        "replicate_index": 8,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r08.json",
+      "seed": 834208,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r09",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "753c19d1aa2bad4669865185480855c10ee6ea4797e3074547dc403713aa423a",
+      "host_preset": "murine_strep_spf",
+      "index": 69,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834209,
+        "replicate_index": 9,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r09.json",
+      "seed": 834209,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r10",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "4bdbb142f4690dfbfb0a54ce4897429699ab107eae9930d099ef7660b7a21760",
+      "host_preset": "murine_strep_spf",
+      "index": 70,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834210,
+        "replicate_index": 10,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r10.json",
+      "seed": 834210,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r11",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "944f2a48c3c9fc99a9fc24fface602a7afdcce39ab2ab43c3a4ea81eb140088d",
+      "host_preset": "murine_strep_spf",
+      "index": 71,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834211,
+        "replicate_index": 11,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r11.json",
+      "seed": 834211,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r12",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "dbf4f429205de6bae40fd387ca78c23ecc7a8939b9d1d9884c37dd86ec76fc54",
+      "host_preset": "murine_strep_spf",
+      "index": 72,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834212,
+        "replicate_index": 12,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r12.json",
+      "seed": 834212,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r13",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "62054b60ec12d08c4c0d1732bf479ba2b3ab77779720ffc6a8d32f98c22e5c22",
+      "host_preset": "murine_strep_spf",
+      "index": 73,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834213,
+        "replicate_index": 13,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r13.json",
+      "seed": 834213,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r14",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "21efbf764240ed7f217e882c543648b899450a0743ce4f2740abe4b268519625",
+      "host_preset": "murine_strep_spf",
+      "index": 74,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834214,
+        "replicate_index": 14,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r14.json",
+      "seed": 834214,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r15",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "18a2784e9a3b6aff9080acd27cc04cc96e8caeaa6cf0219be768fcf9b789e2f6",
+      "host_preset": "murine_strep_spf",
+      "index": 75,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834215,
+        "replicate_index": 15,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r15.json",
+      "seed": 834215,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r16",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "a7f00d16e0a5ebd65a4c93346625fdebd1741f0a931ec3148d407694176a0aec",
+      "host_preset": "murine_strep_spf",
+      "index": 76,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834216,
+        "replicate_index": 16,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r16.json",
+      "seed": 834216,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r17",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "30e8f9ab7e5c8b5e0d539600940ace80f6c90bc40a0d7afc24ad7a20bab6587d",
+      "host_preset": "murine_strep_spf",
+      "index": 77,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834217,
+        "replicate_index": 17,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r17.json",
+      "seed": 834217,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r18",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "4a9a441629acf8cde142ae785901d55bcf0fd14d1c65ccbe70587813b669fecd",
+      "host_preset": "murine_strep_spf",
+      "index": 78,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834218,
+        "replicate_index": 18,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r18.json",
+      "seed": 834218,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    },
+    {
+      "arm_id": "f3d_d2_human_1pm_comparator_r19",
+      "benchmark_id": "F3D-LYSOGEN",
+      "config_sha256": "80272e15a2c56a4b2e4f11fa620eb9d83cf19cde60dd0e5530fa97c4408c34ae",
+      "host_preset": "murine_strep_spf",
+      "index": 79,
+      "metadata": {
+        "f3d_block": "D2",
+        "f3d_cell_id": "D2_human_1pM_comparator",
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "is_isogenic_csr": true,
+        "is_lysogen_active": true,
+        "lysogen_target_strain_type": 1,
+        "n_paired_seeds": 20,
+        "paired_seed": 834219,
+        "replicate_index": 19,
+        "total_days": 30.0
+      },
+      "model_variant": "lysogen_hazard_sweep",
+      "partition": "lysogen_hazard_campaign",
+      "relative_config_path": "f3d_murine_lysogen/f3d_d2_human_1pm_comparator_r19.json",
+      "seed": 834219,
+      "target_ids": [
+        "PROPHAGE-01",
+        "PROPHAGE-02",
+        "PRO-04"
+      ]
+    }
+  ],
+  "benchmark_arm_counts": {
+    "F3D-LYSOGEN": 80
+  },
+  "benchmark_partition_manifest": {
+    "COL-07": {
+      "cohousing_coupling_implemented": true,
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_strep_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_ecology",
+      "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
+      "source_depth": "Abstract-Only (Paywalled)"
+    },
+    "F3D-LYSOGEN": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2+murine_strep_spf",
+      "partition": "lysogen_hazard_campaign",
+      "pillar": "pillar4_prophage_biocontainment",
+      "reference": "Wave F4b human & Wave F4a murine prophage hazard handoffs + PRO-04 (Hu et al. 2023, DOI:10.1038/s41522-023-00445-w)",
+      "source_depth": "Full-Text"
+    },
+    "HOST-ECO-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "porcine_consistent",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_host_ecology",
+      "reference": "Abraham, Gordon et al. 2012 AEM (DOI:10.1128/aem.01688-12)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-09": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Majeed, Gillor, Kerr & Riley 2010 ISME J (DOI:10.1038/ismej.2010.90)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-10": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Gordon, Riley & Pinou 1998 Microbiology (DOI:10.1099/00221287-144-8-2233)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "KIN-COL-11": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Bosak et al. 2018 Sci Rep (DOI:10.1038/s41598-018-30729-7)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Gordon et al. 2015 Environ Microbiol Rep (DOI:10.1111/1758-2229.12300)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Dixit et al. 2018 Environ Microbiol (DOI:10.1111/1462-2920.14028)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-04": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Garud et al. 2019 PLoS Biol (DOI:10.1371/journal.pbio.3000102)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-06": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Hildebrand et al. 2021 Cell Host Microbe (DOI:10.1016/j.chom.2021.05.008)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-07": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Wolff, Shoemaker & Garud 2023 mBio (DOI:10.1128/mbio.02502-22)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-08": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Chen & Garud 2022 Genome Research (DOI:10.1101/gr.276306.121)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Whole-microbiome mucosal 16S Enterobacteriaceae relative abundance (%)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-05": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Yilmaz et al. 2026 (DOI:10.1080/19490976.2026.2635866)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Biopsy qPCR 16S operon copies/mg mucosal E. coli",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-03": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Regional biopsy qPCR proximal-distal mucosal E. coli copies/mg",
+      "source_depth": "Full-Text"
+    },
+    "PurgeProtocol": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_perturbation",
+      "reference": "PR-B2 / C1-05 lumen_only vs coordinated_mucosal_flush recovery + mechanical_only negative control (MUC-16S-05)",
+      "source_depth": "Full-Text"
+    },
+    "TR-12": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "5_host_comparative_suite",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_transit_turnover",
+      "reference": "Barnes, Sidhu & Gordon 2007 Microbiology (DOI:10.1099/mic.2007/007120-0)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    }
+  },
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "secondary_amplification_modeled_layer3": false,
+    "transduction_modeled": false
+  },
+  "calibration_provenance": {
+    "dry_run_fixture": false,
+    "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+    "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+    "f4a_murine_h_1pM_per_s": 2.1662164510794354e-06,
+    "f4a_murine_h_1uM_per_s": 1.9999999999991253e-06,
+    "f4a_recalibration_status": "CALIBRATED_POST_WAVE_F4A_MURINE",
+    "patch_knot_rel_se": {
+      "k_micro_per_mm2": 0.008724367789921701,
+      "mu_gross_per_s": 0.004158203936010866,
+      "shed_rate_per_s": 0.0
+    },
+    "patch_table_v2_format_version": 4,
+    "patch_table_v2_path": "/home/ubuntu/repos/GutModelBacteriocins/data/patch_table_v2_locked.json",
+    "patch_table_v2_selftest": false,
+    "patch_table_v2_sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "patch_table_v2_validation_passed": true,
+    "production_status": "CALIBRATED_POST_WAVE_F1_AND_F4",
+    "prophage_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+    "prophage_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac",
+    "prophage_biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "secondary_amplification_modeled_layer3": false,
+      "transduction_modeled": false
+    },
+    "prophage_hazard_components": {
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "h_nuclease_1pM_bootstrap_ci95": {
+        "alpha": 0.05,
+        "ci_high": 7.395045151069871e-08,
+        "ci_low": 5.2319301467518174e-08,
+        "estimate": 6.330470032686595e-08,
+        "method": "bootstrap_pooled_ratio",
+        "n": 20
+      },
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_ros_per_s": 0.0,
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "prophage_hazard_consumption": {
+      "b12_shielded_h_nuclease_1uM_per_s_directly_tested_in_f3d": true,
+      "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed_in_f3a_f3c": true,
+      "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
+      "engine_status_serialization": "CALIBRATED_POST_WAVE_F4",
+      "f3c_non_lysogenic_dead_knob_stripped": true,
+      "f3d_lysogen_campaign_active": true,
+      "h_nuclease_1pM_per_s_retained_as_provenance": true,
+      "layer3_scalar_per_s": "h_total_1pM_per_s",
+      "reason": "Layer-3 exposes one concentration-independent first-order induction hazard; F3a-F3c retain h_total_1pM_per_s provenance on non-lysogenic strains with the vacuous F3c dead knob stripped, while F3d activates is_lysogen=true across host-matched F4b/F4a shielded, unshielded, PRO-04, and CI95 cells"
+    },
+    "prophage_inducible_hazard_per_s": 1.8330470032685602e-07,
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
+    "raw_spatial_hetero_ci95_high_ratio": 1.4727940820718168,
+    "raw_spatial_hetero_ci95_low_ratio": 1.0821814680112778,
+    "raw_spatial_hetero_overlap_ratio": 1.393456305802311,
+    "spatial_hetero_ci95_high": 0.42,
+    "spatial_hetero_ci95_low": 0.25,
+    "spatial_hetero_overlap": 0.33,
+    "spatial_hetero_overlap_source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "t_unit_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "t_unit_artifact_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "campaign": "cycle8_wave_f3_integrated_layer3",
+  "compute": {
+    "estimated_cpu_hours": 1.867,
+    "instance_type": "c6i.large",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.1.3-d02a3492"
+    ],
+    "digest": "sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "f3d_campaign_summary": {
+    "biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "secondary_amplification_modeled_layer3": false,
+      "transduction_modeled": false
+    },
+    "cells": {
+      "D2_ctrl_0": {
+        "block": "D2",
+        "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+        "f4_source_wave": "none",
+        "handoff_source": "control_zero_hazard",
+        "hazard_label": "prophage_free_control",
+        "hazard_per_s": 0.0,
+        "host_preset": "murine_strep_spf",
+        "is_isogenic_csr": true,
+        "sub_wave": "F3d_murine_lysogen",
+        "total_days": 30.0
+      },
+      "D2_f4a_murine_1pM_unshielded": {
+        "block": "D2",
+        "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1pM_unshielded",
+        "hazard_per_s": 2.1662164510794354e-06,
+        "host_preset": "murine_strep_spf",
+        "is_isogenic_csr": true,
+        "sub_wave": "F3d_murine_lysogen",
+        "total_days": 30.0
+      },
+      "D2_f4a_murine_1uM_shielded": {
+        "block": "D2",
+        "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+        "f4_source_wave": "F4a",
+        "handoff_source": "CALIBRATED_POST_WAVE_F4A_MURINE",
+        "hazard_label": "f4a_murine_1uM_b12_shielded",
+        "hazard_per_s": 1.9999999999991253e-06,
+        "host_preset": "murine_strep_spf",
+        "is_isogenic_csr": true,
+        "sub_wave": "F3d_murine_lysogen",
+        "total_days": 30.0
+      },
+      "D2_human_1pM_comparator": {
+        "block": "D2",
+        "cross_host_scale_ratio_murine_vs_human_1pM": 11.817571765572792,
+        "f4_source_wave": "F4b_vs_F4a_scale_comparator",
+        "handoff_source": "locked_wave_f4b_handoff",
+        "hazard_label": "human_1pM_comparator_in_murine_host",
+        "hazard_per_s": 1.8330470032685602e-07,
+        "host_preset": "murine_strep_spf",
+        "is_isogenic_csr": true,
+        "sub_wave": "F3d_murine_lysogen",
+        "total_days": 30.0
+      }
+    },
+    "is_lysogen_active": true,
+    "locked_handoffs": {
+      "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+      "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+      "f4b_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+      "f4b_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac"
+    },
+    "lysogen_target_strain_type": 1,
+    "n_cells": 4,
+    "n_paired_seeds_per_cell": 20,
+    "sub_wave": "F3d_murine_lysogen"
+  },
+  "launch_blockers": [],
+  "max_arms_per_sub_wave": 150,
+  "partition_arm_counts": {
+    "lysogen_hazard_campaign": 80
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "ready_for_launch": true,
+  "schema_version": "wave_f3_batch_manifest.v1",
+  "sub_wave": "F3d_murine_lysogen",
+  "total_arms": 80,
+  "train_benchmarks_excluded_from_heldout": [
+    "LONG-07",
+    "LONG-04",
+    "LONG-06"
+  ],
+  "upstream_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa"
+}

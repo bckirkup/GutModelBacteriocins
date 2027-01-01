@@ -1,0 +1,773 @@
+{
+  "arms": [
+    {
+      "arm_id": "purge_mechanical_only_control_r00",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "c16a7f5567d6c7b76768c4c62f17e552a8081fda94356513f8ffa6854b8f36fb",
+      "host_preset": "human_mri_v2",
+      "index": 0,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830800,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 0
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r00.json",
+      "seed": 830800,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r01",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "11a592ceea6e00c83e592ac2c917dcf2810fc30cd7f8a203adaaa79f554b1d39",
+      "host_preset": "human_mri_v2",
+      "index": 1,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830801,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 1
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r01.json",
+      "seed": 830801,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r02",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "f6f3e3e5aa8e5a48db5b0ecd85bcec79be1ba13a8574b818c573c8c428fbef41",
+      "host_preset": "human_mri_v2",
+      "index": 2,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830802,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 2
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r02.json",
+      "seed": 830802,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r03",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "cf8758065d3345b7739af5cbe33218b1a28b0eafa558b8b233063bcd788fc66f",
+      "host_preset": "human_mri_v2",
+      "index": 3,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830803,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 3
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r03.json",
+      "seed": 830803,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r04",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "a631ae8393c0b50d6b42c02de7a61d8dcd721b6f721045b8ffc1e032d67b0e8b",
+      "host_preset": "human_mri_v2",
+      "index": 4,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830804,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 4
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r04.json",
+      "seed": 830804,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r05",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "cbae27372a9f35c18223b77cd47a03dc74adbe9a0521fba706142a3cd7440eec",
+      "host_preset": "human_mri_v2",
+      "index": 5,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830805,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 5
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r05.json",
+      "seed": 830805,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r06",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "e94b8f35edd6af494ff3d9f33bca52c81e2778fb86ba1f6d97db6be456acb393",
+      "host_preset": "human_mri_v2",
+      "index": 6,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830806,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 6
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r06.json",
+      "seed": 830806,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r07",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "7b1f4a61bd884b843c3160ae1d6863e61a80488753a1c89cfe85b5dde25d83e7",
+      "host_preset": "human_mri_v2",
+      "index": 7,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830807,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 7
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r07.json",
+      "seed": 830807,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r08",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "ee7ee01ef7ce7f02d01e762981942c59ddbec1b8273760754d4c14ceaf0c61c2",
+      "host_preset": "human_mri_v2",
+      "index": 8,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830808,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 8
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r08.json",
+      "seed": 830808,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r09",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "dd8cc8a08332e480b1257039e79b0dd1429cee4ec5a3515e9e7d5b6a6b7b1dab",
+      "host_preset": "human_mri_v2",
+      "index": 9,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830809,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 9
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r09.json",
+      "seed": 830809,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r10",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "13a73dc009971f36b1f458ada2c25a578d38be57d36a5cbca30d07fc1f503fe5",
+      "host_preset": "human_mri_v2",
+      "index": 10,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830810,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 10
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r10.json",
+      "seed": 830810,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r11",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "b9cd3bd5dc9a1547504e1df911e5bc252d0162958b54d031c1908688a349a6f1",
+      "host_preset": "human_mri_v2",
+      "index": 11,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830811,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 11
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r11.json",
+      "seed": 830811,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r12",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "cdb613e4ce584d31508530817664bdbf20d90baa9660dd4cf8ad27d7e5ccc83e",
+      "host_preset": "human_mri_v2",
+      "index": 12,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830812,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 12
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r12.json",
+      "seed": 830812,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r13",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "770a491fac28fb9c9cd13ac0476743c0a8ac14fc2254087a63f396c6db7e855d",
+      "host_preset": "human_mri_v2",
+      "index": 13,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830813,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 13
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r13.json",
+      "seed": 830813,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r14",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "217cdb0e2ea23cc9c4a6c20f04a54c68c3b51e21a1a8a985eda7712daaaaba11",
+      "host_preset": "human_mri_v2",
+      "index": 14,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830814,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 14
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r14.json",
+      "seed": 830814,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r15",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "92bc13f55c2800fca6e4ce36628181f9a6fdd0b1f8ce97e066717eab0d8618f8",
+      "host_preset": "human_mri_v2",
+      "index": 15,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830815,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 15
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r15.json",
+      "seed": 830815,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r16",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "a492f72037b0d1e4a65da2da48d5e39dc3348b7467299c76e44984a085456154",
+      "host_preset": "human_mri_v2",
+      "index": 16,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830816,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 16
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r16.json",
+      "seed": 830816,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r17",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "971d8f2e1df28d2d5918e79ebdae350a79ce426b2645fbcf9b02fe1b23854b86",
+      "host_preset": "human_mri_v2",
+      "index": 17,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830817,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 17
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r17.json",
+      "seed": 830817,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r18",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "e9eb337aeb3fdb2220f3c1aab7ef54067445f61cdc79020d242e260a7d559bf3",
+      "host_preset": "human_mri_v2",
+      "index": 18,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830818,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 18
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r18.json",
+      "seed": 830818,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "purge_mechanical_only_control_r19",
+      "benchmark_id": "PurgeProtocol",
+      "config_sha256": "36f3a4918288c3b8e2f56a319b3cc6c4c5704a956dafbbb6cf726d57a2911fb7",
+      "host_preset": "human_mri_v2",
+      "index": 19,
+      "metadata": {
+        "control_type": "mechanical_only_negative_control",
+        "engine_purge_protocol": "coordinated_mucosal_flush",
+        "f_ecoli_post_purge": -1.0,
+        "f_ecoli_post_purge_held_at_baseline": true,
+        "matched_treatment_protocol": "coordinated_mucosal_flush",
+        "paired_seed": 830819,
+        "purge_protocol": "mechanical_only_purge_control",
+        "replicate_index": 19
+      },
+      "model_variant": "purge_protocol_control",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3b_purge_controls/purge_mechanical_only_control_r19.json",
+      "seed": 830819,
+      "target_ids": [
+        "PurgeProtocol",
+        "MUC-16S-05"
+      ]
+    }
+  ],
+  "benchmark_arm_counts": {
+    "PurgeProtocol": 20
+  },
+  "benchmark_partition_manifest": {
+    "COL-07": {
+      "cohousing_coupling_implemented": true,
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_strep_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_ecology",
+      "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
+      "source_depth": "Abstract-Only (Paywalled)"
+    },
+    "F3D-LYSOGEN": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2+murine_strep_spf",
+      "partition": "lysogen_hazard_campaign",
+      "pillar": "pillar4_prophage_biocontainment",
+      "reference": "Wave F4b human & Wave F4a murine prophage hazard handoffs + PRO-04 (Hu et al. 2023, DOI:10.1038/s41522-023-00445-w)",
+      "source_depth": "Full-Text"
+    },
+    "HOST-ECO-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "porcine_consistent",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_host_ecology",
+      "reference": "Abraham, Gordon et al. 2012 AEM (DOI:10.1128/aem.01688-12)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-09": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Majeed, Gillor, Kerr & Riley 2010 ISME J (DOI:10.1038/ismej.2010.90)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-10": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Gordon, Riley & Pinou 1998 Microbiology (DOI:10.1099/00221287-144-8-2233)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "KIN-COL-11": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Bosak et al. 2018 Sci Rep (DOI:10.1038/s41598-018-30729-7)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Gordon et al. 2015 Environ Microbiol Rep (DOI:10.1111/1758-2229.12300)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Dixit et al. 2018 Environ Microbiol (DOI:10.1111/1462-2920.14028)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-04": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Garud et al. 2019 PLoS Biol (DOI:10.1371/journal.pbio.3000102)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-06": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Hildebrand et al. 2021 Cell Host Microbe (DOI:10.1016/j.chom.2021.05.008)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-07": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Wolff, Shoemaker & Garud 2023 mBio (DOI:10.1128/mbio.02502-22)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-08": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Chen & Garud 2022 Genome Research (DOI:10.1101/gr.276306.121)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Whole-microbiome mucosal 16S Enterobacteriaceae relative abundance (%)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-05": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Yilmaz et al. 2026 (DOI:10.1080/19490976.2026.2635866)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Biopsy qPCR 16S operon copies/mg mucosal E. coli",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-03": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Regional biopsy qPCR proximal-distal mucosal E. coli copies/mg",
+      "source_depth": "Full-Text"
+    },
+    "PurgeProtocol": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_perturbation",
+      "reference": "PR-B2 / C1-05 lumen_only vs coordinated_mucosal_flush recovery + mechanical_only negative control (MUC-16S-05)",
+      "source_depth": "Full-Text"
+    },
+    "TR-12": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "5_host_comparative_suite",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_transit_turnover",
+      "reference": "Barnes, Sidhu & Gordon 2007 Microbiology (DOI:10.1099/mic.2007/007120-0)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    }
+  },
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "secondary_amplification_modeled_layer3": false,
+    "transduction_modeled": false
+  },
+  "calibration_provenance": {
+    "dry_run_fixture": false,
+    "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+    "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+    "f4a_murine_h_1pM_per_s": 2.1662164510794354e-06,
+    "f4a_murine_h_1uM_per_s": 1.9999999999991253e-06,
+    "f4a_recalibration_status": "CALIBRATED_POST_WAVE_F4A_MURINE",
+    "patch_knot_rel_se": {
+      "k_micro_per_mm2": 0.008724367789921701,
+      "mu_gross_per_s": 0.004158203936010866,
+      "shed_rate_per_s": 0.0
+    },
+    "patch_table_v2_format_version": 4,
+    "patch_table_v2_path": "/home/ubuntu/repos/GutModelBacteriocins/data/patch_table_v2_locked.json",
+    "patch_table_v2_selftest": false,
+    "patch_table_v2_sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "patch_table_v2_validation_passed": true,
+    "production_status": "CALIBRATED_POST_WAVE_F1_AND_F4",
+    "prophage_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+    "prophage_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac",
+    "prophage_biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "secondary_amplification_modeled_layer3": false,
+      "transduction_modeled": false
+    },
+    "prophage_hazard_components": {
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "h_nuclease_1pM_bootstrap_ci95": {
+        "alpha": 0.05,
+        "ci_high": 7.395045151069871e-08,
+        "ci_low": 5.2319301467518174e-08,
+        "estimate": 6.330470032686595e-08,
+        "method": "bootstrap_pooled_ratio",
+        "n": 20
+      },
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_ros_per_s": 0.0,
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "prophage_hazard_consumption": {
+      "b12_shielded_h_nuclease_1uM_per_s_directly_tested_in_f3d": true,
+      "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed_in_f3a_f3c": true,
+      "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
+      "engine_status_serialization": "CALIBRATED_POST_WAVE_F4",
+      "f3c_non_lysogenic_dead_knob_stripped": true,
+      "f3d_lysogen_campaign_active": true,
+      "h_nuclease_1pM_per_s_retained_as_provenance": true,
+      "layer3_scalar_per_s": "h_total_1pM_per_s",
+      "reason": "Layer-3 exposes one concentration-independent first-order induction hazard; F3a-F3c retain h_total_1pM_per_s provenance on non-lysogenic strains with the vacuous F3c dead knob stripped, while F3d activates is_lysogen=true across host-matched F4b/F4a shielded, unshielded, PRO-04, and CI95 cells"
+    },
+    "prophage_inducible_hazard_per_s": 1.8330470032685602e-07,
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
+    "raw_spatial_hetero_ci95_high_ratio": 1.4727940820718168,
+    "raw_spatial_hetero_ci95_low_ratio": 1.0821814680112778,
+    "raw_spatial_hetero_overlap_ratio": 1.393456305802311,
+    "spatial_hetero_ci95_high": 0.42,
+    "spatial_hetero_ci95_low": 0.25,
+    "spatial_hetero_overlap": 0.33,
+    "spatial_hetero_overlap_source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "t_unit_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "t_unit_artifact_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "campaign": "cycle8_wave_f3_integrated_layer3",
+  "compute": {
+    "estimated_cpu_hours": 0.327,
+    "instance_type": "c6i.large",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.1.3-d02a3492"
+    ],
+    "digest": "sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "launch_blockers": [],
+  "max_arms_per_sub_wave": 150,
+  "partition_arm_counts": {
+    "held_out_frozen_validation": 20
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "ready_for_launch": true,
+  "schema_version": "wave_f3_batch_manifest.v1",
+  "sub_wave": "F3b_purge_controls",
+  "total_arms": 20,
+  "train_benchmarks_excluded_from_heldout": [
+    "LONG-07",
+    "LONG-04",
+    "LONG-06"
+  ],
+  "upstream_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa"
+}

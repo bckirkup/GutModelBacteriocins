@@ -1,0 +1,2258 @@
+{
+  "arms": [
+    {
+      "arm_id": "human_longitudinal_mech_r00",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "539d48e27ec9a4bcd73f9adc5085b1cb81a95bb3274515649c2083749211f228",
+      "host_preset": "human_mri_v2",
+      "index": 0,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830100,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r00.json",
+      "seed": 830100,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r01",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "1d21f60e137d7213f7240af9eec3175a6d384a618d60e5fd0328a01f35ccb5f6",
+      "host_preset": "human_mri_v2",
+      "index": 1,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830101,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r01.json",
+      "seed": 830101,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r02",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "64a6bd4bf4f4a794e687088a5da48213686badc06c0fb07469dbde537f88dc20",
+      "host_preset": "human_mri_v2",
+      "index": 2,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830102,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r02.json",
+      "seed": 830102,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r03",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "b67e572c0a794aa72dae865ad7743e46511703d0e8c8a84e764b8e6b868b4a9e",
+      "host_preset": "human_mri_v2",
+      "index": 3,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830103,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r03.json",
+      "seed": 830103,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r04",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "fe124581222b93f9880b5fcd04907d2e830a1239517a78d7b2fbb38478890dde",
+      "host_preset": "human_mri_v2",
+      "index": 4,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830104,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r04.json",
+      "seed": 830104,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r05",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "1b58cb407850bad2ec96d2e75bf4a142287086eee96d443b3fda1340ada82ef7",
+      "host_preset": "human_mri_v2",
+      "index": 5,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830105,
+        "replicate_index": 5
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r05.json",
+      "seed": 830105,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r06",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "8efc9052e5a471ae26ca8859b324405ca77398a60d930209730d9338b637e998",
+      "host_preset": "human_mri_v2",
+      "index": 6,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830106,
+        "replicate_index": 6
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r06.json",
+      "seed": 830106,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r07",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "5ce2ee7b3829a34807038681dc9163ab21f95ea7fe11f695d021987be4333f73",
+      "host_preset": "human_mri_v2",
+      "index": 7,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830107,
+        "replicate_index": 7
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r07.json",
+      "seed": 830107,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r08",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "e1a86d16267167a9b9bdbc65ac42e5a12ed02fa7ac83e11a2149550520323a33",
+      "host_preset": "human_mri_v2",
+      "index": 8,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830108,
+        "replicate_index": 8
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r08.json",
+      "seed": 830108,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r09",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "983eff3aede195e307191af9180d65c8d40f18a2afb0da1948a9abd56f6d8db8",
+      "host_preset": "human_mri_v2",
+      "index": 9,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830109,
+        "replicate_index": 9
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r09.json",
+      "seed": 830109,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r10",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "8f5464b6dd7b1f3c5c6aeec8e3806d0c61770ac8ffbda75ac6cb6486525347d7",
+      "host_preset": "human_mri_v2",
+      "index": 10,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830110,
+        "replicate_index": 10
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r10.json",
+      "seed": 830110,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r11",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "bc4f4781a041358a33d601a770ef6df3b36f951fc8124934395577d377cb0229",
+      "host_preset": "human_mri_v2",
+      "index": 11,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830111,
+        "replicate_index": 11
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r11.json",
+      "seed": 830111,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r12",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "f81be2a64703ace9319d0bf6a2ecd3d421b7f3411271fca0f3e835734813687d",
+      "host_preset": "human_mri_v2",
+      "index": 12,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830112,
+        "replicate_index": 12
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r12.json",
+      "seed": 830112,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r13",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "5f2429cb82bfd72bd9499d4b512350bd524be465431699e6050330239f541f40",
+      "host_preset": "human_mri_v2",
+      "index": 13,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830113,
+        "replicate_index": 13
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r13.json",
+      "seed": 830113,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r14",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "fd89d637bd0fc6e788bf1acdcdd5fbe75c3375d3ef450ff73e02412f34ef1299",
+      "host_preset": "human_mri_v2",
+      "index": 14,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830114,
+        "replicate_index": 14
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r14.json",
+      "seed": 830114,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r15",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "beac2d02eee77d5e4da5db8a1f9a2d98db74008d5289fa287995485a675b13a9",
+      "host_preset": "human_mri_v2",
+      "index": 15,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830115,
+        "replicate_index": 15
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r15.json",
+      "seed": 830115,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r16",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "818415ebd06755f18eba256791f2d00cb7174365bc592a60741eac8496e92480",
+      "host_preset": "human_mri_v2",
+      "index": 16,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830116,
+        "replicate_index": 16
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r16.json",
+      "seed": 830116,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r17",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "f495ca3f74840b39c01638e12d08515fe6514b8b4c99c6d998fc7a5305b4f348",
+      "host_preset": "human_mri_v2",
+      "index": 17,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830117,
+        "replicate_index": 17
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r17.json",
+      "seed": 830117,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r18",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "06f2e02f18c4e9fe1e1df0138387b7f95b60461069267bcd810c7b090ba83f41",
+      "host_preset": "human_mri_v2",
+      "index": 18,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830118,
+        "replicate_index": 18
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r18.json",
+      "seed": 830118,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r19",
+      "benchmark_id": "LONG-01",
+      "config_sha256": "a464d40191fd9c785584f08f8f52aa622830fc29395d62331d133ebd70c3909a",
+      "host_preset": "human_mri_v2",
+      "index": 19,
+      "metadata": {
+        "cohort_prefix": "human_longitudinal",
+        "is_isogenic_csr": false,
+        "paired_seed": 830119,
+        "replicate_index": 19
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/human_longitudinal_mech_r19.json",
+      "seed": 830119,
+      "target_ids": [
+        "LONG-01",
+        "LONG-02",
+        "LONG-08"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r00",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "db1824a8403e63708aa615e107ade5104286fc4c57c645d06a3d977cc9a6af2a",
+      "host_preset": "human_mri_v2",
+      "index": 20,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830200,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r00.json",
+      "seed": 830200,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r01",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "c9d2fb5c36a6ce5122eecda4c0c23f05cf3ed6ae6ef6f9ac95201490ebc557e9",
+      "host_preset": "human_mri_v2",
+      "index": 21,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830201,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r01.json",
+      "seed": 830201,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r02",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "5a2f093df83352f3380c5bec33dc18aa480495dcedd38eaa6cff51ec21d7b735",
+      "host_preset": "human_mri_v2",
+      "index": 22,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830202,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r02.json",
+      "seed": 830202,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r03",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "36a7616b347eebd08ef8b51a79f81c7ec0e1eaf1ba84608b3ba36c6e67d7b621",
+      "host_preset": "human_mri_v2",
+      "index": 23,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830203,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r03.json",
+      "seed": 830203,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r04",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "b7806e046ad9baf54d14d8c2e30cf75d6c964c732996f43aeb217966251c39f6",
+      "host_preset": "human_mri_v2",
+      "index": 24,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830204,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r04.json",
+      "seed": 830204,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r05",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "cac4a68f2258f7dc112c7be5f758311e59edbf9641e413ebe88f1344c8fa7a3c",
+      "host_preset": "human_mri_v2",
+      "index": 25,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830205,
+        "replicate_index": 5
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r05.json",
+      "seed": 830205,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r06",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "0420547a1313f1cc490fa6142fe334280f8530ec17a6cccf316babc1ac15e4a4",
+      "host_preset": "human_mri_v2",
+      "index": 26,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830206,
+        "replicate_index": 6
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r06.json",
+      "seed": 830206,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r07",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "df2c44d2552bb85708b4c56757fb4346262b06fb8551f4045c7fc15e9060d652",
+      "host_preset": "human_mri_v2",
+      "index": 27,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830207,
+        "replicate_index": 7
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r07.json",
+      "seed": 830207,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r08",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "9d1bc0ee777a7c865f016d4d9c0b4ad0d9ba63c33d55ae84d2534286afe257d1",
+      "host_preset": "human_mri_v2",
+      "index": 28,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830208,
+        "replicate_index": 8
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r08.json",
+      "seed": 830208,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "muc_strata_human_mech_r09",
+      "benchmark_id": "MUC-16S-05",
+      "config_sha256": "7d294dd83eaf0da49efb685328214180125c7eb8eb96022d67202d2f3a788464",
+      "host_preset": "human_mri_v2",
+      "index": 29,
+      "metadata": {
+        "cohort_prefix": "muc_strata_human",
+        "is_isogenic_csr": false,
+        "paired_seed": 830209,
+        "replicate_index": 9
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/muc_strata_human_mech_r09.json",
+      "seed": 830209,
+      "target_ids": [
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "MUC-16S-01",
+        "MUC-16S-05"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r00",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "acb64baa035d01a05dc02ccb3b980b4d3d49e991122d50306d83d8c86ab679ce",
+      "host_preset": "porcine_consistent",
+      "index": 30,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830300,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r00.json",
+      "seed": 830300,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r01",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "dcc1c5ddb3dad268496a479fdfcd17308eb187f9c9aa708ce307d554804059b6",
+      "host_preset": "porcine_consistent",
+      "index": 31,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830301,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r01.json",
+      "seed": 830301,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r02",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "7d58950b1783b3f68fb15fc295cd6bd88136b70e97dbf8ec97ef59cbbcb413f9",
+      "host_preset": "porcine_consistent",
+      "index": 32,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830302,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r02.json",
+      "seed": 830302,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r03",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "2d8302372cbde2d758b323977a5850368cb2f1968bbb105d537a1097ec1a95f5",
+      "host_preset": "porcine_consistent",
+      "index": 33,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830303,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r03.json",
+      "seed": 830303,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r04",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "ecc9ec3d35cda135c25e963441abaf59d25f315b370d8a2e3763ea97234aec72",
+      "host_preset": "porcine_consistent",
+      "index": 34,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830304,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r04.json",
+      "seed": 830304,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r05",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "a4cc61af2ced783f658c32593f3684ec5bd8a2bc2cf4ef6222f8891e665e56a2",
+      "host_preset": "porcine_consistent",
+      "index": 35,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830305,
+        "replicate_index": 5
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r05.json",
+      "seed": 830305,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r06",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "b276466ca2d7dfc9900948da8ca9e9437ee8d53add7a177d2e7a31d7bcefce8f",
+      "host_preset": "porcine_consistent",
+      "index": 36,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830306,
+        "replicate_index": 6
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r06.json",
+      "seed": 830306,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r07",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "8f2ccdabe8ad47cfe5f5a3163aca4e2401ec75c315cac866584b0f4869e171ad",
+      "host_preset": "porcine_consistent",
+      "index": 37,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830307,
+        "replicate_index": 7
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r07.json",
+      "seed": 830307,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r08",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "70200cb705da337f7e2407983e6bcb6f4248a1f3d51a191794a6994f71fc5a92",
+      "host_preset": "porcine_consistent",
+      "index": 38,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830308,
+        "replicate_index": 8
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r08.json",
+      "seed": 830308,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "host_eco01_porcine_mech_r09",
+      "benchmark_id": "HOST-ECO-01",
+      "config_sha256": "901aeb56c697b50ebf563281dbc6d4514a25611f823f767fc6d678125bcbf66d",
+      "host_preset": "porcine_consistent",
+      "index": 39,
+      "metadata": {
+        "cohort_prefix": "host_eco01_porcine",
+        "is_isogenic_csr": false,
+        "paired_seed": 830309,
+        "replicate_index": 9
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/host_eco01_porcine_mech_r09.json",
+      "seed": 830309,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r00",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "435cce4c347c0c644aa70a394dbfce4bc0e0ba13bfab890d9ae8314e5ccde177",
+      "host_preset": "murine_conventional_spf",
+      "index": 40,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830500,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r00.json",
+      "seed": 830500,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r01",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "f6b4277e0093d20d377019dc34a4be73dd255992d902c33c69d48b6534a816a8",
+      "host_preset": "murine_conventional_spf",
+      "index": 41,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830501,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r01.json",
+      "seed": 830501,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r02",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "b22750b8c29e55f1e902eec23dea29a89fadf2a7f98fe94425675fb152af421e",
+      "host_preset": "murine_conventional_spf",
+      "index": 42,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830502,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r02.json",
+      "seed": 830502,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r03",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "f35d217bb1cbcc35f029007119d34daa4ab08e69df69b4d0fc7a2c906138e156",
+      "host_preset": "murine_conventional_spf",
+      "index": 43,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830503,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r03.json",
+      "seed": 830503,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r04",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "f0d1715c3cfe7768bb840f90546ad22dcb31846bff9c72411c75a83c87625896",
+      "host_preset": "murine_conventional_spf",
+      "index": 44,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830504,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r04.json",
+      "seed": 830504,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r05",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "87ea3722ffe6f0ad31517fbe7e769f71058aa08f37c083f8bf51597ac9fa7fd7",
+      "host_preset": "murine_conventional_spf",
+      "index": 45,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830505,
+        "replicate_index": 5
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r05.json",
+      "seed": 830505,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r06",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "0dcad96a153f27eed2c7c02c1d73931dad8f5456e07a7791798b474684708795",
+      "host_preset": "murine_conventional_spf",
+      "index": 46,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830506,
+        "replicate_index": 6
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r06.json",
+      "seed": 830506,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r07",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "393e22ec80d18f27652164f500b636ff5074a68d729b2ee718e01968212a2e88",
+      "host_preset": "murine_conventional_spf",
+      "index": 47,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830507,
+        "replicate_index": 7
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r07.json",
+      "seed": 830507,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r08",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "d6799aa40c6cfea1e28812f68c0a21538f4d44f45f182b102c77dba15e2e1575",
+      "host_preset": "murine_conventional_spf",
+      "index": 48,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830508,
+        "replicate_index": 8
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r08.json",
+      "seed": 830508,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "kin_col10_murine_spf_mech_r09",
+      "benchmark_id": "KIN-COL-10",
+      "config_sha256": "7987908a96d70a5ffa48336683845cc1db04ad184fb45ab860d0efb629326bd6",
+      "host_preset": "murine_conventional_spf",
+      "index": 49,
+      "metadata": {
+        "cohort_prefix": "kin_col10_murine_spf",
+        "is_isogenic_csr": true,
+        "paired_seed": 830509,
+        "replicate_index": 9
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/kin_col10_murine_spf_mech_r09.json",
+      "seed": 830509,
+      "target_ids": [
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "KIN-COL-11"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r00",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "e520988d8e08f3bfe15ca97874c8264cf10760f3cfaee0d2a810ffa310136607",
+      "host_preset": "human_mri_v2",
+      "index": 50,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830700,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r00.json",
+      "seed": 830700,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r01",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "842b9d918f54129f7070204d7e42c8f90a1cb7b9768aeb7d41378cb37f42492e",
+      "host_preset": "human_mri_v2",
+      "index": 51,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830701,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r01.json",
+      "seed": 830701,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r02",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "26b305f310bc18d42172749dd3372792bc04a727b351b41cd8d05ba20b96817b",
+      "host_preset": "human_mri_v2",
+      "index": 52,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830702,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r02.json",
+      "seed": 830702,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r03",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "fc3653a0c29796181ae74046c211037e5cd3ede56a1b7b976fa6e7bf064e53ca",
+      "host_preset": "human_mri_v2",
+      "index": 53,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830703,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r03.json",
+      "seed": 830703,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r04",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "215cc7e1b1f5e6caa059afa00f9828b9484801dcb8b532b92eae12ad1ed4a830",
+      "host_preset": "human_mri_v2",
+      "index": 54,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830704,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r04.json",
+      "seed": 830704,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r05",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "fe4a0ba8220cb61dfe55bac7deddce681f8b94b745ce25321e9774fdbb7eb6bf",
+      "host_preset": "human_mri_v2",
+      "index": 55,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830705,
+        "replicate_index": 5
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r05.json",
+      "seed": 830705,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r06",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "3ef5e2538eed6f5b676fc358f3c61637f42abdd51b63915fbd3724a5188aaf30",
+      "host_preset": "human_mri_v2",
+      "index": 56,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830706,
+        "replicate_index": 6
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r06.json",
+      "seed": 830706,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r07",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "6e82af48a1521351842228ccdfb9fb1a4f44f2107a0636fdda9ba9e8f306a12e",
+      "host_preset": "human_mri_v2",
+      "index": 57,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830707,
+        "replicate_index": 7
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r07.json",
+      "seed": 830707,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r08",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "c2766ceae32f31c1850895774029bfc47c13a12a7cb0a8e61550dd4400c8ad71",
+      "host_preset": "human_mri_v2",
+      "index": 58,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830708,
+        "replicate_index": 8
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r08.json",
+      "seed": 830708,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "train_diag_long07_mech_r09",
+      "benchmark_id": "LONG-07",
+      "config_sha256": "62fb857194a39839496870c19eeed0f0e20609986683a8de833be6e5e3ba0262",
+      "host_preset": "human_mri_v2",
+      "index": 59,
+      "metadata": {
+        "cohort_prefix": "train_diag_long07",
+        "is_isogenic_csr": false,
+        "paired_seed": 830709,
+        "replicate_index": 9
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "train_calibration_fit",
+      "relative_config_path": "f3a_primary_heldout/train_diag_long07_mech_r09.json",
+      "seed": 830709,
+      "target_ids": [
+        "LONG-07",
+        "LONG-04",
+        "LONG-06"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_mech_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "611908247af01ad5214c8b56bce5a65aa871d986623446ce06c7ac3129410ad4",
+      "host_preset": "carnivore_fast",
+      "index": 60,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830400,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_carnivore_fast_mech_r00.json",
+      "seed": 830400,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_mech_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "b2ec1a9a352d41f125ba8b48b9abbaa082154d55f21e4679be83e6c5b2f8e587",
+      "host_preset": "carnivore_fast",
+      "index": 61,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830401,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_carnivore_fast_mech_r01.json",
+      "seed": 830401,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_mech_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "5050b4d781a0251567f4705a09de4277662d47f68e691fcc2e8348506d05ba4f",
+      "host_preset": "carnivore_fast",
+      "index": 62,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830402,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_carnivore_fast_mech_r02.json",
+      "seed": 830402,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_mech_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "c2a3df257b5a4b78904cd0fe236f0581cf0087999e8f7fea2403ef609af7111b",
+      "host_preset": "carnivore_fast",
+      "index": 63,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830403,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_carnivore_fast_mech_r03.json",
+      "seed": 830403,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_carnivore_fast_mech_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "a9c68eb9059a3c78ffe960366c84502dc2f2c8b304bb59a510ceab711ab03221",
+      "host_preset": "carnivore_fast",
+      "index": 64,
+      "metadata": {
+        "host_transit_h": 4.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830404,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_carnivore_fast_mech_r04.json",
+      "seed": 830404,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_mech_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "f888d79023b9405863f2a3fff641036d34b876eb05073722029cb8c5cda81641",
+      "host_preset": "murine_consistent",
+      "index": 65,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830410,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_murine_consistent_mech_r00.json",
+      "seed": 830410,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_mech_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "bc9783c7ee582c0a28e2fceb315c4527c81535f4f93fbcc4f888b7ea080f1ace",
+      "host_preset": "murine_consistent",
+      "index": 66,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830411,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_murine_consistent_mech_r01.json",
+      "seed": 830411,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_mech_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "e3f680a845c3d83e39d109aec826358b9f9b9677d14f9d42ffb349ccd53dfa9c",
+      "host_preset": "murine_consistent",
+      "index": 67,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830412,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_murine_consistent_mech_r02.json",
+      "seed": 830412,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_mech_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "de42fff49c5b5b67ead7b39ad474abda14fe8695e4d8db04fc1681ee3463c9cf",
+      "host_preset": "murine_consistent",
+      "index": 68,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830413,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_murine_consistent_mech_r03.json",
+      "seed": 830413,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_murine_consistent_mech_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "ed9a306faa4722166caaea64292bbbd1305c43eaa670371b86dde77c0bb27743",
+      "host_preset": "murine_consistent",
+      "index": 69,
+      "metadata": {
+        "host_transit_h": 6.5,
+        "is_isogenic_csr": true,
+        "paired_seed": 830414,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_murine_consistent_mech_r04.json",
+      "seed": 830414,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_mech_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "92b8b3d60ad93c7d04a6c6a0cffc3e3b6d3d629c6b64e2088a89ea40a1539fb9",
+      "host_preset": "rat_consistent",
+      "index": 70,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830420,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_rat_consistent_mech_r00.json",
+      "seed": 830420,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_mech_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "54e95ca148de15984786d603a41c51d0fd740a25972b3ed856cf0f75e4b8f416",
+      "host_preset": "rat_consistent",
+      "index": 71,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830421,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_rat_consistent_mech_r01.json",
+      "seed": 830421,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_mech_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "4ff224dab3744c0fc4160ebfa74b085e8a2400afe39e0df75516bba643099945",
+      "host_preset": "rat_consistent",
+      "index": 72,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830422,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_rat_consistent_mech_r02.json",
+      "seed": 830422,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_mech_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "71ab1564dc2c670b167d468515fa653c3d430d982fad8f8633969a0ec2639302",
+      "host_preset": "rat_consistent",
+      "index": 73,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830423,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_rat_consistent_mech_r03.json",
+      "seed": 830423,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_rat_consistent_mech_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "cc803dc51fc1868d3dd51404965596f39200f7d749179d5385e4acfdafe111af",
+      "host_preset": "rat_consistent",
+      "index": 74,
+      "metadata": {
+        "host_transit_h": 14.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830424,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_rat_consistent_mech_r04.json",
+      "seed": 830424,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_mech_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "0e963e6f2292b068f5e9382234764579da82cadf067bd4652abc65efbc96d59a",
+      "host_preset": "porcine_consistent",
+      "index": 75,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830430,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_porcine_consistent_mech_r00.json",
+      "seed": 830430,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_mech_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "b63712241499ebedcef95ec6c64b0ab652a694ce2c36e8a42cc048022b536dbb",
+      "host_preset": "porcine_consistent",
+      "index": 76,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830431,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_porcine_consistent_mech_r01.json",
+      "seed": 830431,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_mech_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "ad77d9cfe06dbb438cd6907c054a63cfc216b5dca415ac68f2efcfcf7092b464",
+      "host_preset": "porcine_consistent",
+      "index": 77,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830432,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_porcine_consistent_mech_r02.json",
+      "seed": 830432,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_mech_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "f0b88247e8290f325c62f09381507478a9986a5f66671edd5afd1fc89dcd80b9",
+      "host_preset": "porcine_consistent",
+      "index": 78,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830433,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_porcine_consistent_mech_r03.json",
+      "seed": 830433,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_porcine_consistent_mech_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "c9a6d9894f2acd6a2be0556c6182a1ffe847f7cb27268787bfbae88963295522",
+      "host_preset": "porcine_consistent",
+      "index": 79,
+      "metadata": {
+        "host_transit_h": 24.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830434,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_porcine_consistent_mech_r04.json",
+      "seed": 830434,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_mech_r00",
+      "benchmark_id": "TR-12",
+      "config_sha256": "5c5fcf210438d917143b5e173e1e3b7206bc36accbc77996900a73c1d1918fde",
+      "host_preset": "human_mri_v2",
+      "index": 80,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830440,
+        "replicate_index": 0
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_human_mri_v2_mech_r00.json",
+      "seed": 830440,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_mech_r01",
+      "benchmark_id": "TR-12",
+      "config_sha256": "4a70eebe15205efbd954d2e630d6cd05da5b7626870e211ea030be3d11dfe57f",
+      "host_preset": "human_mri_v2",
+      "index": 81,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830441,
+        "replicate_index": 1
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_human_mri_v2_mech_r01.json",
+      "seed": 830441,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_mech_r02",
+      "benchmark_id": "TR-12",
+      "config_sha256": "273e92416b73d887df26ce16dce0c892320624854d185e91527f0913d9dbf8d9",
+      "host_preset": "human_mri_v2",
+      "index": 82,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830442,
+        "replicate_index": 2
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_human_mri_v2_mech_r02.json",
+      "seed": 830442,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_mech_r03",
+      "benchmark_id": "TR-12",
+      "config_sha256": "a29c65e180ae1f6cb18c504e421e9ff661788c56d8c00dea41656f73f5c8ed2c",
+      "host_preset": "human_mri_v2",
+      "index": 83,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830443,
+        "replicate_index": 3
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_human_mri_v2_mech_r03.json",
+      "seed": 830443,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "tr12_human_mri_v2_mech_r04",
+      "benchmark_id": "TR-12",
+      "config_sha256": "62b498f060acd5086888f9aa26130b10a50635281953cc65822515afee00d583",
+      "host_preset": "human_mri_v2",
+      "index": 84,
+      "metadata": {
+        "host_transit_h": 30.0,
+        "is_isogenic_csr": true,
+        "paired_seed": 830444,
+        "replicate_index": 4
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/tr12_human_mri_v2_mech_r04.json",
+      "seed": 830444,
+      "target_ids": [
+        "TR-12"
+      ]
+    },
+    {
+      "arm_id": "col07_c00_mech",
+      "benchmark_id": "COL-07",
+      "config_sha256": "c16ebcfc95ce88ac6e370d9e8d2b5c3900273de1ccddcc6b762eda16fd9262d4",
+      "host_preset": "murine_strep_spf",
+      "index": 85,
+      "metadata": {
+        "cage_id": 0,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830600,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/col07_c00_mech.json",
+      "seed": 830600,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c01_mech",
+      "benchmark_id": "COL-07",
+      "config_sha256": "e256d1018631efc5f1026fbb94e6e2ed88ace5c0f3c189a6661ce16bb3fb6092",
+      "host_preset": "murine_strep_spf",
+      "index": 86,
+      "metadata": {
+        "cage_id": 1,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830610,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/col07_c01_mech.json",
+      "seed": 830610,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c02_mech",
+      "benchmark_id": "COL-07",
+      "config_sha256": "2e119889e898924f31cc3e28b5370d645743fcecc897423086be6f6cd4ad38ba",
+      "host_preset": "murine_strep_spf",
+      "index": 87,
+      "metadata": {
+        "cage_id": 2,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830620,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/col07_c02_mech.json",
+      "seed": 830620,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c03_mech",
+      "benchmark_id": "COL-07",
+      "config_sha256": "ab600fba60681fe9c4f3d688aac2fa154122554249d9332195770e09c29f7419",
+      "host_preset": "murine_strep_spf",
+      "index": 88,
+      "metadata": {
+        "cage_id": 3,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830630,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/col07_c03_mech.json",
+      "seed": 830630,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c04_mech",
+      "benchmark_id": "COL-07",
+      "config_sha256": "ccf9d7f2ad876be34f55d8b632078f8aa644d1d783a8b4c8074a3e61f2c195e0",
+      "host_preset": "murine_strep_spf",
+      "index": 89,
+      "metadata": {
+        "cage_id": 4,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830640,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/col07_c04_mech.json",
+      "seed": 830640,
+      "target_ids": [
+        "COL-07"
+      ]
+    },
+    {
+      "arm_id": "col07_c05_mech",
+      "benchmark_id": "COL-07",
+      "config_sha256": "cdf3d3c21a6e5a866e641236dbfc8dd214f12a257a1d2a946171d0551fa27b42",
+      "host_preset": "murine_strep_spf",
+      "index": 90,
+      "metadata": {
+        "cage_id": 5,
+        "cohousing_coupling_implemented": true,
+        "cohousing_n_hosts": 3,
+        "cohousing_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+        "host_initial_phenotypes": [
+          "C",
+          "R",
+          "S"
+        ],
+        "is_isogenic_csr": true,
+        "paired_seed": 830650,
+        "source_depth": "Abstract-Only (Paywalled)"
+      },
+      "model_variant": "mechanistic_frozen",
+      "partition": "held_out_frozen_validation",
+      "relative_config_path": "f3a_primary_heldout/col07_c05_mech.json",
+      "seed": 830650,
+      "target_ids": [
+        "COL-07"
+      ]
+    }
+  ],
+  "benchmark_arm_counts": {
+    "COL-07": 6,
+    "HOST-ECO-01": 10,
+    "KIN-COL-10": 10,
+    "LONG-01": 20,
+    "LONG-07": 10,
+    "MUC-16S-05": 10,
+    "TR-12": 25
+  },
+  "benchmark_partition_manifest": {
+    "COL-07": {
+      "cohousing_coupling_implemented": true,
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_strep_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_ecology",
+      "reference": "Kirkup & Riley 2004 Nature (DOI:10.1038/nature02429)",
+      "source_depth": "Abstract-Only (Paywalled)"
+    },
+    "F3D-LYSOGEN": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2+murine_strep_spf",
+      "partition": "lysogen_hazard_campaign",
+      "pillar": "pillar4_prophage_biocontainment",
+      "reference": "Wave F4b human & Wave F4a murine prophage hazard handoffs + PRO-04 (Hu et al. 2023, DOI:10.1038/s41522-023-00445-w)",
+      "source_depth": "Full-Text"
+    },
+    "HOST-ECO-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "porcine_consistent",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_host_ecology",
+      "reference": "Abraham, Gordon et al. 2012 AEM (DOI:10.1128/aem.01688-12)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-09": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Majeed, Gillor, Kerr & Riley 2010 ISME J (DOI:10.1038/ismej.2010.90)",
+      "source_depth": "Full-Text"
+    },
+    "KIN-COL-10": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Gordon, Riley & Pinou 1998 Microbiology (DOI:10.1099/00221287-144-8-2233)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "KIN-COL-11": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "murine_conventional_spf",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar4_colicin_kinetics",
+      "reference": "Bosak et al. 2018 Sci Rep (DOI:10.1038/s41598-018-30729-7)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Gordon et al. 2015 Environ Microbiol Rep (DOI:10.1111/1758-2229.12300)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Dixit et al. 2018 Environ Microbiol (DOI:10.1111/1462-2920.14028)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    },
+    "LONG-04": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Garud et al. 2019 PLoS Biol (DOI:10.1371/journal.pbio.3000102)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-06": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Hildebrand et al. 2021 Cell Host Microbe (DOI:10.1016/j.chom.2021.05.008)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-07": {
+      "excluded_from_heldout_pass_count": true,
+      "host_preset": "human_mri_v2",
+      "partition": "train_calibration_fit",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Wolff, Shoemaker & Garud 2023 mBio (DOI:10.1128/mbio.02502-22)",
+      "source_depth": "Full-Text"
+    },
+    "LONG-08": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_longitudinal",
+      "reference": "Chen & Garud 2022 Genome Research (DOI:10.1101/gr.276306.121)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-01": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Whole-microbiome mucosal 16S Enterobacteriaceae relative abundance (%)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-16S-05": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_16s",
+      "reference": "Yilmaz et al. 2026 (DOI:10.1080/19490976.2026.2635866)",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-02": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Biopsy qPCR 16S operon copies/mg mucosal E. coli",
+      "source_depth": "Full-Text"
+    },
+    "MUC-QPCR-03": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_qpcr",
+      "reference": "Regional biopsy qPCR proximal-distal mucosal E. coli copies/mg",
+      "source_depth": "Full-Text"
+    },
+    "PurgeProtocol": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "human_mri_v2",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar2_mucosal_perturbation",
+      "reference": "PR-B2 / C1-05 lumen_only vs coordinated_mucosal_flush recovery + mechanical_only negative control (MUC-16S-05)",
+      "source_depth": "Full-Text"
+    },
+    "TR-12": {
+      "excluded_from_heldout_pass_count": false,
+      "host_preset": "5_host_comparative_suite",
+      "partition": "held_out_frozen_validation",
+      "pillar": "pillar3_transit_turnover",
+      "reference": "Barnes, Sidhu & Gordon 2007 Microbiology (DOI:10.1099/mic.2007/007120-0)",
+      "source_depth": "Abstract-Only (secondary/directional bound)"
+    }
+  },
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "secondary_amplification_modeled_layer3": false,
+    "transduction_modeled": false
+  },
+  "calibration_provenance": {
+    "dry_run_fixture": false,
+    "f4a_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4a_full_launch_20261226T184214Z/WAVE_F4A_EVALUATION.json",
+    "f4a_artifact_sha256": "c1f65c6f950aea6f68a66b3d0425c8c8597cde06465eb7b0f806df1f8708cedc",
+    "f4a_murine_h_1pM_per_s": 2.1662164510794354e-06,
+    "f4a_murine_h_1uM_per_s": 1.9999999999991253e-06,
+    "f4a_recalibration_status": "CALIBRATED_POST_WAVE_F4A_MURINE",
+    "patch_knot_rel_se": {
+      "k_micro_per_mm2": 0.008724367789921701,
+      "mu_gross_per_s": 0.004158203936010866,
+      "shed_rate_per_s": 0.0
+    },
+    "patch_table_v2_format_version": 4,
+    "patch_table_v2_path": "/home/ubuntu/repos/GutModelBacteriocins/data/patch_table_v2_locked.json",
+    "patch_table_v2_selftest": false,
+    "patch_table_v2_sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "patch_table_v2_validation_passed": true,
+    "production_status": "CALIBRATED_POST_WAVE_F1_AND_F4",
+    "prophage_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/cycle8_ops/f4b_production_launch_20261227T202256Z/F4B_PROPHAGE_HAZARD_HANDOFF.json",
+    "prophage_artifact_sha256": "fd7a39edf432a62bb328d307f5f98f6beb7ecc793961f6a88230f3d0ae5613ac",
+    "prophage_biosafety_scope_boundaries": {
+      "conjugation_modeled": 0,
+      "orthogonal_kill_switch_required": true,
+      "secondary_amplification_modeled_layer3": false,
+      "transduction_modeled": false
+    },
+    "prophage_hazard_components": {
+      "b12_shielding_attenuation": 0.9999984692982362,
+      "h_nuclease_1pM_bootstrap_ci95": {
+        "alpha": 0.05,
+        "ci_high": 7.395045151069871e-08,
+        "ci_low": 5.2319301467518174e-08,
+        "estimate": 6.330470032686595e-08,
+        "method": "bootstrap_pooled_ratio",
+        "n": 20
+      },
+      "h_nuclease_1pM_per_s": 6.330470032686596e-08,
+      "h_nuclease_1uM_per_s": 9.690061644411517e-14,
+      "h_ros_per_s": 0.0,
+      "h_spont_per_s": 1.1999999999999012e-07,
+      "h_total_1pM_per_s": 1.8330470032685602e-07,
+      "h_total_1uM_per_s": 1.2000009690060793e-07,
+      "n_1pM": 20,
+      "n_1uM": 20
+    },
+    "prophage_hazard_consumption": {
+      "b12_shielded_h_nuclease_1uM_per_s_directly_tested_in_f3d": true,
+      "b12_shielded_h_nuclease_1uM_per_s_not_directly_consumed_in_f3a_f3c": true,
+      "engine_status_note": "native Layer-3 CALIBRATED_POST_WAVE_F4 acceptance required by the v2.1.0 contract",
+      "engine_status_serialization": "CALIBRATED_POST_WAVE_F4",
+      "f3c_non_lysogenic_dead_knob_stripped": true,
+      "f3d_lysogen_campaign_active": true,
+      "h_nuclease_1pM_per_s_retained_as_provenance": true,
+      "layer3_scalar_per_s": "h_total_1pM_per_s",
+      "reason": "Layer-3 exposes one concentration-independent first-order induction hazard; F3a-F3c retain h_total_1pM_per_s provenance on non-lysogenic strains with the vacuous F3c dead knob stripped, while F3d activates is_lysogen=true across host-matched F4b/F4a shielded, unshielded, PRO-04, and CI95 cells"
+    },
+    "prophage_inducible_hazard_per_s": 1.8330470032685602e-07,
+    "prophage_recalibration_status": "CALIBRATED_POST_WAVE_F4",
+    "raw_spatial_hetero_ci95_high_ratio": 1.4727940820718168,
+    "raw_spatial_hetero_ci95_low_ratio": 1.0821814680112778,
+    "raw_spatial_hetero_overlap_ratio": 1.393456305802311,
+    "spatial_hetero_ci95_high": 0.42,
+    "spatial_hetero_ci95_low": 0.25,
+    "spatial_hetero_overlap": 0.33,
+    "spatial_hetero_overlap_source": "unit_interval_mucosal_overlap_prior_f2_derived",
+    "t_unit_artifact_path": "/home/ubuntu/repos/GutModelBacteriocins/experiments/wave_f1/launch_f1c_20261225T193005Z/readout/T_UNIT_PATCH_POST_WAVE_F1C.json",
+    "t_unit_artifact_sha256": "cd61aa87bd6129875061682173c4745bddfa14b3934c54b0a6a778035477d046",
+    "t_unit_ci95_high_mol_m3": 1.5498380677702686e-08,
+    "t_unit_ci95_low_mol_m3": 1.3378151071340742e-08,
+    "t_unit_patch_mol_m3": 1.4370106621732902e-08,
+    "t_unit_recalibration_status": "CALIBRATED_POST_WAVE_F1"
+  },
+  "campaign": "cycle8_wave_f3_integrated_layer3",
+  "compute": {
+    "estimated_cpu_hours": 10.315,
+    "instance_type": "c6i.large",
+    "job_queue": "gutibm-cpu-spot",
+    "memory_mb": 3500,
+    "vcpus": 2
+  },
+  "ecr_image": {
+    "archival_tags": [
+      "release-v2.1.3-d02a3492"
+    ],
+    "digest": "sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:c39d5a3df6d822441da053541fbad4f2dda4ea7d69bae211fad17f90fc29b82f",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "excluded_controls_and_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "launch_blockers": [],
+  "max_arms_per_sub_wave": 150,
+  "partition_arm_counts": {
+    "held_out_frozen_validation": 81,
+    "train_calibration_fit": 10
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "ready_for_launch": true,
+  "schema_version": "wave_f3_batch_manifest.v1",
+  "sub_wave": "F3a_primary_heldout",
+  "total_arms": 91,
+  "train_benchmarks_excluded_from_heldout": [
+    "LONG-07",
+    "LONG-04",
+    "LONG-06"
+  ],
+  "upstream_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa"
+}
