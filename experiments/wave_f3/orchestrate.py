@@ -33,6 +33,7 @@ from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from wave_f3 import (
     DEFAULT_BIO_DT_S,
     DEFAULT_LHS_DRAWS,
+    F3D_PAIRED_SEEDS_PER_CELL,
     F3D_TOST_MARGIN_LOG10,
     WAVE_F3_SUB_WAVES,
 )
@@ -84,7 +85,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Optional path to locked Wave F4a murine evaluation JSON (defaults to locked F4a murine readout)",
     )
     gen.add_argument("--t-unit-artifact-sha256", default=None)
-    gen.add_argument("--prophage-artifact-sha256", default=None)
+    gen.add_argument(
+        "--prophage-artifact-sha256",
+        "--f4b-artifact-sha256",
+        dest="prophage_artifact_sha256",
+        default=None,
+    )
     gen.add_argument("--f4a-artifact-sha256", default=None)
     gen.add_argument(
         "--dry-run-fixture",
@@ -133,7 +139,13 @@ def _build_parser() -> argparse.ArgumentParser:
     ev_f3d.add_argument("--tost-margin-log10", type=float, default=F3D_TOST_MARGIN_LOG10)
     ev_f3d.add_argument("--alpha", type=float, default=0.05)
     ev_f3d.add_argument("--require-complete-design", action="store_true")
-    ev_f3d.add_argument("--expected-seeds-per-cell", type=int, default=None)
+    ev_f3d.add_argument(
+        "--expected-seeds-per-cell",
+        "--expected-replicates-per-cell",
+        dest="expected_seeds_per_cell",
+        type=int,
+        default=None,
+    )
 
     sens = sub.add_parser(
         "analyze-sensitivity",
@@ -234,6 +246,16 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
 
 
 def _cmd_evaluate_f3d(args: argparse.Namespace) -> int:
+    if (
+        args.require_complete_design
+        and args.expected_seeds_per_cell is not None
+        and int(args.expected_seeds_per_cell) != F3D_PAIRED_SEEDS_PER_CELL
+    ):
+        raise ValueError(
+            f"--require-complete-design conflicts with "
+            f"--expected-replicates-per-cell={args.expected_seeds_per_cell}; "
+            f"complete Wave F3d design requires exactly {F3D_PAIRED_SEEDS_PER_CELL} seeds per cell"
+        )
     in_path = validate_input_path(args.f3d_inputs)
     f3d_inputs = json.loads(in_path.read_text(encoding="utf-8"))
     report = evaluate_wave_f3d_lysogen(

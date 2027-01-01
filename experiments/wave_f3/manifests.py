@@ -422,6 +422,40 @@ def load_f4a_murine_artifact(path: str | Path) -> dict[str, Any]:
     }
 
 
+def _validate_artifact_sha256(
+    actual_sha: str | None,
+    expected_sha: str | None,
+    *,
+    label: str,
+) -> None:
+    """Fail closed when a caller-supplied SHA-256 pin mismatches the resolved digest."""
+    if expected_sha is None:
+        return
+    expected_norm = expected_sha.strip().lower()
+    actual_norm = "" if actual_sha is None else actual_sha.strip().lower()
+    if actual_norm != expected_norm:
+        raise ValueError(
+            f"{label} artifact SHA-256 {actual_sha} != locked expected {expected_norm}"
+        )
+
+
+def _resolve_f4b_sha256_pin(
+    prophage_artifact_sha256: str | None,
+    f4b_artifact_sha256: str | None,
+) -> str | None:
+    if (
+        prophage_artifact_sha256 is not None
+        and f4b_artifact_sha256 is not None
+        and prophage_artifact_sha256.strip().lower() != f4b_artifact_sha256.strip().lower()
+    ):
+        raise ValueError(
+            "Conflicting prophage_artifact_sha256 and f4b_artifact_sha256 pins supplied"
+        )
+    if prophage_artifact_sha256 is not None:
+        return prophage_artifact_sha256
+    return f4b_artifact_sha256
+
+
 def build_calibration_provenance(
     *,
     patch_table_v2_path: str | Path | None = None,
@@ -430,15 +464,21 @@ def build_calibration_provenance(
     f4a_artifact_path: str | Path | None = None,
     t_unit_artifact_sha256: str | None = None,
     prophage_artifact_sha256: str | None = None,
+    f4b_artifact_sha256: str | None = None,
     f4a_artifact_sha256: str | None = None,
     dry_run_fixture: bool = False,
 ) -> CalibrationProvenance:
     """Resolve explicit CLI/JSON calibration provenance (never hardcoded production defaults)."""
+    expected_f4b_sha = _resolve_f4b_sha256_pin(prophage_artifact_sha256, f4b_artifact_sha256)
+
     if dry_run_fixture:
         if patch_table_v2_path is not None or t_unit_artifact_path is not None:
             raise ValueError(
                 "Cannot combine --dry-run-fixture with production calibration artifact paths"
             )
+        _validate_artifact_sha256("0" * 64, t_unit_artifact_sha256, label="T_unit")
+        _validate_artifact_sha256(None, expected_f4b_sha, label="Prophage/F4b")
+        _validate_artifact_sha256(LOCKED_F4A_EVALUATION_SHA256, f4a_artifact_sha256, label="F4a")
         return CalibrationProvenance(
             patch_table_v2_path="fixtures/NOT_FOR_PRODUCTION_patch_table_v2.json",
             patch_table_v2_sha256="0" * 64,
@@ -475,10 +515,7 @@ def build_calibration_provenance(
 
     pt = load_patch_table_v2_provenance(patch_table_v2_path)
     tu = load_t_unit_artifact(t_unit_artifact_path)
-    if t_unit_artifact_sha256 is not None and tu["sha256"] != t_unit_artifact_sha256.lower():
-        raise ValueError(
-            f"T_unit artifact SHA-256 {tu['sha256']} != locked expected {t_unit_artifact_sha256.lower()}"
-        )
+    _validate_artifact_sha256(tu["sha256"], t_unit_artifact_sha256, label="T_unit")
     if prophage_artifact_path is None:
         raise ValueError(
             "Explicit --prophage-artifact (locked wave_f4b_prophage_hazard_handoff.v1 JSON) is required"
@@ -490,10 +527,7 @@ def build_calibration_provenance(
     prophage_sha = pp["sha256"]
     prophage_components = pp["hazard_components"]
     prophage_biosafety = pp["biosafety_scope_boundaries"]
-    if prophage_artifact_sha256 is not None and prophage_sha != prophage_artifact_sha256.lower():
-        raise ValueError(
-            f"Prophage artifact SHA-256 {prophage_sha} != locked expected {prophage_artifact_sha256.lower()}"
-        )
+    _validate_artifact_sha256(prophage_sha, expected_f4b_sha, label="Prophage/F4b")
 
     f4a_h_1um = F4A_MURINE_H_1UM_SHIELDED_PER_S
     f4a_h_1pm = F4A_MURINE_H_1PM_UNSHIELDED_PER_S
@@ -502,15 +536,12 @@ def build_calibration_provenance(
     f4a_status = "LOCKED_WAVE_F4A_MURINE_READOUT"
     if f4a_artifact_path is not None:
         f4a_data = load_f4a_murine_artifact(f4a_artifact_path)
-        if f4a_artifact_sha256 is not None and f4a_data["sha256"] != f4a_artifact_sha256.lower():
-            raise ValueError(
-                f"F4a artifact SHA-256 {f4a_data['sha256']} != locked expected {f4a_artifact_sha256.lower()}"
-            )
         f4a_h_1um = float(f4a_data["f4a_murine_h_1uM_per_s"])
         f4a_h_1pm = float(f4a_data["f4a_murine_h_1pM_per_s"])
         f4a_path = str(f4a_data["path"])
         f4a_sha = str(f4a_data["sha256"])
         f4a_status = str(f4a_data["f4a_recalibration_status"])
+    _validate_artifact_sha256(f4a_sha, f4a_artifact_sha256, label="F4a")
 
     return CalibrationProvenance(
         patch_table_v2_path=pt["path"],

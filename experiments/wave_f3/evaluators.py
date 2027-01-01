@@ -94,7 +94,9 @@ from wave_f3.configs import (
     ELIGIBLE_HELDOUT_EXIT_GATE_BENCHMARKS,
     F3D_ALL_CELL_IDS,
     F3D_HUMAN_CELL_ORDER,
+    F3D_HUMAN_SEED_BASE,
     F3D_MURINE_CELL_ORDER,
+    F3D_MURINE_SEED_BASE,
     TRAIN_CALIBRATION_BENCHMARKS,
     UPSTREAM_QUARANTINED_TRAIN_BENCHMARKS,
     WaveF3ArmSpec,
@@ -1557,9 +1559,10 @@ def _validate_sub_wave_structural_contracts(
                     f"Arm {arm_id} mechanical purge control must use protocol='coordinated_mucosal_flush'"
                 )
             f_post = float(purge_cfg.get("f_ecoli_post_purge", 1.0))
-            if f_post > 0.0:
+            if not math.isfinite(f_post) or not math.isclose(f_post, -1.0, abs_tol=1.0e-12):
                 raise ValueError(
-                    f"Arm {arm_id} mechanical-only purge control must hold f_ecoli_post_purge <= 0 (got {f_post!r})"
+                    f"Arm {arm_id} mechanical-only purge control must hold "
+                    f"f_ecoli_post_purge == -1.0 (retention sentinel; got {f_post!r})"
                 )
         elif sub_wave in WAVE_F3D_SUB_WAVES:
             if spec.model_variant != "lysogen_hazard_sweep":
@@ -1843,9 +1846,15 @@ def _paired_difference_and_tost(
     ci95 = [mean_diff - t_crit_95 * se_diff, mean_diff + t_crit_95 * se_diff]
     ci90 = [mean_diff - t_crit_90 * se_diff, mean_diff + t_crit_90 * se_diff]
 
+    nonzero = diff[np.abs(diff) > 1.0e-15]
+    if nonzero.size == 0:
+        p_wilcoxon = 1.0
+    else:
+        _, w_p = wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox")
+        p_wilcoxon = float(w_p)
+
     if se_diff <= 1.0e-15:
         p_t_two_sided = 1.0 if abs(mean_diff) <= 1.0e-15 else 0.0
-        p_wilcoxon = 1.0 if abs(mean_diff) <= 1.0e-15 else 0.0
         t_lower = math.inf if mean_diff > -tost_margin_log10 else -math.inf
         t_upper = -math.inf if mean_diff < tost_margin_log10 else math.inf
         p_lower = 0.0 if mean_diff > -tost_margin_log10 else 1.0
@@ -1853,12 +1862,6 @@ def _paired_difference_and_tost(
     else:
         t_res = ttest_rel(x_t, x_r, alternative="two-sided")
         p_t_two_sided = float(t_res.pvalue)
-        nonzero = diff[np.abs(diff) > 1.0e-15]
-        if nonzero.size == 0:
-            p_wilcoxon = 1.0
-        else:
-            _, w_p = wilcoxon(nonzero, alternative="two-sided", zero_method="wilcox")
-            p_wilcoxon = float(w_p)
         t_lower = (mean_diff + tost_margin_log10) / se_diff
         t_upper = (mean_diff - tost_margin_log10) / se_diff
         p_lower = float(1.0 - student_t.cdf(t_lower, df))
@@ -1903,6 +1906,50 @@ def _extract_f3d_endpoint_log10(arm_rec: Mapping[str, Any], *, label: str) -> fl
     )
 
 
+_F3D_PRESCRIBED_SEEDS_BY_CELL: dict[str, frozenset[int]] = {
+    **{
+        cid: frozenset(range(F3D_HUMAN_SEED_BASE, F3D_HUMAN_SEED_BASE + F3D_PAIRED_SEEDS_PER_CELL))
+        for cid in F3D_HUMAN_CELL_ORDER
+    },
+    **{
+        cid: frozenset(range(F3D_MURINE_SEED_BASE, F3D_MURINE_SEED_BASE + F3D_PAIRED_SEEDS_PER_CELL))
+        for cid in F3D_MURINE_CELL_ORDER
+    },
+}
+
+
+def _verify_optional_biosafety_scope(
+    raw_boundaries: Any,
+    *,
+    expected: dict[str, Any],
+    error_message: str,
+) -> bool:
+    """Validate optional biosafety_scope_boundaries; return True only when present and verified."""
+    if raw_boundaries is None:
+        return False
+    if not isinstance(raw_boundaries, Mapping) or dict(raw_boundaries) != expected:
+        raise ValueError(error_message)
+    return True
+
+
+def _assess_f3d_complete_design(
+    cell_summaries: Mapping[str, Any],
+    endpoints_by_cell: Mapping[str, Mapping[int, float]],
+    total_arms_evaluated: int,
+) -> tuple[bool, bool, bool]:
+    """Return (complete_220_arm_design, exact_11_cell_roster, exact_prescribed_20_seed_sets)."""
+    exact_cell_roster = set(cell_summaries.keys()) == set(F3D_ALL_CELL_IDS)
+    exact_prescribed_seeds = exact_cell_roster and all(
+        set(endpoints_by_cell[cid].keys()) == _F3D_PRESCRIBED_SEEDS_BY_CELL[cid]
+        for cid in F3D_ALL_CELL_IDS
+    )
+    expected_total_arms = len(F3D_ALL_CELL_IDS) * F3D_PAIRED_SEEDS_PER_CELL
+    complete_220_arm_design = bool(
+        exact_cell_roster and exact_prescribed_seeds and total_arms_evaluated == expected_total_arms
+    )
+    return complete_220_arm_design, exact_cell_roster, exact_prescribed_seeds
+
+
 def evaluate_wave_f3d_lysogen(
     f3d_inputs: Mapping[str, Any],
     *,
@@ -1931,6 +1978,17 @@ def evaluate_wave_f3d_lysogen(
     scale gap (D2), ``PRO-04`` secondary-amplification brackets (D3), and
     ``F4b`` ``CI95`` uncertainty bounds (D4).
     """
+    if (
+        require_complete_design
+        and expected_seeds_per_cell is not None
+        and int(expected_seeds_per_cell) != F3D_PAIRED_SEEDS_PER_CELL
+    ):
+        raise ValueError(
+            f"require_complete_design=True conflicts with expected_seeds_per_cell="
+            f"{expected_seeds_per_cell}; complete Wave F3d design requires exactly "
+            f"{F3D_PAIRED_SEEDS_PER_CELL} prescribed seeds per cell"
+        )
+
     cells_raw = f3d_inputs.get("cells")
     if not isinstance(cells_raw, Mapping) or not cells_raw:
         raise ValueError("f3d_inputs must contain a non-empty 'cells' mapping")
@@ -1940,17 +1998,17 @@ def evaluate_wave_f3d_lysogen(
         if missing_cells:
             raise ValueError(f"Wave F3d complete design missing cells: {missing_cells}")
 
-    if (
-        "biosafety_scope_boundaries" in f3d_inputs
-        and dict(f3d_inputs["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES)
-    ):
-        raise ValueError(
-            "f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract"
-        )
+    expected_biosafety = dict(BIOSAFETY_SCOPE_BOUNDARIES)
+    campaign_biosafety_verified = _verify_optional_biosafety_scope(
+        f3d_inputs.get("biosafety_scope_boundaries"),
+        expected=expected_biosafety,
+        error_message="f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract",
+    )
 
     cell_summaries: dict[str, Any] = {}
     endpoints_by_cell: dict[str, dict[int, float]] = {}
     total_arms_evaluated = 0
+    n_arms_biosafety_verified = 0
     max_ledger_err = 0.0
     total_burst_routed = 0
 
@@ -1980,11 +2038,12 @@ def evaluate_wave_f3d_lysogen(
             if rec.get("is_lysogen") is not True:
                 raise ValueError(f"{label}: Wave F3d arm must have is_lysogen=True")
 
-            if (
-                "biosafety_scope_boundaries" in rec
-                and dict(rec["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES)
+            if _verify_optional_biosafety_scope(
+                rec.get("biosafety_scope_boundaries"),
+                expected=expected_biosafety,
+                error_message=f"{label}: arm biosafety_scope_boundaries mismatch",
             ):
-                raise ValueError(f"{label}: arm biosafety_scope_boundaries mismatch")
+                n_arms_biosafety_verified += 1
 
             hazard = float(rec["hazard_per_s"])
             if not math.isfinite(hazard) or hazard < 0.0:
@@ -2123,21 +2182,34 @@ def evaluate_wave_f3d_lysogen(
             "equivalent_within_tost_holm": bool(p_tost_holm < alpha),
         }
 
+    complete_220_arm_design, exact_cell_roster, exact_prescribed_seeds = _assess_f3d_complete_design(
+        cell_summaries,
+        endpoints_by_cell,
+        total_arms_evaluated,
+    )
+    all_arms_biosafety_verified = (
+        total_arms_evaluated > 0 and n_arms_biosafety_verified == total_arms_evaluated
+    )
+    biosafety_scope_boundaries_ok = bool(
+        campaign_biosafety_verified or all_arms_biosafety_verified
+    )
+    biosafety_status = "verified" if biosafety_scope_boundaries_ok else "unverified_missing"
+    biosafety_out = dict(BIOSAFETY_SCOPE_BOUNDARIES) if biosafety_scope_boundaries_ok else None
+    design_ok = complete_220_arm_design if require_complete_design else True
+    passed = bool(design_ok and biosafety_scope_boundaries_ok)
+
     return {
         "schema_version": "wave_f3d_lysogen_evaluation.v1",
-        "passed": True,
+        "passed": passed,
         "total_arms_evaluated": total_arms_evaluated,
         "n_cells_evaluated": len(cell_summaries),
-        "complete_220_arm_design": bool(
-            set(F3D_ALL_CELL_IDS).issubset(cell_summaries.keys())
-            and total_arms_evaluated == len(F3D_ALL_CELL_IDS) * F3D_PAIRED_SEEDS_PER_CELL
-        ),
+        "complete_220_arm_design": complete_220_arm_design,
         "human_cells_present": [c for c in F3D_HUMAN_CELL_ORDER if c in cell_summaries],
         "murine_cells_present": [c for c in F3D_MURINE_CELL_ORDER if c in cell_summaries],
         "tost_margin_log10": float(tost_margin_log10),
         "alpha": float(alpha),
         "holm_bonferroni_family_size": len(contrasts_out),
-        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "biosafety_scope_boundaries": biosafety_out,
         "invariants": {
             "ledger_conservation_ok": True,
             "max_ledger_conservation_rel_err": max_ledger_err,
@@ -2147,7 +2219,13 @@ def evaluate_wave_f3d_lysogen(
             "lytic_deaths_nonzero_for_h_gt_0_and_zero_for_h_eq_0_ok": True,
             "pairwise_trajectory_uniqueness_ok": True,
             "pairwise_trajectory_uniqueness_tol": float(uniqueness_tol),
-            "biosafety_scope_boundaries_ok": True,
+            "complete_220_arm_design_ok": complete_220_arm_design,
+            "exact_11_cell_roster_ok": exact_cell_roster,
+            "exact_prescribed_20_seed_sets_ok": exact_prescribed_seeds,
+            "biosafety_scope_boundaries_ok": biosafety_scope_boundaries_ok,
+            "biosafety_scope_boundaries_status": biosafety_status,
+            "campaign_biosafety_scope_boundaries_present": campaign_biosafety_verified,
+            "arms_with_biosafety_scope_boundaries": n_arms_biosafety_verified,
         },
         "cell_summaries": cell_summaries,
         "contrasts": contrasts_out,

@@ -53,6 +53,7 @@ from wave_f3.configs import (
 )
 from wave_f3.evaluators import (
     F3D_PRESPECIFIED_CONTRASTS,
+    _paired_difference_and_tost,
     apply_finite_pick_binomial_lod,
     apply_one_cell_per_sliver_left_censoring,
     assert_pairwise_trajectory_uniqueness,
@@ -473,21 +474,22 @@ def test_f3b_mechanical_only_purge_control_paired_with_coordinated_flush(tmp_pat
     delta = purge_eval["coordinated_vs_mechanical_control"]
     assert delta["rebound_rate_delta_coord_minus_ctrl"] == pytest.approx(0.60 - 0.15)
 
-    # Prelaunch validator fails closed if mechanical control sets f_ecoli_post_purge > 0
+    # Prelaunch validator fails closed unless mechanical control holds exact retention sentinel -1.0
     out_dir = tmp_path / "purge_ctrl_tamper"
     write_wave_f3_manifests(out_dir, prov, sub_waves=("F3b_purge_controls",), skip_aws=True)
     mpath = out_dir / "manifest_f3b_purge_controls.json"
-    manifest = json.loads(mpath.read_text(encoding="utf-8"))
-    arm0 = manifest["arms"][0]
-    cfg_path = out_dir / arm0["relative_config_path"]
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    cfg["layer3"]["purge"]["f_ecoli_post_purge"] = 0.02
-    raw = json.dumps(cfg, indent=2, sort_keys=True) + "\n"
-    cfg_path.write_text(raw, encoding="utf-8")
-    arm0["config_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
-    mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    with pytest.raises(ValueError, match="f_ecoli_post_purge <= 0"):
-        validate_f3_prelaunch(mpath, config_root=out_dir, require_calibrated=False, skip_aws=True)
+    for invalid_f_post in (0.02, 0.0, -0.5):
+        manifest = json.loads(mpath.read_text(encoding="utf-8"))
+        arm0 = manifest["arms"][0]
+        cfg_path = out_dir / arm0["relative_config_path"]
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        cfg["layer3"]["purge"]["f_ecoli_post_purge"] = invalid_f_post
+        raw = json.dumps(cfg, indent=2, sort_keys=True) + "\n"
+        cfg_path.write_text(raw, encoding="utf-8")
+        arm0["config_sha256"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        with pytest.raises(ValueError, match="f_ecoli_post_purge == -1.0"):
+            validate_f3_prelaunch(mpath, config_root=out_dir, require_calibrated=False, skip_aws=True)
 
 
 # ---------------------------------------------------------------------------
@@ -748,3 +750,184 @@ def test_orchestrate_cli_generate_and_evaluate_f3d_smoke(tmp_path: Path) -> None
     eval_report = json.loads(f3d_out.read_text(encoding="utf-8"))
     assert eval_report["passed"] is True
     assert eval_report["total_arms_evaluated"] == 220
+
+
+# ---------------------------------------------------------------------------
+# 6. Regression & unit tests for PR #668 review findings
+# ---------------------------------------------------------------------------
+
+
+def test_wave_f3d_complete_design_fails_on_22_records_and_conflicting_replicates(
+    tmp_path: Path,
+) -> None:
+    payload_22 = _build_synthetic_f3d_inputs(n_seeds=2)
+    report_22 = evaluate_wave_f3d_lysogen(payload_22, require_complete_design=True)
+    assert report_22["total_arms_evaluated"] == 22
+    assert report_22["n_cells_evaluated"] == 11
+    assert report_22["complete_220_arm_design"] is False
+    assert report_22["passed"] is False
+    assert report_22["invariants"]["exact_11_cell_roster_ok"] is True
+    assert report_22["invariants"]["exact_prescribed_20_seed_sets_ok"] is False
+
+    f3d_22_in = tmp_path / "f3d_22_inputs.json"
+    f3d_22_out = tmp_path / "f3d_22_eval.json"
+    f3d_22_in.write_text(json.dumps(payload_22), encoding="utf-8")
+    rc_22 = orchestrate_main(
+        [
+            "evaluate-f3d",
+            "--f3d-inputs",
+            str(f3d_22_in),
+            "--output",
+            str(f3d_22_out),
+            "--require-complete-design",
+        ]
+    )
+    assert rc_22 != 0
+    saved_22 = json.loads(f3d_22_out.read_text(encoding="utf-8"))
+    assert saved_22["passed"] is False
+    assert saved_22["complete_220_arm_design"] is False
+
+    # Conflicting replicate expectation in complete mode fails closed in API and CLI
+    with pytest.raises(ValueError, match="conflicts"):
+        evaluate_wave_f3d_lysogen(
+            payload_22,
+            require_complete_design=True,
+            expected_seeds_per_cell=2,
+        )
+    with pytest.raises(ValueError, match="conflicts"):
+        orchestrate_main(
+            [
+                "evaluate-f3d",
+                "--f3d-inputs",
+                str(f3d_22_in),
+                "--require-complete-design",
+                "--expected-replicates-per-cell",
+                "2",
+            ]
+        )
+
+    # Non-prescribed 20-seed set (shifted seeds) fails complete-design verification
+    payload_shifted = _build_synthetic_f3d_inputs(n_seeds=20)
+    for records in payload_shifted["cells"].values():
+        for rec in records:
+            rec["seed"] = int(rec["seed"]) + 10000
+    report_shifted = evaluate_wave_f3d_lysogen(payload_shifted, require_complete_design=True)
+    assert report_shifted["total_arms_evaluated"] == 220
+    assert report_shifted["complete_220_arm_design"] is False
+    assert report_shifted["passed"] is False
+
+    # Extra unexpected cell beyond the 11-cell roster fails complete-design verification
+    payload_extra = _build_synthetic_f3d_inputs(n_seeds=20)
+    payload_extra["cells"]["D9_unexpected_extra_cell"] = list(
+        payload_extra["cells"]["D1_ctrl_0"][:2]
+    )
+    report_extra = evaluate_wave_f3d_lysogen(payload_extra, require_complete_design=True)
+    assert report_extra["complete_220_arm_design"] is False
+    assert report_extra["passed"] is False
+    assert report_extra["invariants"]["exact_11_cell_roster_ok"] is False
+
+
+def test_paired_difference_and_tost_wilcoxon_constant_nonzero_and_zero() -> None:
+    res_const = _paired_difference_and_tost(
+        {1: 2.0, 2: 3.0},
+        {1: 1.0, 2: 2.0},
+        label="const_nonzero",
+    )
+    assert res_const["se_diff_log10"] == pytest.approx(0.0, abs=1.0e-15)
+    assert res_const["p_two_sided_wilcoxon"] == pytest.approx(0.5, abs=1.0e-12)
+
+    res_zero = _paired_difference_and_tost(
+        {1: 2.0, 2: 3.0},
+        {1: 2.0, 2: 3.0},
+        label="all_zero",
+    )
+    assert res_zero["p_two_sided_wilcoxon"] == pytest.approx(1.0, abs=1.0e-12)
+    assert res_zero["p_two_sided_paired_t"] == pytest.approx(1.0, abs=1.0e-12)
+
+
+def test_build_calibration_provenance_validates_default_f4a_and_f4b_sha256_pins(
+    tmp_path: Path,
+) -> None:
+    patch_v2, t_unit = _write_synthetic_patch_and_t_unit(tmp_path)
+    f4b_path = REPO_ROOT / LOCKED_F4B_HANDOFF_PATH
+
+    # Default F4a source (f4a_artifact_path=None) must still validate caller-supplied F4a SHA-256 pin
+    with pytest.raises(ValueError, match="F4a artifact SHA-256"):
+        build_calibration_provenance(
+            patch_table_v2_path=patch_v2,
+            t_unit_artifact_path=t_unit,
+            prophage_artifact_path=f4b_path,
+            prophage_artifact_sha256=LOCKED_F4B_HANDOFF_SHA256,
+            f4a_artifact_sha256="f" * 64,
+            dry_run_fixture=False,
+        )
+
+    # Matching default F4a pin + f4b_artifact_sha256 alias succeeds
+    prov_ok = build_calibration_provenance(
+        patch_table_v2_path=patch_v2,
+        t_unit_artifact_path=t_unit,
+        prophage_artifact_path=f4b_path,
+        f4b_artifact_sha256=LOCKED_F4B_HANDOFF_SHA256,
+        f4a_artifact_sha256=LOCKED_F4A_EVALUATION_SHA256,
+        dry_run_fixture=False,
+    )
+    assert prov_ok.f4a_artifact_sha256 == LOCKED_F4A_EVALUATION_SHA256
+    assert prov_ok.prophage_artifact_sha256 == LOCKED_F4B_HANDOFF_SHA256
+
+    # Mismatched f4b_artifact_sha256 pin fails closed
+    with pytest.raises(ValueError, match="Prophage/F4b artifact SHA-256"):
+        build_calibration_provenance(
+            patch_table_v2_path=patch_v2,
+            t_unit_artifact_path=t_unit,
+            prophage_artifact_path=f4b_path,
+            f4b_artifact_sha256="e" * 64,
+            dry_run_fixture=False,
+        )
+
+    # Dry-run fixture mode also rejects mismatched F4a / F4b pins instead of ignoring them
+    with pytest.raises(ValueError, match="F4a artifact SHA-256"):
+        build_calibration_provenance(
+            dry_run_fixture=True,
+            f4a_artifact_sha256="a" * 64,
+        )
+    with pytest.raises(ValueError, match="Prophage/F4b artifact SHA-256"):
+        build_calibration_provenance(
+            dry_run_fixture=True,
+            f4b_artifact_sha256="b" * 64,
+        )
+
+
+def test_wave_f3d_missing_biosafety_scope_boundaries_marked_unverified(tmp_path: Path) -> None:
+    payload = _build_synthetic_f3d_inputs(n_seeds=20)
+    payload.pop("biosafety_scope_boundaries", None)
+    for records in payload["cells"].values():
+        for rec in records:
+            rec.pop("biosafety_scope_boundaries", None)
+
+    report = evaluate_wave_f3d_lysogen(payload, require_complete_design=True)
+    assert report["complete_220_arm_design"] is True
+    assert report["biosafety_scope_boundaries"] is None
+    assert report["invariants"]["biosafety_scope_boundaries_ok"] is False
+    assert report["invariants"]["biosafety_scope_boundaries_status"] == "unverified_missing"
+    assert report["passed"] is False
+
+    f3d_in = tmp_path / "f3d_no_biosafety.json"
+    f3d_in.write_text(json.dumps(payload), encoding="utf-8")
+    rc = orchestrate_main(
+        [
+            "evaluate-f3d",
+            "--f3d-inputs",
+            str(f3d_in),
+            "--require-complete-design",
+        ]
+    )
+    assert rc != 0
+
+    # Partial arm-level coverage (only 1 arm out of 220) remains unverified
+    payload["cells"]["D1_ctrl_0"][0]["biosafety_scope_boundaries"] = dict(
+        BIOSAFETY_SCOPE_BOUNDARIES
+    )
+    report_partial = evaluate_wave_f3d_lysogen(payload, require_complete_design=True)
+    assert report_partial["invariants"]["biosafety_scope_boundaries_ok"] is False
+    assert report_partial["passed"] is False
+
