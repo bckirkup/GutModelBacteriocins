@@ -1466,7 +1466,7 @@ def build_f2b_uniform_z_control_configs(
         sub_wave=WAVE_F2B_UNIFORM_Z_SUB_WAVE,
         conditions=F2B_UNIFORM_Z_CONDITIONS,
         seeds=seeds,
-        arm_id_prefix="f2b_uz",
+        arm_id_prefix="f2b",
         block="spat_uniform_z_control",
         tier="tier2_microscopy_control",
         bio_dt_s=bio_dt_s,

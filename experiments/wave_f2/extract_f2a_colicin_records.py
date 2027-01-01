@@ -277,6 +277,14 @@ def _extract_one_row(
     return {"arm_id": arm_id, "seed": record["seed"], "block": record["block"]}
 
 
+SUPPORTED_COLICIN_BLOCKS: frozenset[str] = frozenset(
+    {
+        "colicin_kernel",
+        "colicin_kernel_robustness",
+    }
+)
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
     collection = json.loads(validate_input_path(Path(args.collection)).read_text(encoding="utf-8"))
     arms = load_manifest_arms(list(args.manifest))
@@ -284,23 +292,45 @@ def cmd_extract(args: argparse.Namespace) -> int:
     out_dir = Path(args.output_dir)
 
     rows: list[dict[str, Any]] = []
-    # Pre-filter the collection to colicin-kernel rows: in a mixed collection
+    # Pre-filter the collection to supported colicin blocks: in a mixed collection
     # (e.g. the full F2a campaign), failed validation/demographic arms must not
-    # fail the colicin extraction — they are scored by their own extractors.
-    colicin_ids = {aid for aid, a in arms.items() if str(a.get("block")) == "colicin_kernel"}
+    # fail colicin extraction — they are scored by their own extractors, while
+    # colicin_kernel and colicin_kernel_robustness retain their distinct block tags.
+    colicin_ids = {
+        aid for aid, a in arms.items() if str(a.get("block")) in SUPPORTED_COLICIN_BLOCKS
+    }
     filtered = dict(collection)
     if collection.get("records"):
         filtered["records"] = [
             row for row in collection["records"] if str(row.get("arm_id") or "") in colicin_ids
         ]
+    elif collection.get("sub_waves"):
+        filtered["sub_waves"] = {
+            sub_name: {
+                **sub_payload,
+                "rows": [
+                    row
+                    for row in (sub_payload.get("rows") or [])
+                    if str(row.get("arm_id") or "") in colicin_ids
+                ],
+            }
+            for sub_name, sub_payload in collection["sub_waves"].items()
+        }
     valid_rows, failures = iter_validated_collection_arms(filtered, arms)
-    if not filtered.get("records") and collection.get("records"):
+    has_input_rows = bool(collection.get("records")) or any(
+        bool(sub.get("rows")) for sub in (collection.get("sub_waves") or {}).values()
+    )
+    has_filtered_rows = bool(filtered.get("records")) or any(
+        bool(sub.get("rows")) for sub in (filtered.get("sub_waves") or {}).values()
+    )
+    if not has_filtered_rows and has_input_rows:
+        blocks_label = ", ".join(sorted(SUPPORTED_COLICIN_BLOCKS))
         failures.append(
-            "no colicin_kernel rows in the collection matched the supplied manifests — "
-            "the manifests likely omit the colicin launch"
+            f"no rows in colicin block(s) ({blocks_label}) in the collection matched the "
+            "supplied manifests — the manifests likely omit the colicin launch"
         )
     for arm_id, arm, h5_path in valid_rows:
-        if str(arm.get("block")) != "colicin_kernel":
+        if str(arm.get("block")) not in SUPPORTED_COLICIN_BLOCKS:
             continue
         try:
             rows.append(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import builtins
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -147,19 +148,28 @@ def _make_clean_locked_table() -> dict[str, Any]:
     )
 
 
-def _make_coupled_takeover_records(n: int = 10, *, takeover_seed: int | None = None) -> list[dict[str, Any]]:
+def _make_coupled_takeover_records(
+    n: int = 10,
+    *,
+    takeover_seed: int | None = None,
+    patch_table_sha256: str | None = None,
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for idx in range(n):
         seed = 20264001 + idx
         is_bad = takeover_seed is not None and seed == takeover_seed
-        rows.append(
-            {
-                "seed": seed,
-                "supercritical_takeover": is_bad,
-                "lumen_log10_cfu_ml": 8.1 if is_bad else 6.2,
-                "mucosa_frac_of_1e8": 0.08 if is_bad else 0.012,
-            }
-        )
+        row: dict[str, Any] = {
+            "seed": seed,
+            "supercritical_takeover": is_bad,
+            "mucosal_collapse": False,
+            "lumen_log10_cfu_ml": 8.1 if is_bad else 6.2,
+            "mucosa_frac_of_1e8": 0.08 if is_bad else 0.012,
+            "terminal_mucosa_frac_of_1e8": 0.08 if is_bad else 0.012,
+            "terminal_raw_focal_mucosa_cells": 1920.0 if is_bad else 288.0,
+        }
+        if patch_table_sha256 is not None:
+            row["patch_table_sha256"] = patch_table_sha256
+        rows.append(row)
     return rows
 
 
@@ -997,8 +1007,12 @@ def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixtur
     # 4. validate-patch-table + evaluate --wave F2a
     pt_path = tmp_path / "locked.json"
     pt_path.write_text(dumps_strict_json(_make_clean_locked_table()), encoding="utf-8")
+    pt_sha256 = hashlib.sha256(pt_path.read_bytes()).hexdigest()
     coupled_path = tmp_path / "coupled.json"
-    coupled_path.write_text(dumps_strict_json(_make_coupled_takeover_records(10)), encoding="utf-8")
+    coupled_path.write_text(
+        dumps_strict_json(_make_coupled_takeover_records(10, patch_table_sha256=pt_sha256)),
+        encoding="utf-8",
+    )
 
     rc = wave_f2_main(
         [
@@ -1013,6 +1027,7 @@ def test_cli_subcommands_end_to_end(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert rc == 0
     pt_out = json.loads(capsys.readouterr().out)
     assert pt_out["passed"] is True
+    assert pt_out["coupled_takeover_gate"]["table_digest_matched"] is True
 
     rc = wave_f2_main(["evaluate", "--wave", "F2a", "--patch-table", str(pt_path)])
     assert rc == 0

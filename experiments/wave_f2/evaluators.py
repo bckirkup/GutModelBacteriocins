@@ -591,6 +591,8 @@ def recompute_f2b_bounded_cis(
             },
         }
     )
+
+
 def _summarize_paired_differences(
     deltas: np.ndarray,
     *,
@@ -898,6 +900,18 @@ def validate_f2_prelaunch(
     )
 
 
+F2B_EVALUATION_SUB_WAVES: tuple[str, ...] = (
+    WAVE_F2B_SUB_WAVE,
+    WAVE_F2B_UNIFORM_Z_SUB_WAVE,
+)
+F2B_UNIFORM_Z_HEALTHY_CONDITION: str = "healthy_distal_uniform_z"
+F2B_UNIFORM_Z_INFLAMED_CONDITION: str = "inflamed_distal_uniform_z"
+F2B_UNIFORM_Z_REQUIRED_CONDITIONS: tuple[str, ...] = (
+    F2B_UNIFORM_Z_HEALTHY_CONDITION,
+    F2B_UNIFORM_Z_INFLAMED_CONDITION,
+)
+
+
 def evaluate_f2a_patch_table(
     *,
     patch_table: Mapping[str, Any] | str | Path | None = None,
@@ -906,8 +920,10 @@ def evaluate_f2a_patch_table(
     wave_f0_signoff: str | Path | None = None,
     git_sha: str | None = None,
     ecr_archival_tag: str | None = None,
-    coupled_takeover_check: Sequence[dict[str, Any]] | None = None,
+    coupled_takeover_check: Sequence[dict[str, Any]] | Mapping[str, Any] | None = None,
+    coupled_takeover_table_sha256: str | None = None,
     require_coupled_takeover_check: bool = False,
+    require_coupled_takeover_table_match: bool = False,
     schema_path: str | Path = LIVE_SCHEMA_V2_PATH,
     output_patch_table_path: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -937,15 +953,20 @@ def evaluate_f2a_patch_table(
             git_sha=str(git_sha),
             ecr_archival_tag=str(ecr_archival_tag),
             coupled_takeover_check=coupled_takeover_check,
+            coupled_takeover_table_sha256=coupled_takeover_table_sha256,
             require_coupled_takeover_check=require_coupled_takeover_check,
+            require_coupled_takeover_table_match=require_coupled_takeover_table_match,
             schema_path=schema_path,
             output_path=output_patch_table_path,
         )
         return sanitize_for_json({"wave": "F2a", **gate_report})
 
+    expected_table_sha256: str | None = None
     if isinstance(patch_table, (str, Path)):
         trusted = validate_input_path(patch_table)
-        table_dict = json.loads(trusted.read_text(encoding="utf-8"))
+        raw_bytes = trusted.read_bytes()
+        expected_table_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+        table_dict = json.loads(raw_bytes.decode("utf-8"))
     else:
         table_dict = dict(patch_table)  # type: ignore[arg-type]
 
@@ -953,18 +974,280 @@ def evaluate_f2a_patch_table(
         table_dict,
         schema_path=schema_path,
         coupled_takeover_check=coupled_takeover_check,
+        expected_patch_table_sha256=expected_table_sha256,
+        coupled_takeover_table_sha256=coupled_takeover_table_sha256,
         require_coupled_takeover_check=require_coupled_takeover_check,
+        require_coupled_takeover_table_match=require_coupled_takeover_table_match,
         raise_on_failure=False,
     )
     return sanitize_for_json({"wave": "F2a", **gate_report})
 
 
+def _evaluate_f2b_spat08_gate(
+    by_condition: Mapping[str, Sequence[Mapping[str, Any]]],
+    spat08_conds: list[str],
+    *,
+    spat08_min_gt_ratio: float,
+    require_all_targets: bool,
+    raw_pvalues: dict[str, float],
+    failures: list[str],
+) -> dict[str, Any] | None:
+    if spat08_conds:
+        gt_ratios = [
+            float(r["spat08_gt_outer_inner_ratio"])
+            for c in spat08_conds
+            for r in by_condition[c]
+        ]
+        log2fcs = np.asarray(
+            [float(r["spat08_gt_log2fc"]) for c in spat08_conds for r in by_condition[c]],
+            dtype=np.float64,
+        )
+        mean_ratio = float(np.mean(gt_ratios))
+        p_spat08 = (
+            float(stats.ttest_1samp(log2fcs, 0.0, alternative="greater").pvalue)
+            if log2fcs.size >= 2 and float(np.std(log2fcs, ddof=1)) > 1.0e-15
+            else (0.0 if float(np.mean(log2fcs)) > 0.0 else 1.0)
+        )
+        raw_pvalues["SPAT-08_outer_enrichment"] = p_spat08
+        spat08_ok = mean_ratio >= spat08_min_gt_ratio
+        if not spat08_ok:
+            failures.append(
+                f"SPAT-08 failed: mean outer/inner ratio {mean_ratio:.3f} < {spat08_min_gt_ratio}"
+            )
+        return {
+            "evaluated": True,
+            "conditions": spat08_conds,
+            "mean_gt_outer_inner_ratio": mean_ratio,
+            "mean_gt_log2fc": float(np.mean(log2fcs)),
+            "p_raw": p_spat08,
+            "passed": spat08_ok,
+        }
+    if require_all_targets:
+        failures.append("SPAT-08 not evaluated: missing healthy microscopy condition(s)")
+        return {"evaluated": False, "passed": False}
+    return None
+
+
+def _evaluate_f2b_spat09_gate(
+    by_condition: Mapping[str, Sequence[Mapping[str, Any]]],
+    distal_condition: str,
+    *,
+    spat09_min_distal_exclusion_frac: float,
+    require_all_targets: bool,
+    failures: list[str],
+) -> dict[str, Any] | None:
+    if distal_condition in by_condition:
+        dist_rows = by_condition[distal_condition]
+        excl_vals = np.asarray(
+            [float(r["spat09_frac_outside_inner_50um"]) for r in dist_rows], dtype=np.float64
+        )
+        mean_excl = float(np.mean(excl_vals))
+        spat09_ok = mean_excl >= spat09_min_distal_exclusion_frac
+        if not spat09_ok:
+            failures.append(
+                f"SPAT-09 failed: distal frac_outside_inner_50um={mean_excl:.3f} "
+                f"< {spat09_min_distal_exclusion_frac}"
+            )
+        return {
+            "evaluated": True,
+            "condition": distal_condition,
+            "mean_frac_outside_inner_50um": mean_excl,
+            "mean_sterile_inner_mucus_depth_um": float(
+                np.mean([float(r["spat09_sterile_inner_mucus_depth_um"]) for r in dist_rows])
+            ),
+            "passed": spat09_ok,
+        }
+    if require_all_targets:
+        failures.append(f"SPAT-09 not evaluated: missing condition {distal_condition!r}")
+        return {"evaluated": False, "passed": False}
+    return None
+
+
+def _evaluate_f2b_spat03_gate(
+    by_condition: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    spat03_min_seeded_morans_i: float,
+    require_all_targets: bool,
+    raw_pvalues: dict[str, float],
+    failures: list[str],
+) -> dict[str, Any] | None:
+    if (
+        "spat03_lattice_local_seeded" in by_condition
+        and "spat03_lattice_well_mixed_null" in by_condition
+    ):
+        seeded_mi = np.asarray(
+            [float(r["spat03_morans_i"]) for r in by_condition["spat03_lattice_local_seeded"]],
+            dtype=np.float64,
+        )
+        null_mi = np.asarray(
+            [float(r["spat03_morans_i"]) for r in by_condition["spat03_lattice_well_mixed_null"]],
+            dtype=np.float64,
+        )
+        if seeded_mi.size >= 2 and null_mi.size >= 2:
+            p_spat03 = float(
+                stats.mannwhitneyu(seeded_mi, null_mi, alternative="greater").pvalue
+            )
+        else:
+            p_spat03 = 1.0
+        raw_pvalues["SPAT-03_seeded_vs_null_morans_i"] = p_spat03
+        mean_seeded = float(np.mean(seeded_mi))
+        mean_null = float(np.mean(null_mi))
+        spat03_ok = mean_seeded >= spat03_min_seeded_morans_i and mean_seeded > mean_null
+        if not spat03_ok:
+            failures.append(
+                f"SPAT-03 failed: local-seeded Moran's I ({mean_seeded:.4f}) not exceeding "
+                f"well-mixed null ({mean_null:.4f}) and floor ({spat03_min_seeded_morans_i})"
+            )
+        return {
+            "evaluated": True,
+            "mean_seeded_morans_i": mean_seeded,
+            "mean_well_mixed_null_morans_i": mean_null,
+            "p_raw": p_spat03,
+            "passed": spat03_ok,
+        }
+    if require_all_targets:
+        failures.append(
+            "SPAT-03 not evaluated: missing 'spat03_lattice_local_seeded' or "
+            "'spat03_lattice_well_mixed_null'"
+        )
+        return {"evaluated": False, "passed": False}
+    return None
+
+
+def _evaluate_f2b_uniform_z_gates(
+    by_condition: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    min_paired_seeds: int,
+    spat08_min_gt_ratio: float,
+    spat09_min_distal_exclusion_frac: float,
+    require_all_targets: bool,
+    n_bootstrap: int,
+    rng_seed: int,
+    alpha: float,
+    raw_pvalues: dict[str, float],
+    failures: list[str],
+) -> tuple[dict[str, Any], int]:
+    """Evaluate paired-seed SPAT-08/SPAT-09 gates for F2b_uniform_z_control."""
+    expected_set = set(F2B_UNIFORM_Z_REQUIRED_CONDITIONS)
+    unexpected = sorted(set(by_condition.keys()) - expected_set)
+    if unexpected:
+        failures.append(
+            f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} contains unexpected condition(s): {unexpected}"
+        )
+    missing = [c for c in F2B_UNIFORM_Z_REQUIRED_CONDITIONS if c not in by_condition]
+    if missing and require_all_targets:
+        failures.append(
+            f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} missing required condition(s): {missing}"
+        )
+
+    seed_maps: dict[str, dict[int, Mapping[str, Any]]] = {}
+    for cond_id in F2B_UNIFORM_Z_REQUIRED_CONDITIONS:
+        rows = by_condition.get(cond_id, ())
+        smap: dict[int, Mapping[str, Any]] = {}
+        dup_seeds: list[int] = []
+        for row in rows:
+            s = int(row["seed"])
+            if s in smap:
+                dup_seeds.append(s)
+            else:
+                smap[s] = row
+        if dup_seeds:
+            failures.append(
+                f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} condition {cond_id} has duplicate seeds: "
+                f"{sorted(dup_seeds)}"
+            )
+        seed_maps[cond_id] = smap
+
+    healthy_map = seed_maps[F2B_UNIFORM_Z_HEALTHY_CONDITION]
+    inflamed_map = seed_maps[F2B_UNIFORM_Z_INFLAMED_CONDITION]
+    paired_seeds = sorted(set(healthy_map).intersection(inflamed_map))
+    unpaired_healthy = sorted(set(healthy_map) - set(inflamed_map))
+    unpaired_inflamed = sorted(set(inflamed_map) - set(healthy_map))
+    if unpaired_healthy or unpaired_inflamed:
+        failures.append(
+            f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} has unpaired seeds: "
+            f"healthy_only={unpaired_healthy}, inflamed_only={unpaired_inflamed}"
+        )
+    if require_all_targets and len(paired_seeds) < min_paired_seeds:
+        failures.append(
+            f"{WAVE_F2B_UNIFORM_Z_SUB_WAVE} requires >= {min_paired_seeds} paired seeds, "
+            f"got {len(paired_seeds)}"
+        )
+
+    target_gates: dict[str, Any] = {}
+    spat08_conds = (
+        [F2B_UNIFORM_Z_HEALTHY_CONDITION]
+        if F2B_UNIFORM_Z_HEALTHY_CONDITION in by_condition
+        else []
+    )
+    spat08_gate = _evaluate_f2b_spat08_gate(
+        by_condition,
+        spat08_conds,
+        spat08_min_gt_ratio=spat08_min_gt_ratio,
+        require_all_targets=require_all_targets,
+        raw_pvalues=raw_pvalues,
+        failures=failures,
+    )
+    if spat08_gate is not None:
+        target_gates["SPAT-08"] = spat08_gate
+
+    spat09_gate = _evaluate_f2b_spat09_gate(
+        by_condition,
+        F2B_UNIFORM_Z_HEALTHY_CONDITION,
+        spat09_min_distal_exclusion_frac=spat09_min_distal_exclusion_frac,
+        require_all_targets=require_all_targets,
+        failures=failures,
+    )
+    if spat09_gate is not None:
+        target_gates["SPAT-09"] = spat09_gate
+
+    if len(paired_seeds) >= 2:
+        paired_specs = (
+            (
+                "SPAT-08",
+                "spat08_gt_log2fc",
+                "paired_healthy_vs_inflamed_log2fc",
+                "SPAT-08_paired_healthy_vs_inflamed_log2fc",
+                rng_seed + 17,
+            ),
+            (
+                "SPAT-09",
+                "spat09_frac_outside_inner_50um",
+                "paired_healthy_vs_inflamed_exclusion",
+                "SPAT-09_paired_healthy_vs_inflamed_exclusion",
+                rng_seed + 29,
+            ),
+        )
+        for gate_key, metric_key, field_name, p_label, bseed in paired_specs:
+            deltas = np.asarray(
+                [
+                    float(healthy_map[s][metric_key]) - float(inflamed_map[s][metric_key])
+                    for s in paired_seeds
+                ],
+                dtype=np.float64,
+            )
+            paired_summary = _summarize_paired_differences(
+                deltas,
+                tost_margin=0.05,
+                n_bootstrap=n_bootstrap,
+                bootstrap_seed=bseed,
+                alpha=alpha,
+            )
+            raw_pvalues[p_label] = float(paired_summary["student_t"]["p_two_sided"])
+            if gate_key in target_gates:
+                target_gates[gate_key]["n_paired_seeds"] = len(paired_seeds)
+                target_gates[gate_key][field_name] = paired_summary
+
+    return target_gates, len(paired_seeds)
+
+
 def evaluate_f2b_spat_microscopy(
     records: Sequence[Mapping[str, Any]],
     *,
+    sub_wave: str = WAVE_F2B_SUB_WAVE,
     expected_arm_ids: Sequence[str] | None = None,
     require_all_targets: bool = True,
-    min_seeds_per_condition: int = 10,
+    min_seeds_per_condition: int | None = None,
     max_clip_ratio: float = MAX_CLIP_TO_FLUX_RATIO,
     spat08_min_gt_ratio: float = 1.0,
     spat09_min_distal_exclusion_frac: float = 0.80,
@@ -975,7 +1258,11 @@ def evaluate_f2b_spat_microscopy(
     require_pairwise_uniqueness: bool = True,
     uniqueness_tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
 ) -> dict[str, Any]:
-    """Score F2b C++ Layer-2 lean-snapshot microscopy outputs for SPAT-08/09/03."""
+    """Score F2b C++ Layer-2 lean-snapshot microscopy outputs for SPAT-08/09/03 or uniform-z."""
+    if sub_wave not in F2B_EVALUATION_SUB_WAVES:
+        raise ValueError(
+            f"Unsupported F2b sub_wave {sub_wave!r}; expected one of {F2B_EVALUATION_SUB_WAVES}"
+        )
     if AGENT_RECORD_DTYPE.itemsize != EXPECTED_AGENT_RECORD_BYTES:
         raise ValueError(
             f"AGENT_RECORD_DTYPE size changed: expected {EXPECTED_AGENT_RECORD_BYTES} B, "
@@ -988,6 +1275,16 @@ def evaluate_f2b_spat_microscopy(
         )
     if not records:
         raise ValueError("evaluate_f2b_spat_microscopy requires at least one arm record")
+
+    effective_min_seeds = (
+        int(min_seeds_per_condition)
+        if min_seeds_per_condition is not None
+        else (
+            TIER2_MIN_PAIRED_SEEDS
+            if sub_wave == WAVE_F2B_UNIFORM_Z_SUB_WAVE
+            else 10
+        )
+    )
 
     failures: list[str] = []
     seen_arms: set[str] = set()
@@ -1054,9 +1351,9 @@ def evaluate_f2b_spat_microscopy(
         uniqueness_tol=uniqueness_tol,
     )
     for cond_id, rows in sorted(by_condition.items()):
-        if len(rows) < min_seeds_per_condition:
+        if len(rows) < effective_min_seeds:
             failures.append(
-                f"condition {cond_id}: n={len(rows)} < required min_seeds_per_condition={min_seeds_per_condition}"
+                f"condition {cond_id}: n={len(rows)} < required min_seeds_per_condition={effective_min_seeds}"
             )
         within_chk = within_uniqueness[cond_id]
         if require_pairwise_uniqueness and not within_chk["passed"]:
@@ -1078,150 +1375,96 @@ def evaluate_f2b_spat_microscopy(
             f"ADV-049 F2b CI domain violation: {ci_bounds_audit['n_violations']} out-of-bounds CI(s)"
         )
 
-    # Target-level checks + Holm-Bonferroni family-wise adjustment across contrasts
     raw_pvalues: dict[str, float] = {}
-    target_gates: dict[str, Any] = {}
+    n_paired_seeds: int | None = None
+    if sub_wave == WAVE_F2B_UNIFORM_Z_SUB_WAVE:
+        target_gates, n_paired_seeds = _evaluate_f2b_uniform_z_gates(
+            by_condition,
+            min_paired_seeds=effective_min_seeds,
+            spat08_min_gt_ratio=spat08_min_gt_ratio,
+            spat09_min_distal_exclusion_frac=spat09_min_distal_exclusion_frac,
+            require_all_targets=require_all_targets,
+            n_bootstrap=n_bootstrap,
+            rng_seed=rng_seed,
+            alpha=alpha,
+            raw_pvalues=raw_pvalues,
+            failures=failures,
+        )
+    else:
+        target_gates = {}
+        spat08_conds = [c for c in condition_summaries if "healthy" in c]
+        spat08_gate = _evaluate_f2b_spat08_gate(
+            by_condition,
+            spat08_conds,
+            spat08_min_gt_ratio=spat08_min_gt_ratio,
+            require_all_targets=require_all_targets,
+            raw_pvalues=raw_pvalues,
+            failures=failures,
+        )
+        if spat08_gate is not None:
+            target_gates["SPAT-08"] = spat08_gate
 
-    # SPAT-08: outer > inner stratification across healthy conditions
-    spat08_conds = [c for c in condition_summaries if "healthy" in c]
-    if spat08_conds:
-        gt_ratios = [
-            float(r["spat08_gt_outer_inner_ratio"])
-            for c in spat08_conds
-            for r in by_condition[c]
-        ]
-        log2fcs = np.asarray(
-            [float(r["spat08_gt_log2fc"]) for c in spat08_conds for r in by_condition[c]],
-            dtype=np.float64,
+        spat09_gate = _evaluate_f2b_spat09_gate(
+            by_condition,
+            "spat08_09_healthy_distal",
+            spat09_min_distal_exclusion_frac=spat09_min_distal_exclusion_frac,
+            require_all_targets=require_all_targets,
+            failures=failures,
         )
-        mean_ratio = float(np.mean(gt_ratios))
-        p_spat08 = (
-            float(stats.ttest_1samp(log2fcs, 0.0, alternative="greater").pvalue)
-            if log2fcs.size >= 2 and float(np.std(log2fcs, ddof=1)) > 1.0e-15
-            else (0.0 if float(np.mean(log2fcs)) > 0.0 else 1.0)
-        )
-        raw_pvalues["SPAT-08_outer_enrichment"] = p_spat08
-        spat08_ok = mean_ratio >= spat08_min_gt_ratio
-        if not spat08_ok:
-            failures.append(
-                f"SPAT-08 failed: mean outer/inner ratio {mean_ratio:.3f} < {spat08_min_gt_ratio}"
-            )
-        target_gates["SPAT-08"] = {
-            "evaluated": True,
-            "conditions": spat08_conds,
-            "mean_gt_outer_inner_ratio": mean_ratio,
-            "mean_gt_log2fc": float(np.mean(log2fcs)),
-            "p_raw": p_spat08,
-            "passed": spat08_ok,
-        }
-    elif require_all_targets:
-        failures.append("SPAT-08 not evaluated: missing healthy microscopy condition(s)")
-        target_gates["SPAT-08"] = {"evaluated": False, "passed": False}
+        if spat09_gate is not None:
+            target_gates["SPAT-09"] = spat09_gate
 
-    # SPAT-09: distal inner mucus clearance (fraction outside inner 50 um)
-    if "spat08_09_healthy_distal" in condition_summaries:
-        dist_rows = by_condition["spat08_09_healthy_distal"]
-        excl_vals = np.asarray(
-            [float(r["spat09_frac_outside_inner_50um"]) for r in dist_rows], dtype=np.float64
+        spat03_gate = _evaluate_f2b_spat03_gate(
+            by_condition,
+            spat03_min_seeded_morans_i=spat03_min_seeded_morans_i,
+            require_all_targets=require_all_targets,
+            raw_pvalues=raw_pvalues,
+            failures=failures,
         )
-        mean_excl = float(np.mean(excl_vals))
-        spat09_ok = mean_excl >= spat09_min_distal_exclusion_frac
-        if not spat09_ok:
-            failures.append(
-                f"SPAT-09 failed: distal frac_outside_inner_50um={mean_excl:.3f} "
-                f"< {spat09_min_distal_exclusion_frac}"
-            )
-        target_gates["SPAT-09"] = {
-            "evaluated": True,
-            "condition": "spat08_09_healthy_distal",
-            "mean_frac_outside_inner_50um": mean_excl,
-            "mean_sterile_inner_mucus_depth_um": float(
-                np.mean([float(r["spat09_sterile_inner_mucus_depth_um"]) for r in dist_rows])
-            ),
-            "passed": spat09_ok,
-        }
-    elif require_all_targets:
-        failures.append("SPAT-09 not evaluated: missing condition 'spat08_09_healthy_distal'")
-        target_gates["SPAT-09"] = {"evaluated": False, "passed": False}
-
-    # SPAT-03: 2D lattice clustering (local-seeded vs well-mixed null Moran's I)
-    if (
-        "spat03_lattice_local_seeded" in condition_summaries
-        and "spat03_lattice_well_mixed_null" in condition_summaries
-    ):
-        seeded_mi = np.asarray(
-            [float(r["spat03_morans_i"]) for r in by_condition["spat03_lattice_local_seeded"]],
-            dtype=np.float64,
-        )
-        null_mi = np.asarray(
-            [float(r["spat03_morans_i"]) for r in by_condition["spat03_lattice_well_mixed_null"]],
-            dtype=np.float64,
-        )
-        if seeded_mi.size >= 2 and null_mi.size >= 2:
-            p_spat03 = float(
-                stats.mannwhitneyu(seeded_mi, null_mi, alternative="greater").pvalue
-            )
-        else:
-            p_spat03 = 1.0
-        raw_pvalues["SPAT-03_seeded_vs_null_morans_i"] = p_spat03
-        mean_seeded = float(np.mean(seeded_mi))
-        mean_null = float(np.mean(null_mi))
-        spat03_ok = mean_seeded >= spat03_min_seeded_morans_i and mean_seeded > mean_null
-        if not spat03_ok:
-            failures.append(
-                f"SPAT-03 failed: local-seeded Moran's I ({mean_seeded:.4f}) not exceeding "
-                f"well-mixed null ({mean_null:.4f}) and floor ({spat03_min_seeded_morans_i})"
-            )
-        target_gates["SPAT-03"] = {
-            "evaluated": True,
-            "mean_seeded_morans_i": mean_seeded,
-            "mean_well_mixed_null_morans_i": mean_null,
-            "p_raw": p_spat03,
-            "passed": spat03_ok,
-        }
-    elif require_all_targets:
-        failures.append(
-            "SPAT-03 not evaluated: missing 'spat03_lattice_local_seeded' or "
-            "'spat03_lattice_well_mixed_null'"
-        )
-        target_gates["SPAT-03"] = {"evaluated": False, "passed": False}
+        if spat03_gate is not None:
+            target_gates["SPAT-03"] = spat03_gate
 
     holm_adjusted = _holm_stepdown_adjust(raw_pvalues)
-    for target_key, p_label in (
-        ("SPAT-08", "SPAT-08_outer_enrichment"),
-        ("SPAT-03", "SPAT-03_seeded_vs_null_morans_i"),
+    for target_key, p_label, out_key in (
+        ("SPAT-08", "SPAT-08_outer_enrichment", "p_holm"),
+        ("SPAT-08", "SPAT-08_paired_healthy_vs_inflamed_log2fc", "paired_p_holm"),
+        ("SPAT-09", "SPAT-09_paired_healthy_vs_inflamed_exclusion", "paired_p_holm"),
+        ("SPAT-03", "SPAT-03_seeded_vs_null_morans_i", "p_holm"),
     ):
         if target_key in target_gates and p_label in holm_adjusted:
-            target_gates[target_key]["p_holm"] = holm_adjusted[p_label]
+            target_gates[target_key][out_key] = holm_adjusted[p_label]
 
-    return sanitize_for_json(
-        {
-            "wave": "F2b",
-            "passed": len(failures) == 0,
-            "n_arms": len(per_arm_scores),
-            "require_all_targets": bool(require_all_targets),
-            "lean_snapshot_record_bytes": {
-                "agent_record_bytes": AGENT_RECORD_DTYPE.itemsize,
-                "lattice_patch_record_bytes": LATTICE_PATCH_DTYPE.itemsize,
-            },
-            "condition_summaries": condition_summaries,
-            "ci_bounds_audit": ci_bounds_audit,
-            "pairwise_uniqueness": {
-                "within_condition": within_uniqueness,
-                "cross_condition_same_seed": cross_uniqueness,
-                "passed": bool(
-                    cross_uniqueness["passed"]
-                    and all(c["passed"] for c in within_uniqueness.values())
-                ),
-            },
-            "target_gates": target_gates,
-            "holm_adjusted_pvalues": holm_adjusted,
-            "off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),
-            "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
-            "per_arm_scores": per_arm_scores,
-            "failures": failures,
-        }
-    )
+    result: dict[str, Any] = {
+        "wave": "F2b",
+        "sub_wave": sub_wave,
+        "passed": len(failures) == 0,
+        "n_arms": len(per_arm_scores),
+        "n_bootstrap": int(n_bootstrap),
+        "require_all_targets": bool(require_all_targets),
+        "lean_snapshot_record_bytes": {
+            "agent_record_bytes": AGENT_RECORD_DTYPE.itemsize,
+            "lattice_patch_record_bytes": LATTICE_PATCH_DTYPE.itemsize,
+        },
+        "condition_summaries": condition_summaries,
+        "ci_bounds_audit": ci_bounds_audit,
+        "pairwise_uniqueness": {
+            "within_condition": within_uniqueness,
+            "cross_condition_same_seed": cross_uniqueness,
+            "passed": bool(
+                cross_uniqueness["passed"]
+                and all(c["passed"] for c in within_uniqueness.values())
+            ),
+        },
+        "target_gates": target_gates,
+        "holm_adjusted_pvalues": holm_adjusted,
+        "off_sandbox_czi_psf_scope": dict(OFF_SANDBOX_CZI_PSF_SCOPE),
+        "biosafety_scope_boundaries": dict(BIOSAFETY_SCOPE_BOUNDARIES),
+        "per_arm_scores": per_arm_scores,
+        "failures": failures,
+    }
+    if n_paired_seeds is not None:
+        result["n_paired_seeds"] = n_paired_seeds
+    return sanitize_for_json(result)
 
 
 def _extract_producer_fraction(record: Mapping[str, Any], arm_id: str) -> float:
@@ -1415,9 +1658,13 @@ def evaluate_f2c_b4_v2(
 
 __all__ = [
     "F2B_CORRELATION_METRICS",
+    "F2B_EVALUATION_SUB_WAVES",
     "F2B_METRIC_KEYS",
     "F2B_POSITIVE_METRICS",
     "F2B_PROPORTION_METRICS",
+    "F2B_UNIFORM_Z_HEALTHY_CONDITION",
+    "F2B_UNIFORM_Z_INFLAMED_CONDITION",
+    "F2B_UNIFORM_Z_REQUIRED_CONDITIONS",
     "PAIRWISE_TRAJECTORY_UNIQUENESS_TOL",
     "audit_f2b_ci_bounds",
     "check_cross_condition_same_seed_uniqueness",

@@ -32,6 +32,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import sys
 import time
 from datetime import UTC, datetime
@@ -515,6 +516,14 @@ def evaluate_takeover_record(
     }
 
 
+def _validate_patch_table_sha256(raw: Any) -> str:
+    if not isinstance(raw, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", raw.strip()):
+        raise ValueError(
+            f"launch record carries missing or invalid patch_table_v2.sha256: {raw!r}"
+        )
+    return raw.strip().lower()
+
+
 def cmd_collect(args: argparse.Namespace) -> int:
     import boto3
 
@@ -524,6 +533,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
     parent = str(record.get("parent_job_id", ""))
     if not parent:
         raise ValueError("launch record carries no parent_job_id (dry-run?)")
+    pt_block = record.get("patch_table_v2")
+    executed_table_sha = _validate_patch_table_sha256(
+        pt_block.get("sha256") if isinstance(pt_block, dict) else None
+    )
+    executed_table_s3_uri = pt_block.get("s3_uri") if isinstance(pt_block, dict) else None
 
     ids = list_array_children(batch, parent)
     described = describe_jobs(batch, ids)
@@ -569,6 +583,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
         records.append({
             "seed": seed,
             "arm_id": arm_id,
+            "patch_table_sha256": executed_table_sha,
             "supercritical_takeover": gate_eval["supercritical_takeover"],
             "mucosal_collapse": gate_eval["mucosal_collapse"],
             **metrics,
@@ -581,6 +596,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
         "collected_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "parent_job_id": parent,
         "execution_sha": record.get("execution_sha"),
+        "patch_table_sha256": executed_table_sha,
+        "patch_table_v2": {
+            "s3_uri": executed_table_s3_uri,
+            "sha256": executed_table_sha,
+        },
         "n_succeeded": len(records),
         "n_failures": len(failures),
         "n_supercritical_takeovers": n_takeovers,
@@ -613,7 +633,17 @@ def cmd_collect(args: argparse.Namespace) -> int:
         json.dumps(records, indent=2, sort_keys=True, allow_nan=False) + "\n",
         allow_external=True,
     )
-    print(json.dumps({"succeeded": len(records), "failures": len(failures), "takeovers": sum(1 for r in records if r["supercritical_takeover"])}))
+    print(
+        json.dumps(
+            {
+                "succeeded": len(records),
+                "failures": len(failures),
+                "takeovers": n_takeovers,
+                "mucosal_collapses": n_collapses,
+                "patch_table_sha256": executed_table_sha,
+            }
+        )
+    )
     return 0
 
 
