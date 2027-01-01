@@ -942,10 +942,14 @@ def test_repair_submission_enforces_cpu_timeout_floor_and_passes_arm_id(monkeypa
 
 
 def test_layer2_collector_rejects_succeeded_with_missing_or_mismatched_receipt(tmp_path: Path):
-    from test_cycle8_ops import _collect_fixture, _layer2_collection_fixture, _put_fake_s3
+    from test_cycle8_ops import (
+        _collect_fixture,
+        _layer2_collection_fixture,
+        _put_fake_s3,
+    )
 
     # Missing COMPLETION_RECEIPT.json on Batch SUCCEEDED Layer-2 arm fails closed.
-    fake, sub_record, _manifest, manifest_bytes = _layer2_collection_fixture(
+    fake, sub_record, _manifest, _manifest_bytes = _layer2_collection_fixture(
         tmp_path, "F2c_b4_v2_paired", ["timeseries.csv", "provenance.json"], patch=True
     )
     fake.objects = {
