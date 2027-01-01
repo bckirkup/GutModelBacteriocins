@@ -28,7 +28,8 @@ from typing import Any
 
 import numpy as np
 from scipy.stats import beta as beta_dist
-from scipy.stats import norm, t as student_t, ttest_rel, wilcoxon
+from scipy.stats import norm, ttest_rel, wilcoxon
+from scipy.stats import t as student_t
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
@@ -40,11 +41,6 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
 from campaign_numerics import validate_campaign_numerics
 from gut_ibm_tools.forward_ops.capabilities import build_forward_ops_capability_summary
 from gut_ibm_tools.forward_ops.detection import apply_sequencing_relative_abundance_lod
-from gut_ibm_tools.pellet_observation import (
-    PelletAssayConfig,
-    analytical_detection_probability,
-    censor_pellet_sample,
-)
 from gut_ibm_tools.forward_ops.hierarchy import (
     HierarchySpec,
     apply_amplicon_sequencing_to_hierarchy,
@@ -70,6 +66,11 @@ from gut_ibm_tools.forward_ops.units import (
     convert_whole_microbiome_relative_abundance,
 )
 from gut_ibm_tools.path_utils import validate_input_path
+from gut_ibm_tools.pellet_observation import (
+    PelletAssayConfig,
+    analytical_detection_probability,
+    censor_pellet_sample,
+)
 
 from wave_f3 import (
     BIOSAFETY_SCOPE_BOUNDARIES,
@@ -84,8 +85,8 @@ from wave_f3 import (
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
     PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
-    WAVE_F3D_SUB_WAVES,
     WAVE_F3_SUB_WAVES,
+    WAVE_F3D_SUB_WAVES,
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
@@ -412,8 +413,7 @@ def assert_pairwise_trajectory_uniqueness(
             if d_linf < min_linf:
                 min_linf = d_linf
                 closest_pair = (keys[i], keys[j])
-            if d_l2 < min_l2:
-                min_l2 = d_l2
+            min_l2 = min(min_l2, d_l2)
 
     if not math.isfinite(min_linf) or min_linf <= tol:
         raise ValueError(
@@ -516,7 +516,7 @@ def apply_finite_pick_binomial_lod(
         raise ValueError("true_fractions must be non-empty, finite, and within [0, 1]")
 
     # Minimum picks needed to satisfy BOTH min_positive_picks and observed fraction >= lod_fraction
-    min_picks_for_lod = max(min_positive_picks, int(math.ceil(lod_fraction * float(n_picks) - 1.0e-12)))
+    min_picks_for_lod = max(min_positive_picks, math.ceil(lod_fraction * float(n_picks) - 1.0e-12))
     min_picks_for_lod = min(n_picks, max(1, min_picks_for_lod))
     det_probs = analytical_detection_probability(
         p, n_draws=n_picks, min_positive_draws=min_picks_for_lod
@@ -1236,15 +1236,13 @@ def evaluate_purge_protocol(
             )
         results[arm_key] = entry
 
-    coord_key = (
-        "coordinated_mucosal_flush"
-        if "coordinated_mucosal_flush" in results
-        else ("PURGE-MUCOSAL-FLUSH" if "PURGE-MUCOSAL-FLUSH" in results else None)
+    coord_key = next(
+        (k for k in ("coordinated_mucosal_flush", "PURGE-MUCOSAL-FLUSH") if k in results),
+        None,
     )
-    ctrl_key = (
-        "mechanical_only_purge_control"
-        if "mechanical_only_purge_control" in results
-        else ("PURGE-MECHANICAL-ONLY-CONTROL" if "PURGE-MECHANICAL-ONLY-CONTROL" in results else None)
+    ctrl_key = next(
+        (k for k in ("mechanical_only_purge_control", "PURGE-MECHANICAL-ONLY-CONTROL") if k in results),
+        None,
     )
     if coord_key is not None and ctrl_key is not None:
         coord_est = float(results[coord_key]["rebound_wilson"]["estimate"])
@@ -1656,7 +1654,7 @@ def _validate_prophage_handoff_propagation(
                 raise ValueError(
                     f"Arm {arm_id} non-lysogenic F3c hazard {hazard!r} drifted from nominal {nominal!r}"
                 )
-        elif hazard != nominal:
+        elif not math.isclose(hazard, nominal, rel_tol=1.0e-12, abs_tol=1.0e-20):
             raise ValueError(
                 f"Arm {arm_id} prophage hazard {hazard!r} does not exactly propagate "
                 f"h_total_1pM_per_s={nominal!r}"
@@ -1942,11 +1940,13 @@ def evaluate_wave_f3d_lysogen(
         if missing_cells:
             raise ValueError(f"Wave F3d complete design missing cells: {missing_cells}")
 
-    if "biosafety_scope_boundaries" in f3d_inputs:
-        if dict(f3d_inputs["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES):
-            raise ValueError(
-                "f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract"
-            )
+    if (
+        "biosafety_scope_boundaries" in f3d_inputs
+        and dict(f3d_inputs["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES)
+    ):
+        raise ValueError(
+            "f3d_inputs.biosafety_scope_boundaries does not match canonical 4-key contract"
+        )
 
     cell_summaries: dict[str, Any] = {}
     endpoints_by_cell: dict[str, dict[int, float]] = {}
@@ -1980,9 +1980,11 @@ def evaluate_wave_f3d_lysogen(
             if rec.get("is_lysogen") is not True:
                 raise ValueError(f"{label}: Wave F3d arm must have is_lysogen=True")
 
-            if "biosafety_scope_boundaries" in rec:
-                if dict(rec["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES):
-                    raise ValueError(f"{label}: arm biosafety_scope_boundaries mismatch")
+            if (
+                "biosafety_scope_boundaries" in rec
+                and dict(rec["biosafety_scope_boundaries"]) != dict(BIOSAFETY_SCOPE_BOUNDARIES)
+            ):
+                raise ValueError(f"{label}: arm biosafety_scope_boundaries mismatch")
 
             hazard = float(rec["hazard_per_s"])
             if not math.isfinite(hazard) or hazard < 0.0:
@@ -2023,12 +2025,13 @@ def evaluate_wave_f3d_lysogen(
                 raise ValueError(
                     f"{label}: prophage_lytic_deaths_cum must be finite and >= 0, got {lytic_deaths!r}"
                 )
-            if hazard > 0.0 and lytic_deaths <= 0.0:
+            hazard_is_zero = math.isclose(hazard, 0.0, abs_tol=1.0e-18)
+            if not hazard_is_zero and lytic_deaths <= 0.0:
                 raise ValueError(
                     f"{label}: active lysogen hazard h={hazard:.3e} > 0 requires "
                     f"prophage_lytic_deaths_cum > 0, got {lytic_deaths!r}"
                 )
-            if hazard == 0.0 and lytic_deaths != 0.0:
+            if hazard_is_zero and not math.isclose(lytic_deaths, 0.0, abs_tol=1.0e-12):
                 raise ValueError(
                     f"{label}: control hazard h=0 requires prophage_lytic_deaths_cum == 0, "
                     f"got {lytic_deaths!r}"

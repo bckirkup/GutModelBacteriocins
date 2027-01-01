@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,8 +27,8 @@ from wave_f3 import (
     MAX_ARMS_PER_SUB_WAVE,
     PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
     WAVE_F3_CORE_SUB_WAVES,
-    WAVE_F3D_SUB_WAVES,
     WAVE_F3_SUB_WAVES,
+    WAVE_F3D_SUB_WAVES,
 )
 from wave_f3.configs import (
     F3B_COORDINATED_POST_PURGE_F_ECOLI,
@@ -190,7 +189,7 @@ def _build_synthetic_f3d_inputs(
                 round(8.0 + 0.1 * t * (endpoint - 8.0) + float(rng.normal(0.0, 0.015)), 8)
                 for t in range(1, 7)
             ]
-            lytic_deaths = 0.0 if hazard == 0.0 else float(round(1.0e10 * hazard * (1.0 + 0.05 * rep), 2))
+            lytic_deaths = 0.0 if abs(hazard) <= 1.0e-18 else float(round(1.0e10 * hazard * (1.0 + 0.05 * rep), 2))
             arm_rows.append(
                 {
                     "seed": seed,
@@ -289,10 +288,10 @@ def test_locked_f4b_and_f4a_handoffs_populate_exact_f3d_hazards_and_pass_prelaun
     )
     resolved = resolve_f3d_cell_hazards(prov)
     assert set(resolved.keys()) == set(F3D_ALL_CELL_IDS)
-    assert resolved["D1_ctrl_0"]["hazard_per_s"] == 0.0
+    assert resolved["D1_ctrl_0"]["hazard_per_s"] == pytest.approx(0.0, abs=1.0e-18)
     assert resolved["D1_f4b_1uM_shielded"]["hazard_per_s"] == pytest.approx(1.20000e-7, rel=1.0e-4)
     assert resolved["D1_f4b_1pM_unshielded"]["hazard_per_s"] == pytest.approx(1.83305e-7, rel=1.0e-4)
-    assert resolved["D2_ctrl_0"]["hazard_per_s"] == 0.0
+    assert resolved["D2_ctrl_0"]["hazard_per_s"] == pytest.approx(0.0, abs=1.0e-18)
     assert resolved["D2_f4a_murine_1uM_shielded"]["hazard_per_s"] == pytest.approx(2.000e-6, rel=1.0e-3)
     assert resolved["D2_f4a_murine_1pM_unshielded"]["hazard_per_s"] == pytest.approx(2.166e-6, rel=1.0e-3)
     assert resolved["D2_human_1pM_comparator"]["hazard_per_s"] == pytest.approx(1.83305e-7, rel=1.0e-4)
@@ -341,7 +340,8 @@ def test_locked_f4b_and_f4a_handoffs_populate_exact_f3d_hazards_and_pass_prelaun
         strains = arm.config["initial_strains"]
         s1 = [s for s in strains if int(s["type"]) == 1]
         others = [s for s in strains if int(s["type"]) != 1]
-        assert len(s1) == 1 and s1[0]["is_lysogen"] is True
+        assert len(s1) == 1
+        assert s1[0]["is_lysogen"] is True
         assert all(s["is_lysogen"] is False for s in others)
         assert arm.config["_prophage_biosafety_scope_boundaries"] == dict(BIOSAFETY_SCOPE_BOUNDARIES)
         hp = arm.config["_prophage_hazard_handoff_provenance"]
@@ -450,7 +450,7 @@ def test_f3b_mechanical_only_purge_control_paired_with_coordinated_flush(tmp_pat
     for arm in ctrl_arms:
         assert arm.model_variant == "purge_protocol_control"
         assert arm.config["layer3"]["purge"]["protocol"] == "coordinated_mucosal_flush"
-        assert arm.config["layer3"]["purge"]["f_ecoli_post_purge"] == -1.0
+        assert arm.config["layer3"]["purge"]["f_ecoli_post_purge"] == pytest.approx(-1.0, abs=1.0e-12)
 
     # Evaluator scores mechanical_only_purge_control and computes delta vs coordinated flush
     purge_eval = evaluate_purge_protocol(

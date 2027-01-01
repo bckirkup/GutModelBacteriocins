@@ -32,8 +32,8 @@ from wave_f3 import (
     MAX_ARMS_PER_SUB_WAVE,
     MAX_BIO_DT_S,
     WAVE_F3_CORE_SUB_WAVES,
-    WAVE_F3D_SUB_WAVES,
     WAVE_F3_SUB_WAVES,
+    WAVE_F3D_SUB_WAVES,
 )
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
