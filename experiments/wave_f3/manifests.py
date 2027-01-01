@@ -153,30 +153,41 @@ def _extract_patch_knot_rel_se(payload: dict[str, Any]) -> dict[str, float]:
                 stat = knot.get(metric)
                 if not isinstance(stat, dict):
                     continue
-                mean_val = float(stat.get("mean", 0.0))
-                sd_val = float(stat.get("sd", 0.0))
-                n_val = int(stat.get("n", 0))
+                raw_mean = stat.get("mean")
+                raw_sd = stat.get("sd")
+                raw_n = stat.get("n")
+                if (
+                    raw_mean is None
+                    or raw_sd is None
+                    or raw_n is None
+                    or isinstance(raw_mean, bool)
+                    or isinstance(raw_sd, bool)
+                    or isinstance(raw_n, bool)
+                ):
+                    raise ValueError(
+                        f"PatchTableV2 knotStat missing required fields for {metric}: {stat!r}"
+                    )
+                mean_val = float(raw_mean)
+                sd_val = float(raw_sd)
+                n_val = int(raw_n)
                 if (
                     n_val < 10
                     or not math.isfinite(mean_val)
                     or not math.isfinite(sd_val)
+                    or mean_val < 0.0
                     or sd_val < 0.0
                 ):
                     raise ValueError(
                         f"PatchTableV2 knotStat invalid for {metric}: {stat!r}"
                     )
-                if metric == "shed_rate_per_s" and math.isclose(mean_val, 0.0, abs_tol=1e-18):
-                    if not math.isclose(sd_val, 0.0, abs_tol=1e-18):
-                        raise ValueError(
-                            f"PatchTableV2 knotStat invalid for {metric}: {stat!r}"
-                        )
+                if mean_val > 0.0:
+                    rel_se = (sd_val / math.sqrt(float(n_val))) / mean_val
+                elif metric == "shed_rate_per_s" and sd_val <= 0.0:
                     rel_se = 0.0
-                elif mean_val <= 0.0:
+                else:
                     raise ValueError(
                         f"PatchTableV2 knotStat invalid for {metric}: {stat!r}"
                     )
-                else:
-                    rel_se = (sd_val / math.sqrt(float(n_val))) / mean_val
                 accum[metric].append(rel_se)
 
     result: dict[str, float] = {}

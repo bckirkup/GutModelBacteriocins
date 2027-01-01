@@ -65,9 +65,9 @@ from wave_f3.evaluators import (
 )
 from wave_f3.manifests import (
     _extract_patch_knot_rel_se,
-    load_patch_table_v2_provenance,
     build_calibration_provenance,
     load_f4a_murine_artifact,
+    load_patch_table_v2_provenance,
     load_prophage_artifact,
     write_wave_f3_manifests,
 )
@@ -985,3 +985,35 @@ def test_extract_patch_knot_rel_se_rejects_malformed_zero_stats() -> None:
     }
     with pytest.raises(ValueError, match="k_micro_per_mm2"):
         _extract_patch_knot_rel_se({"strata": [{"knots": [bad_nan_sd]}]})
+
+    # Positive near-zero shedding rate must compute real relative SE, not zero
+    tiny_pos_shed = {
+        **base_knot,
+        "shed_rate_per_s": {"mean": 1.0e-19, "sd": 1.0e-19, "n": 10},
+    }
+    rel_se_tiny = _extract_patch_knot_rel_se({"strata": [{"knots": [tiny_pos_shed]}]})
+    assert math.isclose(rel_se_tiny["shed_rate_per_s"], 1.0 / math.sqrt(10.0), rel_tol=1e-12)
+
+    # Tiny negative mean and tiny positive SD at exact zero mean must both be rejected
+    tiny_neg_shed = {
+        **base_knot,
+        "shed_rate_per_s": {"mean": -1.0e-19, "sd": 0.0, "n": 10},
+    }
+    with pytest.raises(ValueError, match="shed_rate_per_s"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [tiny_neg_shed]}]})
+
+    tiny_pos_sd_zero_mean = {
+        **base_knot,
+        "shed_rate_per_s": {"mean": 0.0, "sd": 1.0e-19, "n": 10},
+    }
+    with pytest.raises(ValueError, match="shed_rate_per_s"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [tiny_pos_sd_zero_mean]}]})
+
+    # Missing mean or missing sd keys must be rejected explicitly
+    missing_mean = {**base_knot, "shed_rate_per_s": {"sd": 0.0, "n": 10}}
+    with pytest.raises(ValueError, match="shed_rate_per_s"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [missing_mean]}]})
+
+    missing_sd = {**base_knot, "shed_rate_per_s": {"mean": 0.0, "n": 10}}
+    with pytest.raises(ValueError, match="shed_rate_per_s"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [missing_sd]}]})
