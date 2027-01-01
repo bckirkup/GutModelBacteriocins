@@ -296,6 +296,19 @@ def test_f2c_missing_replicates_return_failed_report_instead_of_raising() -> Non
     assert any("requires >= 20 paired seeds" in failure for failure in report["failures"])
 
 
+def test_f2c_single_pair_cannot_pass_even_when_minimum_is_one() -> None:
+    records = [
+        row
+        for row in _make_f2c_paired_records()
+        if int(row["seed"]) == 20263001
+    ]
+    report = evaluate_f2c_b4_v2(records, min_paired_seeds=1, n_bootstrap=100)
+    assert report["n_paired_seeds"] == 1
+    assert report["passed"] is False
+    assert report["pairwise_uniqueness"]["checks"]["delta_f_c"]["insufficient_replicates"] is True
+    assert any("insufficient distinct-seed replicates" in failure for failure in report["failures"])
+
+
 def test_f2b_cross_condition_ties_are_telemetry_until_saturated(tmp_path: Path) -> None:
     shared_snap = _make_synthetic_snapshot(tmp_path / "shared.npz", seed=9999)
     records: list[dict[str, Any]] = []

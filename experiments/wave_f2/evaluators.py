@@ -1408,12 +1408,18 @@ def evaluate_f2b_spat_microscopy(
                 f"condition {cond_id}: n={len(rows)} < required min_seeds_per_condition={effective_min_seeds}"
             )
         within_chk = within_uniqueness[cond_id]
-        if require_pairwise_uniqueness and not within_chk["passed"] and not within_chk.get("insufficient_replicates"):
-            failures.append(
-                f"replicate output structural duplicate cluster in {cond_id}: "
-                f"{within_chk['total_nonboundary_tied_replicate_count']}/{within_chk['n_seeds']} tied replicate(s); "
-                f"{within_chk['failure_reasons']}"
-            )
+        if require_pairwise_uniqueness and not within_chk["passed"]:
+            if within_chk.get("insufficient_replicates"):
+                failures.append(
+                    f"insufficient distinct-seed replicates for output-tie audit in {cond_id}: "
+                    f"{within_chk['n_trajectories']} replicate(s)"
+                )
+            else:
+                failures.append(
+                    f"replicate output structural duplicate cluster in {cond_id}: "
+                    f"{within_chk['total_nonboundary_tied_replicate_count']}/{within_chk['n_seeds']} tied replicate(s); "
+                    f"{within_chk['failure_reasons']}"
+                )
     if require_pairwise_uniqueness and not cross_uniqueness["passed"]:
         failures.append(
             f"cross-condition same-seed saturated output collapse: "
@@ -1650,12 +1656,18 @@ def evaluate_f2c_b4_v2(
     uniqueness_passed = all(c["passed"] for c in uniqueness_checks.values())
     if require_pairwise_uniqueness and not uniqueness_passed:
         for metric_name, chk in uniqueness_checks.items():
-            if not chk["passed"] and not chk.get("insufficient_replicates"):
-                failures.append(
-                    f"replicate output structural duplicate cluster on {metric_name}: "
-                    f"{chk['total_nonboundary_tied_replicate_count']}/{chk['n_seeds']} tied replicate(s); "
-                    f"{chk['failure_reasons']}"
-                )
+            if not chk["passed"]:
+                if chk.get("insufficient_replicates"):
+                    failures.append(
+                        f"insufficient distinct-seed replicates for output-tie audit on {metric_name}: "
+                        f"{chk['n_trajectories']} replicate(s)"
+                    )
+                else:
+                    failures.append(
+                        f"replicate output structural duplicate cluster on {metric_name}: "
+                        f"{chk['total_nonboundary_tied_replicate_count']}/{chk['n_seeds']} tied replicate(s); "
+                        f"{chk['failure_reasons']}"
+                    )
 
     delta_stats: dict[str, Any] | None = None
     wilson_pos: dict[str, Any] | None = None
