@@ -1084,3 +1084,81 @@ def test_collect_command_end_to_end_layer2_contract_with_fake_aws(tmp_path, monk
     collection = json.loads((output_dir / "CYCLE8_COLLECTION.json").read_text(encoding="utf-8"))
     assert collection["readout_valid_arm_count"] == 1
     assert collection["records"][0]["layer2_artifact_count"] == 5
+
+
+def test_extended_wave_f2_and_f3_subwaves_launch_eligibility_and_layer_contracts():
+    from cycle8_ops import batch_ops
+
+    base_f2 = {
+        "schema_version": "wave_f2_batch_manifest.v1",
+        "upstream_git_sha": EXECUTION_SHA,
+        "pending_wave_f0_lock": False,
+        "total_arms": 0,
+        "arms": [],
+        "compute": {"job_queue": batch_ops.CPU_QUEUE},
+    }
+    base_f3 = dict(base_f2, schema_version="wave_f3_batch_manifest.v1")
+
+    # Extended Wave F2: F2b_uniform_z_control (live-audit Layer-2) & F2a_colicin_robustness_90 (Layer-1).
+    validate_manifest_shape(dict(base_f2, sub_wave="F2b_uniform_z_control"), "f2", EXECUTION_SHA)
+    validate_manifest_shape(dict(base_f2, sub_wave="F2a_colicin_robustness_90"), "f2", EXECUTION_SHA)
+    assert batch_ops.is_layer2_sub_wave("f2", "F2b_uniform_z_control") is True
+    assert batch_ops.is_tabulated_layer2_sub_wave("F2b_uniform_z_control") is False
+    assert "F2b_uniform_z_control" in batch_ops.LIVE_AUDIT_LAYER2_SUB_WAVES
+    assert batch_ops.is_layer2_sub_wave("f2", "F2a_colicin_robustness_90") is False
+
+    # Uniform-z config must be live-audit Layer-2 (no PatchTableV2).
+    batch_ops.validate_layer2_arm_config(
+        {"layer2": {"enabled": True, "use_patch_table_v2": False}},
+        "F2b_uniform_z_control",
+        "arm_uz",
+    )
+    with pytest.raises(ValueError, match="must not use PatchTableV2"):
+        batch_ops.validate_layer2_arm_config(
+            {"layer2": {"enabled": True, "use_patch_table_v2": True}},
+            "F2b_uniform_z_control",
+            "arm_uz",
+        )
+
+    # Extended Wave F3: F3b_purge_controls, F3d_human_lysogen, F3d_murine_lysogen (Layer-3 tabulated).
+    for f3_sub in ("F3b_purge_controls", "F3d_human_lysogen", "F3d_murine_lysogen"):
+        validate_manifest_shape(dict(base_f3, sub_wave=f3_sub), "f3", EXECUTION_SHA)
+        assert batch_ops.is_layer2_sub_wave("f3", f3_sub) is True
+        assert batch_ops.is_tabulated_layer2_sub_wave(f3_sub) is True
+        batch_ops.validate_layer2_arm_config(
+            {
+                "layer3": {
+                    "enabled": True,
+                    "use_patch_table_v2": True,
+                    "patch_table_v2_path": "data/patch_table_v2_locked.json",
+                }
+            },
+            f3_sub,
+            "arm_f3",
+        )
+
+    # Submission contract gates match Layer-2 live-audit vs Layer-1 vs Layer-3 tabulated.
+    l2_args = argparse.Namespace(
+        wave="f2",
+        image=WRAPPER_IMAGE,
+        job_definition="gutibm-layer2-wrapper:1",
+        patch_table_v2_s3_uri=None,
+        patch_table_v2_sha256=None,
+        expected_binary_sha256=None,
+        dry_run=True,
+    )
+    assert validate_submission_image_contract(l2_args, [{"sub_wave": "F2b_uniform_z_control"}]) == WRAPPER_IMAGE
+
+    l1_manifest = {"sub_wave": "F2a_colicin_robustness_90", "ecr_image": {"image": WRAPPER_IMAGE}}
+    assert validate_submission_image_contract(l2_args, [l1_manifest]) == WRAPPER_IMAGE
+
+    l3_args = argparse.Namespace(
+        wave="f3",
+        image=WRAPPER_IMAGE,
+        job_definition="gutibm-layer2-wrapper:1",
+        patch_table_v2_s3_uri="s3://inputs/table.json",
+        patch_table_v2_sha256=PATCH_TABLE_SHA256,
+        expected_binary_sha256=None,
+        dry_run=True,
+    )
+    assert validate_submission_image_contract(l3_args, [{"sub_wave": "F3d_human_lysogen"}]) == WRAPPER_IMAGE

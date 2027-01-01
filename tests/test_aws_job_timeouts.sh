@@ -68,4 +68,13 @@ grep -Fq "PRACTICE_JOB_TIMEOUT_SECONDS" "${AWS_DIR}/02_setup_practice_stack.ps1"
 grep -Fq "CAMPAIGN_JOB_TIMEOUT_SECONDS" "${AWS_DIR}/05_setup_campaign_stack.ps1" \
   || fail "05_setup_campaign_stack.ps1 has no attempt timeout"
 
+# CPU release promotion script must default JOBDEF_TIMEOUT_SECONDS to >= 21600 s
+# and honor CPU_JOB_TIMEOUT_SECONDS when set.
+promote_script="${ROOT}/experiments/wave_f2/promote_release_image.sh"
+promote_timeout="$(sed -nE 's/.*attemptDurationSeconds="\$\{JOBDEF_TIMEOUT_SECONDS:-\$\{CPU_JOB_TIMEOUT_SECONDS:-([0-9]+)\}\}".*/\1/p' \
+  "${promote_script}")"
+[[ -n "${promote_timeout}" ]] || fail "promote_release_image.sh does not default JOBDEF_TIMEOUT_SECONDS via CPU_JOB_TIMEOUT_SECONDS"
+(( promote_timeout >= 21600 )) || fail "promote_release_image.sh default timeout is below 6 h (21600 s): ${promote_timeout}"
+(( promote_timeout <= 172800 )) || fail "promote_release_image.sh default timeout exceeds 48 h: ${promote_timeout}"
+
 echo "PASS: AWS GPU job definitions are timeout-bounded and scale to zero"
