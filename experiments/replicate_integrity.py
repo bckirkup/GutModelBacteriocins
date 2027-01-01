@@ -131,9 +131,9 @@ def audit_pairwise_output_ties(
 ) -> dict[str, Any]:
     """Audit pairwise output ties without discarding or reweighting replicates.
 
-    ``passed`` is false only when one connected non-boundary tie cluster exceeds
-    ``max_nonboundary_cluster_fraction`` of the replicate group.  Isolated ties
-    and ties at declared absorbing boundaries remain valid telemetry.
+    ``passed`` is false for insufficient replicates or when non-boundary tied
+    replicates exceed ``max_nonboundary_cluster_fraction`` of the group.  Isolated
+    ties and ties at declared absorbing boundaries remain valid telemetry.
     """
     tol_f = float(tol)
     if not math.isfinite(tol_f) or tol_f < 0.0:
@@ -144,7 +144,41 @@ def audit_pairwise_output_ties(
             f"{label}: max non-boundary duplicate cluster fraction must lie in (0, 1); got {max_frac!r}"
         )
 
-    keys, arrays = _validated_arrays(values, label=label)
+    raw_items = _items(values)
+    if len(raw_items) < 2:
+        reason = (
+            f"{label}: at least 2 distinct-seed trajectories are required; "
+            f"got {len(raw_items)}"
+        )
+        return {
+            "schema": "replicate_output_tie_audit.v1",
+            "label": str(label),
+            "passed": False,
+            "failure_reasons": [reason],
+            "n_trajectories": len(raw_items),
+            "n_pairs": 0,
+            "tolerance": tol_f,
+            "tol": tol_f,
+            "min_pairwise_max_abs_diff": None,
+            "min_pairwise_l2_diff": None,
+            "closest_pair": [],
+            "n_tie_pairs": 0,
+            "tie_pair_fraction": 0.0,
+            "tie_pairs": [],
+            "tie_clusters": [],
+            "largest_tie_cluster_size": 0,
+            "largest_tie_cluster_fraction": 0.0,
+            "largest_nonboundary_tie_cluster_size": 0,
+            "largest_nonboundary_tie_cluster_fraction": 0.0,
+            "total_nonboundary_tied_replicate_count": 0,
+            "total_nonboundary_tied_replicate_fraction": 0.0,
+            "max_nonboundary_cluster_fraction": max_frac,
+            "boundary_values": [float(v) for v in boundary_values],
+            "structural_duplicate_fraction_exceeded": False,
+            "insufficient_replicates": True,
+        }
+
+    keys, arrays = _validated_arrays(raw_items, label=label)
     endpoints = [float(arr[-1]) for arr in arrays]
     endpoint_boundary = [
         _boundary_index(value, boundary_values, tol_f) for value in endpoints

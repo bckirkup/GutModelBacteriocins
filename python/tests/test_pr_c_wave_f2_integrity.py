@@ -282,6 +282,20 @@ def test_execution_independence_fails_closed_on_aliased_or_missing_provenance() 
     assert "completion_receipt_valid is not true" in joined
 
 
+def test_f2c_missing_replicates_return_failed_report_instead_of_raising() -> None:
+    records = [
+        row
+        for row in _make_f2c_paired_records()
+        if not (row["treatment"] == "kill_null" and row["seed"] == 20263001)
+    ]
+    report = evaluate_f2c_b4_v2(records, n_bootstrap=300)
+    assert report["passed"] is False
+    assert report["n_paired_seeds"] == 19
+    assert report["pairwise_uniqueness"]["checks"]["delta_f_c"]["n_trajectories"] == 19
+    assert any("unpaired seeds" in failure for failure in report["failures"])
+    assert any("requires >= 20 paired seeds" in failure for failure in report["failures"])
+
+
 def test_f2b_cross_condition_ties_are_telemetry_until_saturated(tmp_path: Path) -> None:
     shared_snap = _make_synthetic_snapshot(tmp_path / "shared.npz", seed=9999)
     records: list[dict[str, Any]] = []
