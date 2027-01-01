@@ -10,6 +10,7 @@ use the wrapper's hash-pinned artifact-manifest contract.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -84,6 +85,10 @@ S3_URI_RE = re.compile(r"s3://[^/\s]+/\S*[^/\s]")
 PATCH_TABLE_SCHEMA = "2.0.0"
 PATCH_TABLE_FORMAT_VERSION = 4
 PATCH_TABLE_CONTRACT_ID = "INTERFACES_V2"
+COMPLETION_RECEIPT_NAME = "COMPLETION_RECEIPT.json"
+COMPLETION_RECEIPT_SCHEMA = "gutibm_completion_receipt.v1"
+MIN_CPU_JOB_TIMEOUT_SECONDS = 21600
+DEFAULT_CPU_JOB_TIMEOUT_SECONDS = MIN_CPU_JOB_TIMEOUT_SECONDS
 
 WAVE_SPECS: dict[str, dict[str, Any]] = {
     "f2": {
@@ -100,6 +105,8 @@ WAVE_SPECS: dict[str, dict[str, Any]] = {
         "omp_threads": "1",
         "mpi_ranks": "1",
         "backend": "host",
+        "min_timeout_seconds": MIN_CPU_JOB_TIMEOUT_SECONDS,
+        "default_timeout_seconds": DEFAULT_CPU_JOB_TIMEOUT_SECONDS,
     },
     "f3": {
         "schema_version": "wave_f3_batch_manifest.v1",
@@ -115,6 +122,8 @@ WAVE_SPECS: dict[str, dict[str, Any]] = {
         "omp_threads": "1",
         "mpi_ranks": "1",
         "backend": "host",
+        "min_timeout_seconds": MIN_CPU_JOB_TIMEOUT_SECONDS,
+        "default_timeout_seconds": DEFAULT_CPU_JOB_TIMEOUT_SECONDS,
     },
     "f4": {
         "schema_version": "wave_f4_gpu_batch_manifest.v1",
@@ -328,6 +337,18 @@ def validate_job_definition(batch: Any, wave: str, job_definition: str, image: s
     )
     if gpu_count != int(spec["expected_gpu_count"]):
         problems.append(f"gpu_count={gpu_count}")
+    timeout_block = definition.get("timeout") or {}
+    timeout_seconds = timeout_block.get("attemptDurationSeconds")
+    min_timeout = spec.get("min_timeout_seconds")
+    if min_timeout is not None:
+        if (
+            timeout_seconds is None
+            or isinstance(timeout_seconds, bool)
+            or int(timeout_seconds) < int(min_timeout)
+        ):
+            problems.append(
+                f"timeout.attemptDurationSeconds={timeout_seconds!r} < {int(min_timeout)}"
+            )
     if problems:
         raise ValueError(f"unsafe job definition {job_definition}: {', '.join(problems)}")
     return {
@@ -338,6 +359,7 @@ def validate_job_definition(batch: Any, wave: str, job_definition: str, image: s
         "vcpus": container["vcpus"],
         "memory": container["memory"],
         "gpu_count": gpu_count,
+        "timeout_seconds": int(timeout_seconds) if timeout_seconds is not None else None,
     }
 
 
@@ -353,6 +375,7 @@ def render_input(config: dict[str, Any], expected_sha256: str, arm_id: str, wave
             raise ValueError(f"{arm_id}: amended F4 backend gate requires metabolism.uptake_limit=delivery")
     submitted = dict(config)
     submitted["gpu_enabled"] = bool(wave_spec(wave)["gpu_enabled"])
+    submitted["_arm_id"] = str(arm_id)
     payload = json.dumps(submitted, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return payload, sha256_text(payload)
 
@@ -581,6 +604,22 @@ def validate_submission_image_contract(
     return image
 
 
+def resolve_timeout_seconds(spec: dict[str, Any], requested: int | None) -> int | None:
+    min_timeout = spec.get("min_timeout_seconds")
+    default_timeout = spec.get("default_timeout_seconds")
+    effective = default_timeout if requested is None else requested
+    if effective is None:
+        return None
+    if isinstance(effective, bool) or int(effective) < 60:
+        raise ValueError(f"timeout_seconds must be an integer >= 60, got {effective!r}")
+    effective_int = int(effective)
+    if min_timeout is not None and effective_int < int(min_timeout):
+        raise ValueError(
+            f"CPU Batch timeout {effective_int}s is below the required {int(min_timeout)}s (6 h) floor"
+        )
+    return effective_int
+
+
 def submit_sub_wave(
     batch: Any,
     s3: Any,
@@ -599,8 +638,10 @@ def submit_sub_wave(
     patch_table: dict[str, Any] | None = None,
     allow_patch_table_selftest: bool = False,
     expected_binary_sha256: str | None = None,
+    timeout_seconds: int | None = None,
 ) -> dict[str, Any]:
     spec = wave_spec(wave)
+    effective_timeout = resolve_timeout_seconds(spec, timeout_seconds)
     sub_wave = str(manifest["sub_wave"])
     layer2_contract = is_layer2_sub_wave(wave, sub_wave)
     tabulated = is_tabulated_layer2_sub_wave(sub_wave)
@@ -632,6 +673,7 @@ def submit_sub_wave(
             assert_s3_prefix_empty(s3, checkpoint_prefix, f"{sub_wave} checkpoint prefix")
     input_hashes: dict[str, str] = {}
     arm_ids: list[str] = []
+    arm_seeds: dict[str, int | None] = {}
     for position, arm in enumerate(manifest["arms"]):
         if int(arm["index"]) != position:
             raise ValueError(f"{sub_wave}: manifest arm indexes are not contiguous array positions")
@@ -641,6 +683,10 @@ def submit_sub_wave(
             validate_layer2_arm_config(config, sub_wave, arm_id)
         payload, payload_sha = render_input(config, str(arm["config_sha256"]), arm_id, wave)
         arm_ids.append(arm_id)
+        raw_seed = config.get("seed")
+        arm_seeds[str(position)] = (
+            int(raw_seed) if isinstance(raw_seed, int) and not isinstance(raw_seed, bool) else None
+        )
         input_hashes[str(position)] = payload_sha
         if not dry_run:
             put_text(s3, f"{input_prefix}/{position}/input.json", payload)
@@ -679,6 +725,7 @@ def submit_sub_wave(
         "sub_wave": sub_wave,
         "array_size": len(arm_ids),
         "arm_ids": arm_ids,
+        "arm_seeds": arm_seeds,
         "job_name": job_name,
         "job_queue": spec["queue"],
         "job_definition": job_definition,
@@ -688,6 +735,7 @@ def submit_sub_wave(
         "checkpointing_enabled": checkpoint_prefix is not None,
         "checkpoint_options": checkpoint_options if checkpoint_prefix is not None else {},
         "retry_attempts": retry_attempts,
+        "timeout_seconds": effective_timeout,
         "expected_execution_backend": spec["backend"],
         "input_sha256": input_hashes,
         "manifest_sha256": sha256_text(strict_json(manifest)),
@@ -720,6 +768,8 @@ def submit_sub_wave(
     }
     if retry_attempts is not None:
         submit_kwargs["retryStrategy"] = {"attempts": retry_attempts}
+    if effective_timeout is not None:
+        submit_kwargs["timeout"] = {"attemptDurationSeconds": effective_timeout}
     response = batch.submit_job(**submit_kwargs)
     record.update(
         {
@@ -794,6 +844,7 @@ def validate_submit_request(args: argparse.Namespace) -> dict[str, str]:
         raise ValueError("--patch-table-v2-allow-selftest is forbidden for production submission")
     if args.expected_binary_sha256 and not SHA256_HEX_RE.fullmatch(args.expected_binary_sha256.lower()):
         raise ValueError("--expected-binary-sha256 must be 64 lowercase/uppercase hex characters")
+    resolve_timeout_seconds(wave_spec(args.wave), getattr(args, "timeout_seconds", None))
     return validated_checkpoint_options(args)
 
 
@@ -881,6 +932,7 @@ def submit_command(args: argparse.Namespace) -> dict[str, Any]:
             patch_table=patch_table,
             allow_patch_table_selftest=bool(args.patch_table_v2_allow_selftest),
             expected_binary_sha256=args.expected_binary_sha256,
+            timeout_seconds=getattr(args, "timeout_seconds", None),
         )
         record["sub_waves"].append(sub_record)
         write_json(args.record, record)
@@ -1047,6 +1099,147 @@ def arm_output_uri(sub_record: dict[str, Any], repair: dict[str, Any] | None, in
 def layer2_stem(output_uri: str) -> str:
     return output_uri.removesuffix(".gz").removesuffix(".h5")
 
+def completion_receipt_uri(output_uri: str) -> str:
+    parent, _sep, _leaf = output_uri.rpartition("/")
+    if not parent or parent == "s3:/":
+        raise ValueError(f"cannot derive completion receipt URI from {output_uri!r}")
+    return f"{parent}/{COMPLETION_RECEIPT_NAME}"
+
+
+def expected_arm_seed(
+    sub_record: dict[str, Any], repair: dict[str, Any] | None, index: int
+) -> int | None:
+    if repair is not None:
+        raw = repair.get("seed")
+        if isinstance(raw, int) and not isinstance(raw, bool):
+            return raw
+    arm_seeds = sub_record.get("arm_seeds")
+    if isinstance(arm_seeds, dict):
+        raw = arm_seeds.get(str(index))
+        if isinstance(raw, int) and not isinstance(raw, bool):
+            return raw
+    elif isinstance(arm_seeds, list) and index < len(arm_seeds):
+        raw = arm_seeds[index]
+        if isinstance(raw, int) and not isinstance(raw, bool):
+            return raw
+    return None
+
+
+def download_layer1_output(s3: Any, uri: str, h5_path: Path) -> dict[str, Any]:
+    bucket, key = parse_s3_uri(uri)
+    h5_path.parent.mkdir(parents=True, exist_ok=True)
+    gz_path = h5_path.with_suffix(h5_path.suffix + ".gz.download")
+    try:
+        s3.download_file(bucket, key, str(gz_path))
+        gz_size = gz_path.stat().st_size
+        gz_sha256 = sha256_file(gz_path)
+        if gz_size <= 0:
+            raise ValueError("downloaded output.h5.gz is empty (0 bytes)")
+        with gzip.open(gz_path, "rb") as src, h5_path.open("wb") as dst:
+            while chunk := src.read(1 << 20):
+                dst.write(chunk)
+        h5_size = h5_path.stat().st_size
+        h5_sha256 = sha256_file(h5_path)
+        if h5_size <= 0:
+            raise ValueError("decompressed output.h5 is empty (0 bytes)")
+        return {
+            "downloaded": True,
+            "h5_path": str(h5_path),
+            "output_s3_byte_size": int(gz_size),
+            "output_s3_sha256": gz_sha256,
+            "output_h5_byte_size": int(h5_size),
+            "output_h5_sha256": h5_sha256,
+            "sha256": h5_sha256,
+        }
+    finally:
+        if gz_path.exists():
+            gz_path.unlink(missing_ok=True)
+
+
+def validate_completion_receipt(
+    receipt: Any,
+    *,
+    expected_arm_id: str | None,
+    expected_seed: int | None,
+    expected_output_sha256: str | None,
+    expected_byte_size: int | None,
+    expected_h5_sha256: str | None = None,
+    expected_h5_byte_size: int | None = None,
+    expected_batch_job_id: str | None = None,
+) -> list[str]:
+    failures: list[str] = []
+    if not isinstance(receipt, dict):
+        return ["completion receipt is not a JSON object"]
+    if receipt.get("schema") != COMPLETION_RECEIPT_SCHEMA:
+        failures.append(
+            f"completion receipt schema={receipt.get('schema')!r} != {COMPLETION_RECEIPT_SCHEMA!r}"
+        )
+    arm_id = receipt.get("arm_id")
+    if not isinstance(arm_id, str) or not arm_id.strip():
+        failures.append(f"completion receipt arm_id is missing or empty ({arm_id!r})")
+    elif expected_arm_id is not None and arm_id != str(expected_arm_id):
+        failures.append(f"completion receipt arm_id={arm_id!r} != {expected_arm_id!r}")
+
+    seed = receipt.get("seed")
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        failures.append(f"completion receipt seed is missing or non-integer ({seed!r})")
+    elif expected_seed is not None and seed != int(expected_seed):
+        failures.append(f"completion receipt seed={seed!r} != {expected_seed!r}")
+
+    term_code = receipt.get("termination_reason_code")
+    if not isinstance(term_code, int) or isinstance(term_code, bool) or term_code != 0:
+        failures.append(f"completion receipt termination_reason_code={term_code!r} != 0")
+
+    byte_size = receipt.get("byte_size")
+    if not isinstance(byte_size, int) or isinstance(byte_size, bool) or byte_size <= 0:
+        failures.append(f"completion receipt byte_size={byte_size!r} must be > 0")
+    elif expected_byte_size is not None and byte_size != int(expected_byte_size):
+        failures.append(
+            f"completion receipt byte_size={byte_size} != downloaded {int(expected_byte_size)}"
+        )
+
+    output_sha = receipt.get("output_sha256")
+    if not isinstance(output_sha, str) or not SHA256_HEX_RE.fullmatch(output_sha.lower()):
+        failures.append(f"completion receipt output_sha256 is invalid ({output_sha!r})")
+    elif expected_output_sha256 is not None and output_sha.lower() != expected_output_sha256.lower():
+        failures.append(
+            f"completion receipt output_sha256={output_sha.lower()} != downloaded {expected_output_sha256.lower()}"
+        )
+
+    if expected_h5_sha256 is not None and receipt.get("output_h5_sha256") is not None:
+        receipt_h5_sha = str(receipt.get("output_h5_sha256")).lower()
+        if receipt_h5_sha != expected_h5_sha256.lower():
+            failures.append(
+                f"completion receipt output_h5_sha256={receipt_h5_sha} != downloaded {expected_h5_sha256.lower()}"
+            )
+
+    if expected_h5_byte_size is not None and receipt.get("output_h5_byte_size") is not None:
+        receipt_h5_size = receipt.get("output_h5_byte_size")
+        if (
+            not isinstance(receipt_h5_size, int)
+            or isinstance(receipt_h5_size, bool)
+            or receipt_h5_size <= 0
+            or receipt_h5_size != int(expected_h5_byte_size)
+        ):
+            failures.append(
+                f"completion receipt output_h5_byte_size={receipt_h5_size!r} != downloaded {int(expected_h5_byte_size)}"
+            )
+
+    if expected_batch_job_id is not None and receipt.get("batch_job_id") is not None:
+        if str(receipt.get("batch_job_id")) != str(expected_batch_job_id):
+            failures.append(
+                f"completion receipt batch_job_id={receipt.get('batch_job_id')!r} != {expected_batch_job_id!r}"
+            )
+
+    for step_field in ("final_step", "expected_steps"):
+        step_val = receipt.get(step_field)
+        if step_val is not None and (
+            not isinstance(step_val, int) or isinstance(step_val, bool) or step_val < 0
+        ):
+            failures.append(f"completion receipt {step_field}={step_val!r} is invalid")
+
+    return failures
+
 
 def s3_download_object(s3: Any, uri: str, target: Path) -> dict[str, Any]:
     bucket, key = parse_s3_uri(uri)
@@ -1185,13 +1378,17 @@ def collect_layer2_arm_record(
     output_uri = arm_output_uri(sub_record, repair, index)
     stem = layer2_stem(output_uri)
     final_manifest_uri = f"{stem}.layer2_manifest.json"
+    receipt_uri = completion_receipt_uri(output_uri)
     exists, final_head = s3_exists(s3, final_manifest_uri)
+    receipt_exists, receipt_head = s3_exists(s3, receipt_uri)
     artifact_root = layer2_artifact_root(output_dir, sub_wave, index)
     final_path = artifact_root / "output.layer2_manifest.json"
+    receipt_path = artifact_root / COMPLETION_RECEIPT_NAME
+    expected_arm = arm_ids[index] if index < len(arm_ids) else None
     record: dict[str, Any] = {
         "sub_wave": sub_wave,
         "index": index,
-        "arm_id": arm_ids[index] if index < len(arm_ids) else None,
+        "arm_id": expected_arm,
         "batch_job_id": job_id,
         "batch_status": status,
         "batch_status_reason": job.get("statusReason"),
@@ -1201,17 +1398,28 @@ def collect_layer2_arm_record(
         "layer2_final_manifest_uri": final_manifest_uri,
         "layer2_final_manifest_object": final_head if exists else None,
         "layer2_artifact_root": str(artifact_root),
+        "completion_receipt_uri": receipt_uri,
+        "completion_receipt_object": receipt_head if receipt_exists else None,
+        "completion_receipt_valid": False,
+        "completion_receipt_failures": [],
         "repair_job": repair,
         "repair_count": len(repairs),
         "downloaded": False,
     }
     failures: list[str] = []
+    receipt_failures: list[str] = []
     if status != "SUCCEEDED":
         failures.append(f"{sub_wave}/{index}: Batch status {status}")
+    if not receipt_exists:
+        msg = f"{sub_wave}/{index}: missing {COMPLETION_RECEIPT_NAME}"
+        receipt_failures.append(msg)
+        failures.append(msg)
     if not exists:
         failures.append(f"{sub_wave}/{index}: missing final layer2 manifest")
+        record["completion_receipt_failures"] = receipt_failures
         return record, failures
     if args.status_only:
+        record["completion_receipt_failures"] = receipt_failures
         return record, failures
 
     try:
@@ -1333,6 +1541,48 @@ def collect_layer2_arm_record(
                 fail(item)
             record["execution_metadata"] = metadata
 
+    expected_seed = expected_arm_seed(sub_record, repair, index)
+    if expected_seed is None:
+        effective_input_path = artifact_root / f"attempt_{attempt}" / "input.effective.json"
+        if effective_input_path.is_file():
+            try:
+                effective_cfg = json.loads(effective_input_path.read_text(encoding="utf-8"))
+                raw_seed = effective_cfg.get("seed") if isinstance(effective_cfg, dict) else None
+                if isinstance(raw_seed, int) and not isinstance(raw_seed, bool):
+                    expected_seed = raw_seed
+            except (OSError, json.JSONDecodeError):
+                pass
+
+    if receipt_exists:
+        try:
+            s3_download_object(s3, receipt_uri, receipt_path)
+            receipt_payload = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            msg = f"{sub_wave}/{index}: {COMPLETION_RECEIPT_NAME} download/parse failed: {exc}"
+            receipt_failures.append(msg)
+            failures.append(msg)
+        else:
+            record["completion_receipt"] = receipt_payload
+            record["completion_receipt_path"] = str(receipt_path)
+            for item in validate_completion_receipt(
+                receipt_payload,
+                expected_arm_id=str(expected_arm) if expected_arm is not None else None,
+                expected_seed=expected_seed,
+                expected_output_sha256=final_download["sha256"],
+                expected_byte_size=int(final_download["size_bytes"]),
+                expected_batch_job_id=job_id,
+            ):
+                msg = f"{sub_wave}/{index}: {item}"
+                receipt_failures.append(msg)
+                failures.append(msg)
+
+    record["completion_receipt_failures"] = receipt_failures
+    record["completion_receipt_valid"] = (
+        status == "SUCCEEDED"
+        and record["downloaded"] is True
+        and receipt_exists
+        and not receipt_failures
+    )
     record["layer2_artifacts"] = downloaded_rows
     record["layer2_artifact_count"] = len(downloaded_rows)
     record["layer2_provenance_failures"] = failures.copy()
@@ -1361,35 +1611,93 @@ def collect_arm_record(
         return collect_layer2_arm_record(
             s3, args, output_dir, sub_record, repair_entries, jobs, arm_ids, index
         )
+    receipt_uri = completion_receipt_uri(output_uri)
     exists, output_head = s3_exists(s3, output_uri)
+    receipt_exists, receipt_head = s3_exists(s3, receipt_uri)
     h5_path = (
         output_dir
         / "h5"
         / validated_path_segment(sub_wave.lower(), "sub_wave")
         / f"{index:03d}.h5"
     )
-    download = {"downloaded": False, "h5_path": str(h5_path)}
+    receipt_path = (
+        output_dir
+        / "receipts"
+        / validated_path_segment(sub_wave.lower(), "sub_wave")
+        / f"{index:03d}.{COMPLETION_RECEIPT_NAME}"
+    )
+    expected_arm = arm_ids[index] if index < len(arm_ids) else None
+    download: dict[str, Any] = {"downloaded": False, "h5_path": str(h5_path)}
+    failures: list[str] = []
+    receipt_failures: list[str] = []
+    if status != "SUCCEEDED":
+        failures.append(f"{sub_wave}/{index}: Batch status {status}")
+    if not exists:
+        failures.append(f"{sub_wave}/{index}: missing output.h5.gz")
+    if not receipt_exists:
+        msg = f"{sub_wave}/{index}: missing {COMPLETION_RECEIPT_NAME}"
+        receipt_failures.append(msg)
+        failures.append(msg)
+
     if exists and status == "SUCCEEDED" and not args.status_only:
-        download = download_output(s3, output_uri, h5_path)
-    record = {
+        try:
+            download = download_layer1_output(s3, output_uri, h5_path)
+        except Exception as exc:  # noqa: BLE001 - collection must report corrupt/empty outputs fail-closed
+            failures.append(f"{sub_wave}/{index}: output.h5.gz download/decompress failed: {exc}")
+
+    receipt_payload: Any = None
+    if receipt_exists and status == "SUCCEEDED" and not args.status_only:
+        try:
+            s3_download_object(s3, receipt_uri, receipt_path)
+            receipt_payload = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            msg = f"{sub_wave}/{index}: {COMPLETION_RECEIPT_NAME} download/parse failed: {exc}"
+            receipt_failures.append(msg)
+            failures.append(msg)
+        else:
+            expected_seed = expected_arm_seed(sub_record, repair, index)
+            for item in validate_completion_receipt(
+                receipt_payload,
+                expected_arm_id=str(expected_arm) if expected_arm is not None else None,
+                expected_seed=expected_seed,
+                expected_output_sha256=download.get("output_s3_sha256"),
+                expected_byte_size=download.get("output_s3_byte_size"),
+                expected_h5_sha256=download.get("output_h5_sha256"),
+                expected_h5_byte_size=download.get("output_h5_byte_size"),
+                expected_batch_job_id=job_id,
+            ):
+                msg = f"{sub_wave}/{index}: {item}"
+                receipt_failures.append(msg)
+                failures.append(msg)
+
+    receipt_valid = (
+        status == "SUCCEEDED"
+        and download.get("downloaded") is True
+        and receipt_exists
+        and receipt_payload is not None
+        and not receipt_failures
+    )
+    record: dict[str, Any] = {
         "sub_wave": sub_wave,
         "index": index,
-        "arm_id": arm_ids[index] if index < len(arm_ids) else None,
+        "arm_id": expected_arm,
         "batch_job_id": job_id,
         "batch_status": status,
         "batch_status_reason": job.get("statusReason"),
         "batch_run_ms": job_run_ms(job),
         "output_uri": output_uri,
         "output_object": output_head,
+        "completion_receipt_uri": receipt_uri,
+        "completion_receipt_object": receipt_head if receipt_exists else None,
+        "completion_receipt_valid": receipt_valid,
+        "completion_receipt_failures": receipt_failures,
         "repair_job": repair,
         "repair_count": len(repairs),
         **download,
     }
-    failures = []
-    if status != "SUCCEEDED":
-        failures.append(f"{sub_wave}/{index}: Batch status {status}")
-    if not exists:
-        failures.append(f"{sub_wave}/{index}: missing output.h5.gz")
+    if receipt_payload is not None:
+        record["completion_receipt"] = receipt_payload
+        record["completion_receipt_path"] = str(receipt_path)
     return record, failures
 
 
@@ -1433,6 +1741,8 @@ def collect_sub_wave(
         "outputs_present": sum(
             1 for row in rows if row.get("output_object") or row.get("layer2_final_manifest_object")
         ),
+        "receipts_present": sum(1 for row in rows if row.get("completion_receipt_object")),
+        "receipts_valid": sum(1 for row in rows if row.get("completion_receipt_valid") is True),
         "runtime": runtime_inventory(rows),
         "checkpoints": checkpoint_inventory_for_subwave(s3, sub_record),
     }
@@ -1495,7 +1805,12 @@ def validate_collected_hdf5(
         if not record.get("downloaded"):
             continue
         if record.get("layer2_final_manifest_uri"):
-            if record.get("batch_status") == "SUCCEEDED" and not record.get("layer2_provenance_failures"):
+            if (
+                record.get("batch_status") == "SUCCEEDED"
+                and record.get("completion_receipt_valid") is True
+                and not record.get("completion_receipt_failures")
+                and not record.get("layer2_provenance_failures")
+            ):
                 valid_count += 1
             continue
         h5_path = Path(str(record["h5_path"]))
@@ -1524,7 +1839,13 @@ def validate_collected_hdf5(
         record["scientific_integrity"] = integrity
         if integrity.get("failures"):
             failures.extend(f"{record['arm_id']}: {failure}" for failure in integrity["failures"])
-        if not meta_failures and not integrity.get("failures"):
+        if (
+            record.get("batch_status") == "SUCCEEDED"
+            and record.get("completion_receipt_valid") is True
+            and not record.get("completion_receipt_failures")
+            and not meta_failures
+            and not integrity.get("failures")
+        ):
             valid_count += 1
     return valid_count
 
@@ -1537,6 +1858,42 @@ def collect_command(args: argparse.Namespace) -> dict[str, Any]:
         valid_count = validate_collected_hdf5(
             records, context["spec"], context["launch"], failures
         )
+    recovery_candidates: list[dict[str, Any]] = []
+    for record in records:
+        reasons: list[str] = []
+        if record.get("batch_status") != "SUCCEEDED":
+            reasons.append(f"batch_status={record.get('batch_status')}")
+        if not (record.get("output_object") or record.get("layer2_final_manifest_object")):
+            reasons.append("missing_output")
+        if not record.get("completion_receipt_object"):
+            reasons.append("missing_completion_receipt")
+        if record.get("completion_receipt_failures"):
+            reasons.append("invalid_completion_receipt")
+        if not args.status_only:
+            if record.get("downloaded") is not True:
+                reasons.append("not_downloaded")
+            if record.get("completion_receipt_valid") is not True and "invalid_completion_receipt" not in reasons and "missing_completion_receipt" not in reasons:
+                reasons.append("unverified_completion_receipt")
+            if record.get("execution_metadata_failures"):
+                reasons.append("execution_metadata_failure")
+            if record.get("layer2_provenance_failures"):
+                reasons.append("layer2_provenance_failure")
+            if (record.get("scientific_integrity") or {}).get("failures"):
+                reasons.append("scientific_integrity_failure")
+        record["needs_recovery"] = bool(reasons)
+        record["recovery_reasons"] = reasons
+        if reasons:
+            recovery_candidates.append(
+                {
+                    "sub_wave": record.get("sub_wave"),
+                    "index": record.get("index"),
+                    "arm_id": record.get("arm_id"),
+                    "batch_job_id": record.get("batch_job_id"),
+                    "batch_status": record.get("batch_status"),
+                    "completion_receipt_valid": bool(record.get("completion_receipt_valid")),
+                    "reasons": reasons,
+                }
+            )
     collection = {
         "schema": "cycle8_batch_collection.v1",
         "created_at_utc": utc_now(),
@@ -1546,6 +1903,8 @@ def collect_command(args: argparse.Namespace) -> dict[str, Any]:
         "failure_count": len(failures),
         "failures": failures,
         "readout_valid_arm_count": valid_count,
+        "recovery_candidate_count": len(recovery_candidates),
+        "recovery_candidates": recovery_candidates,
         "sub_wave_summaries": context["sub_wave_summaries"],
         "records": records,
     }
@@ -1583,6 +1942,8 @@ def readout_canary_command(args: argparse.Namespace) -> dict[str, Any]:
         r
         for r in succeeded
         if r.get("downloaded") is True
+        and r.get("completion_receipt_valid") is True
+        and not r.get("completion_receipt_failures")
         and not r.get("execution_metadata_failures")
         and not r.get("layer2_provenance_failures")
         and not (r.get("scientific_integrity") or {}).get("failures")
@@ -1651,6 +2012,12 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--launch-id")
     submit.add_argument("--record", required=True)
     submit.add_argument("--retry-attempts", type=int)
+    submit.add_argument(
+        "--timeout-seconds",
+        type=int,
+        default=None,
+        help=f"Batch attempt timeout override in seconds (CPU waves default to and require >= {MIN_CPU_JOB_TIMEOUT_SECONDS}s)",
+    )
     submit.add_argument("--enable-checkpoints", action="store_true", help="F4-only Spot checkpoint/resume contract")
     submit.add_argument("--restart-interval-steps", type=int)
     submit.add_argument("--checkpoint-interval-seconds", type=int, default=300)

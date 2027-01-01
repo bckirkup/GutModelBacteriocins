@@ -48,6 +48,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 LAYER1_ENTRY = SCRIPT_DIR / "entry.sh"
 MANIFEST_SCHEMA = "gutibm_layer2_artifact_manifest.v1"
 METADATA_SCHEMA = "gutibm_layer2_execution_metadata.v1"
+COMPLETION_RECEIPT_SCHEMA = "gutibm_completion_receipt.v1"
+COMPLETION_RECEIPT_NAME = "COMPLETION_RECEIPT.json"
 EFFECTIVE_INPUT_NAME = "input.effective.json"
 EXIT_CONTRACT = 2
 HEARTBEAT_TIMEOUT_S = 5.0
@@ -119,6 +121,15 @@ def sha256_file(path: Path) -> str:
 
 def write_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def write_json_atomic(path: Path, payload: Any) -> None:
+    tmp_path = path.with_name(f"{path.name}.tmp")
+    with tmp_path.open("w", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp_path, path)
 
 
 # --- config -----------------------------------------------------------------
@@ -405,6 +416,7 @@ class Supervisor:
 
     def __init__(self, on_heartbeat: Any) -> None:
         self.stop_reason: str | None = None
+        self.stop_signal: int | None = None
         self.engine_done = False
         self.on_heartbeat = on_heartbeat
         self.spot_poll_s = float(os.environ.get("LAYER2_SPOT_POLL_SECONDS", "15"))
@@ -415,8 +427,9 @@ class Supervisor:
 
     def _on_signal(self, signum: int, _frame: Any) -> None:
         # Once the engine has finished, its results are complete: keep publishing them.
-        if not self.engine_done:
-            self.stop_reason = self.stop_reason or signal.Signals(signum).name
+        if not self.engine_done and self.stop_reason is None:
+            self.stop_reason = signal.Signals(signum).name
+            self.stop_signal = signum
 
     def _tee(self, process: subprocess.Popen[bytes], run_log: Path) -> None:
         assert process.stdout is not None
@@ -428,7 +441,8 @@ class Supervisor:
                 sys.stdout.buffer.flush()
 
     def _terminate(self, process: subprocess.Popen[bytes]) -> None:
-        for signum in (signal.SIGTERM, signal.SIGKILL):
+        initial_signal = signal.Signals(self.stop_signal) if self.stop_signal else signal.SIGTERM
+        for signum in (initial_signal, signal.SIGKILL):
             try:
                 os.killpg(process.pid, signum)
                 process.wait(timeout=self.grace_s)
@@ -440,7 +454,7 @@ class Supervisor:
     def run(self, command: list[str], cwd: Path, run_log: Path) -> int:
         if self.stop_reason:
             self.engine_done = True
-            return 128 + signal.SIGTERM
+            return 128 + (self.stop_signal or int(signal.SIGTERM))
         process = subprocess.Popen(
             command,
             cwd=cwd,
@@ -467,9 +481,12 @@ class Supervisor:
             self._terminate(process)
         else:
             self.stop_reason = None
+            self.stop_signal = None
         self.engine_done = True
         reader.join(timeout=self.grace_s)
         code = process.wait()
+        if self.stop_signal is not None:
+            return 128 + self.stop_signal
         return code if code >= 0 else 128 - code
 
 
@@ -505,6 +522,10 @@ class Layer2Job:
         self.stem = output_uri.removesuffix(".gz").removesuffix(".h5")
         self.attempt_prefix = f"{self.stem}.layer2/attempt_{self.attempt}"
         self.final_manifest_uri = f"{self.stem}.layer2_manifest.json"
+        self.receipt_uri = (
+            os.environ.get("COMPLETION_RECEIPT_S3_URI")
+            or f"{output_uri.rsplit('/', 1)[0]}/{COMPLETION_RECEIPT_NAME}"
+        )
         self.status_uri = os.environ.get("STATUS_S3_URI") or f"{output_uri.rsplit('/', 1)[0]}/status.json"
         self.artifact_dir = work / "layer2_artifacts"
         self.run_log = work / "run.log"
@@ -698,11 +719,104 @@ class Layer2Job:
             code = code or EXIT_UPLOAD
         if code == 0 and not s3_cp(str(manifest_path), self.final_manifest_uri):
             code = EXIT_UPLOAD
+        self._final_manifest_path = manifest_path
+        self._final_artifact_rows = rows
         return code
+
+    def _resolve_arm_id(self) -> str | None:
+        arm_id = (
+            os.environ.get("GUTIBM_ARM_ID")
+            or os.environ.get("ARM_ID")
+            or self.config.get("_arm_id")
+            or self.config.get("arm_id")
+        )
+        if not arm_id:
+            for meta_key in ("_wave_f2_metadata", "_wave_f3_metadata", "_wave_f4_metadata", "_metadata"):
+                meta = self.config.get(meta_key)
+                if isinstance(meta, dict) and meta.get("arm_id"):
+                    arm_id = meta.get("arm_id")
+                    break
+        if not arm_id:
+            arm_id = os.environ.get("AWS_BATCH_JOB_ARRAY_INDEX") or None
+        return str(arm_id) if arm_id is not None else None
+
+    def _resolve_seed(self) -> int | None:
+        raw = self.config.get("seed")
+        if raw is None or isinstance(raw, bool):
+            return None
+        try:
+            return int(raw)
+        except (TypeError, ValueError):
+            return None
+
+    def _resolve_step_metadata(self, rows: list[dict[str, Any]]) -> tuple[int | None, int | None]:
+        final_step: int | None = None
+        for row in rows:
+            if row.get("present") and str(row.get("name", "")).endswith(".json"):
+                candidate = self.artifact_dir / str(row["name"])
+                try:
+                    data = json.loads(candidate.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if isinstance(data, dict):
+                    for key in ("final_step", "termination_step", "steps_completed", "n_steps"):
+                        val = data.get(key)
+                        if isinstance(val, int) and not isinstance(val, bool):
+                            final_step = val
+                            break
+                    if final_step is not None:
+                        break
+        expected_steps: int | None = None
+        try:
+            total_time = float(self.config["total_time"])
+            bio_dt_raw = self.config.get("bio_dt")
+            if bio_dt_raw is None:
+                bio_dt_raw = self.config.get("dt")
+            if bio_dt_raw is not None:
+                bio_dt = float(bio_dt_raw)
+                if bio_dt > 0.0 and total_time >= 0.0:
+                    expected_steps = int(round(total_time / bio_dt))
+        except (KeyError, TypeError, ValueError):
+            expected_steps = None
+        return final_step, expected_steps
+
+    def _emit_completion_receipt(self, manifest_path: Path, rows: list[dict[str, Any]]) -> int:
+        if not manifest_path.is_file() or manifest_path.stat().st_size <= 0:
+            log("Refusing completion receipt: final manifest is missing or empty")
+            return EXIT_ARTIFACT
+        final_step, expected_steps = self._resolve_step_metadata(rows)
+        receipt = {
+            "schema": COMPLETION_RECEIPT_SCHEMA,
+            "arm_id": self._resolve_arm_id(),
+            "seed": self._resolve_seed(),
+            "termination_reason_code": 0,
+            "output_uri": self.final_manifest_uri,
+            "output_sha256": sha256_file(manifest_path),
+            "byte_size": int(manifest_path.stat().st_size),
+            "final_step": final_step,
+            "expected_steps": expected_steps,
+            "total_time_s": self.config.get("total_time"),
+            "bio_dt_s": self.config.get("bio_dt"),
+            "artifact_contract": MANIFEST_SCHEMA,
+            "layer": self.layer,
+            "batch_job_id": os.environ.get("AWS_BATCH_JOB_ID"),
+            "array_index": os.environ.get("AWS_BATCH_JOB_ARRAY_INDEX"),
+            "batch_attempt": self.attempt,
+            "completed_at_utc": utc_now(),
+        }
+        receipt_path = self.work / COMPLETION_RECEIPT_NAME
+        write_json_atomic(receipt_path, receipt)
+        if not s3_cp(str(receipt_path), self.receipt_uri):
+            log(f"UPLOAD FAILED {self.receipt_uri}")
+            return EXIT_UPLOAD
+        log(f"Uploaded atomic completion receipt {self.receipt_uri}")
+        return 0
 
     def outcome(self, failures: list[str], uploads_ok: bool) -> int:
         if self.supervisor.stop_reason:
             failures.append(f"stopped: {self.supervisor.stop_reason}")
+            if self.supervisor.stop_signal is not None:
+                return 128 + self.supervisor.stop_signal
             return self.exit_code or 1
         if self.exit_code:
             failures.append(f"gut_ibm exited {self.exit_code}")
@@ -729,8 +843,17 @@ class Layer2Job:
         self.execute()
         code = self.finalize()
         self.exit_code = code
-        state = "spot_notice" if self.supervisor.stop_reason == "spot_notice" else "failed"
-        self.put_status(state if code else "succeeded")
+        if code == 0:
+            self.put_status("succeeded")
+            code = self._emit_completion_receipt(
+                self._final_manifest_path, self._final_artifact_rows
+            )
+            if code != 0:
+                self.exit_code = code
+                self.put_status("failed", "completion receipt upload failed")
+        else:
+            state = "spot_notice" if self.supervisor.stop_reason == "spot_notice" else "failed"
+            self.put_status(state)
         log(f"Finished with exit code {code}")
         return code
 

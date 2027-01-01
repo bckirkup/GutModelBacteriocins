@@ -25,10 +25,15 @@ for _path in (str(EXPERIMENTS_DIR), str(PYTHON_DIR)):
 
 from cycle8_ops.batch_ops import (
     ARCHIVAL_IMAGE,
+    COMPLETION_RECEIPT_NAME,
+    MIN_CPU_JOB_TIMEOUT_SECONDS,
     OUTPUT_BUCKET,
     clients,
+    completion_receipt_uri,
+    expected_arm_seed,
     layer2_stem,
     load_json,
+    resolve_timeout_seconds,
     strict_json,
     validate_job_definition,
     validate_queue,
@@ -50,9 +55,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--launch-record", required=True)
     parser.add_argument("--repair-record", required=True)
     parser.add_argument("--sub-wave", required=True)
-    parser.add_argument("--index", action="append", type=int, required=True)
+    parser.add_argument("--index", action="append", type=int, default=[])
+    parser.add_argument(
+        "--from-collection",
+        default=None,
+        help="CYCLE8_COLLECTION.json path; automatically queues arms needing recovery (including SUCCEEDED arms with missing/invalid receipts)",
+    )
     parser.add_argument("--job-definition", required=True)
     parser.add_argument("--retry-attempts", type=int)
+    parser.add_argument(
+        "--timeout-seconds",
+        type=int,
+        default=None,
+        help=f"Batch attempt timeout override in seconds (CPU waves default to and require >= {MIN_CPU_JOB_TIMEOUT_SECONDS}s)",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-aws-validation", action="store_true")
     return parser.parse_args(argv)
@@ -60,6 +76,27 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def write_json(path: str | Path, payload: dict[str, Any]) -> None:
     write_text_file(path, strict_json(payload), allow_external=True)
+
+
+
+def recovery_indices_from_collection(collection: dict[str, Any], sub_wave: str) -> list[int]:
+    indices: set[int] = set()
+    candidates = collection.get("recovery_candidates")
+    if isinstance(candidates, list):
+        for item in candidates:
+            if isinstance(item, dict) and str(item.get("sub_wave")) == sub_wave:
+                indices.add(int(item["index"]))
+        return sorted(indices)
+    for record in collection.get("records", []):
+        if not isinstance(record, dict) or str(record.get("sub_wave")) != sub_wave:
+            continue
+        if (
+            record.get("needs_recovery") is True
+            or record.get("batch_status") != "SUCCEEDED"
+            or record.get("completion_receipt_valid") is not True
+        ):
+            indices.add(int(record["index"]))
+    return sorted(indices)
 
 
 def s3_object_exists(s3: Any, uri: str) -> bool:
@@ -158,8 +195,10 @@ def submit_repair(
     job_definition: str,
     retry_attempts: int | None,
     dry_run: bool,
+    timeout_seconds: int | None = None,
 ) -> dict[str, Any]:
     sub_wave = str(sub_record["sub_wave"])
+    effective_timeout = resolve_timeout_seconds(spec, timeout_seconds)
     input_uri = f"{str(sub_record['input_prefix']).rstrip('/')}/{index}/input.json"
     if not dry_run and not s3_object_exists(s3, input_uri):
         raise ValueError(f"missing original input object: {input_uri}")
@@ -169,8 +208,11 @@ def submit_repair(
     )
     output_uri = f"s3://{OUTPUT_BUCKET}/{root}/{index:03d}/r{repair_iteration:02d}/output.h5.gz"
     wrapper_image, extra_environment = layer2_repair_contract(launch, sub_record, job_definition)
+    receipt_uri = completion_receipt_uri(output_uri)
     if not dry_run and s3_object_exists(s3, output_uri):
         raise ValueError(f"repair output already exists: {output_uri}")
+    if not dry_run and s3_object_exists(s3, receipt_uri):
+        raise ValueError(f"repair {COMPLETION_RECEIPT_NAME} already exists: {receipt_uri}")
     if wrapper_image is not None and not dry_run:
         final_manifest_uri = f"{layer2_stem(output_uri)}.layer2_manifest.json"
         if s3_object_exists(s3, final_manifest_uri):
@@ -184,16 +226,23 @@ def submit_repair(
         f"r{repair_iteration}-{sanitize_job_fragment(str(launch.get('launch_id')))}"
     )[:128]
     arm_ids = sub_record.get("arm_ids", [])
+    arm_id = arm_ids[index] if index < len(arm_ids) else None
+    arm_seed = expected_arm_seed(sub_record, None, index)
+    if arm_id is not None:
+        extra_environment = [*extra_environment, {"name": "GUTIBM_ARM_ID", "value": str(arm_id)}]
     record = {
         "sub_wave": sub_wave,
         "index": index,
-        "arm_id": arm_ids[index] if index < len(arm_ids) else None,
+        "arm_id": arm_id,
+        "seed": arm_seed,
         "repair_iteration": repair_iteration,
         "job_name": job_name,
         "job_queue": spec["queue"],
         "job_definition": job_definition,
         "input_uri": input_uri,
         "output_uri": output_uri,
+        "completion_receipt_uri": receipt_uri,
+        "timeout_seconds": effective_timeout,
         "checkpointing_enabled": False,
         "checkpoint_prefix": None,
         "checkpoint_options": {},
@@ -219,6 +268,8 @@ def submit_repair(
     }
     if retry_attempts is not None:
         submit_kwargs["retryStrategy"] = {"attempts": retry_attempts}
+    if effective_timeout is not None:
+        submit_kwargs["timeout"] = {"attemptDurationSeconds": effective_timeout}
     response = batch.submit_job(**submit_kwargs)
     record.update(
         {
@@ -241,13 +292,28 @@ def validate_repair_request(args: argparse.Namespace, launch: dict[str, Any]) ->
     )
     if sub_record is None:
         raise ValueError(f"launch record missing {args.sub_wave}")
-    for index in sorted(set(args.index)):
+    indices = list(args.index or [])
+    from_collection = getattr(args, "from_collection", None)
+    if from_collection:
+        collection = load_json(from_collection)
+        if collection.get("launch_id") and collection.get("launch_id") != launch.get("launch_id"):
+            raise ValueError("collection launch_id does not match launch record")
+        indices.extend(recovery_indices_from_collection(collection, args.sub_wave))
+    resolved_indices = sorted(set(indices))
+    if not resolved_indices:
+        raise ValueError("no repair indices specified or found in collection")
+    for index in resolved_indices:
         if index < 0 or index >= int(sub_record["array_size"]):
             raise ValueError(f"{args.sub_wave}: index {index} outside array bounds")
     if args.retry_attempts is not None and args.retry_attempts < 1:
         raise ValueError("--retry-attempts must be >= 1")
+    resolve_timeout_seconds(spec, getattr(args, "timeout_seconds", None))
     wrapper_image, _environment = layer2_repair_contract(launch, sub_record, getattr(args, "job_definition", None))
-    return spec | {"sub_record": sub_record, "repair_image": wrapper_image or ARCHIVAL_IMAGE}
+    return spec | {
+        "sub_record": sub_record,
+        "repair_image": wrapper_image or ARCHIVAL_IMAGE,
+        "resolved_indices": resolved_indices,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -256,8 +322,9 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("--no-aws-validation is only permitted with --dry-run")
     launch = load_json(args.launch_record)
     context = validate_repair_request(args, launch)
-    spec = {key: context[key] for key in context if key != "sub_record"}
+    spec = {key: context[key] for key in context if key not in {"sub_record", "resolved_indices"}}
     sub_record = context["sub_record"]
+    resolved_indices = context["resolved_indices"]
     batch = s3 = None
     if not args.no_aws_validation:
         batch, s3, _ecr_client = clients()
@@ -268,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     repair_path = Path(args.repair_record)
     repair_record = load_repair_record(repair_path, launch, args.job_definition)
     submitted = []
-    for index in sorted(set(args.index)):
+    for index in resolved_indices:
         prior_iterations = [
             int(r.get("repair_iteration", 0))
             for r in repair_record.get("repairs", [])
@@ -286,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
             job_definition=args.job_definition,
             retry_attempts=args.retry_attempts,
             dry_run=args.dry_run,
+            timeout_seconds=args.timeout_seconds,
         )
         submitted.append(result)
         if not args.dry_run:

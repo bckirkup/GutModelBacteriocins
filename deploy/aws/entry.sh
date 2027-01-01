@@ -60,6 +60,7 @@ RESTART_INTERVAL_STEPS="${RESTART_INTERVAL_STEPS:-60}"
 CHECKPOINT_NAME="checkpoint.h5"
 LATEST_NAME="latest.json"
 STATUS_NAME="status.json"
+RECEIPT_NAME="COMPLETION_RECEIPT.json"
 STATUS_FAILED="failed"
 STATUS_MEMORY_PRESSURE="memory_pressure"
 RESTART_DIR="${WORK}/restart"
@@ -73,6 +74,9 @@ SPOT_NOTICED=0
 MEMORY_PRESSURE=0
 RESUME_FROM_CHECKPOINT=0
 RUN_EXIT_CODE=0
+SIGNAL_RECEIVED=0
+SIGNAL_NAME=""
+SIGNAL_EXIT_CODE=0
 WALL_START_EPOCH="$(date -u +%s)"
 MEM_AVAILABLE_MB=""
 MEM_CGROUP_FREE_MB=""
@@ -107,6 +111,18 @@ resolve_status_uri() {
   if [[ -n "${OUTPUT_S3_URI:-}" ]]; then
     # Same directory as the gzipped output.
     echo "${OUTPUT_S3_URI%/*}/${STATUS_NAME}"
+    return 0
+  fi
+  echo ""
+}
+
+resolve_completion_receipt_uri() {
+  if [[ -n "${COMPLETION_RECEIPT_S3_URI:-}" ]]; then
+    echo "${COMPLETION_RECEIPT_S3_URI}"
+    return 0
+  fi
+  if [[ -n "${OUTPUT_S3_URI:-}" ]]; then
+    echo "${OUTPUT_S3_URI%/*}/${RECEIPT_NAME}"
     return 0
   fi
   echo ""
@@ -245,7 +261,7 @@ upload_attempt_output() {
 
 # Merge oldest-to-newest attempt artifacts and upload the logical final output once.
 merge_and_upload_final_output() {
-  [[ -f "${WORK}/output.h5" && -n "${OUTPUT_S3_URI:-}" ]] || return 1
+  [[ -f "${WORK}/output.h5" && -s "${WORK}/output.h5" && -n "${OUTPUT_S3_URI:-}" ]] || return 1
   upload_attempt_output
   local merged_h5 merge_inputs=()
   merged_h5="${WORK}/output.merged.h5"
@@ -257,9 +273,190 @@ merge_and_upload_final_output() {
   python3 "${SCRIPT_DIR}/merge_hdf5_trajectories.py" \
     --output "${merged_h5}" \
     "${merge_inputs[@]}" >/dev/null
+  if [[ ! -f "${merged_h5}" || ! -s "${merged_h5}" ]]; then
+    echo "Merged HDF5 output is missing or empty: ${merged_h5}" >&2
+    return 1
+  fi
   gzip -c "${merged_h5}" >"${WORK}/output.h5.gz"
+  if [[ ! -f "${WORK}/output.h5.gz" || ! -s "${WORK}/output.h5.gz" ]]; then
+    echo "Compressed final output is missing or empty: ${WORK}/output.h5.gz" >&2
+    return 1
+  fi
   echo "Uploading merged retry trajectory ${OUTPUT_S3_URI}"
   aws s3 cp "${WORK}/output.h5.gz" "${OUTPUT_S3_URI}"
+}
+
+build_completion_receipt() {
+  [[ "${SIGNAL_RECEIVED}" -eq 0 && "${SPOT_NOTICED}" -eq 0 && "${MEMORY_PRESSURE}" -eq 0 && "${RUN_EXIT_CODE}" -eq 0 ]] || return 1
+  [[ -f "${WORK}/output.merged.h5" && -s "${WORK}/output.merged.h5" ]] || return 1
+  [[ -f "${WORK}/output.h5.gz" && -s "${WORK}/output.h5.gz" ]] || return 1
+  parse_progress_from_log
+  rm -f "${WORK}/${RECEIPT_NAME}" "${WORK}/${RECEIPT_NAME}.tmp"
+  GUTIBM_WORK_DIR="${WORK}" \
+  GUTIBM_RECEIPT_NAME="${RECEIPT_NAME}" \
+  GUTIBM_OUTPUT_URI="${OUTPUT_S3_URI}" \
+  GUTIBM_JOB_ID="${JOB_ID}" \
+  GUTIBM_ARRAY_INDEX="${INDEX}" \
+  GUTIBM_JOB_ATTEMPT="${AWS_JOB_ATTEMPT}" \
+  GUTIBM_LOG_STEP="${STEP:-}" \
+  python3 - <<'PY'
+import datetime
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import h5py
+import numpy as np
+
+work = Path(os.environ["GUTIBM_WORK_DIR"])
+receipt_name = os.environ["GUTIBM_RECEIPT_NAME"]
+gz_path = work / "output.h5.gz"
+h5_path = work / "output.merged.h5"
+input_path = work / "input.json"
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1 << 20):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def int_or_none(value):
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, str) and value.strip():
+        try:
+            return int(value.strip())
+        except ValueError:
+            return None
+    return None
+
+def float_or_none(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+cfg = json.loads(input_path.read_text(encoding="utf-8")) if input_path.is_file() else {}
+if not isinstance(cfg, dict):
+    cfg = {}
+
+arm_id = (
+    os.environ.get("GUTIBM_ARM_ID")
+    or os.environ.get("ARM_ID")
+    or cfg.get("_arm_id")
+    or cfg.get("arm_id")
+)
+if not arm_id:
+    for meta_key in ("_wave_f2_metadata", "_wave_f3_metadata", "_wave_f4_metadata", "_metadata"):
+        meta = cfg.get(meta_key)
+        if isinstance(meta, dict) and meta.get("arm_id"):
+            arm_id = meta.get("arm_id")
+            break
+if not arm_id:
+    arm_id = os.environ.get("GUTIBM_ARRAY_INDEX") or None
+if arm_id is not None:
+    arm_id = str(arm_id)
+
+seed = int_or_none(cfg.get("seed"))
+
+gz_size = gz_path.stat().st_size
+h5_size = h5_path.stat().st_size
+if gz_size <= 0 or h5_size <= 0:
+    print(f"Refusing completion receipt: empty output (gz={gz_size}, h5={h5_size})", file=sys.stderr)
+    sys.exit(1)
+
+with h5py.File(h5_path, "r") as handle:
+    if "run_provenance" not in handle or "termination_reason_code" not in handle["run_provenance"]:
+        print("Refusing completion receipt: HDF5 missing /run_provenance/termination_reason_code", file=sys.stderr)
+        sys.exit(1)
+    prov = handle["run_provenance"]
+    termination_reason_code = int(np.asarray(prov["termination_reason_code"]).item())
+    if termination_reason_code != 0:
+        print(
+            f"Refusing completion receipt: termination_reason_code={termination_reason_code} != 0",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    termination_step = (
+        int(np.asarray(prov["termination_step"]).item())
+        if "termination_step" in prov
+        else None
+    )
+    termination_time_s = (
+        float(np.asarray(prov["termination_time"]).item())
+        if "termination_time" in prov
+        else None
+    )
+    summary_final_step = None
+    if "summary" in handle:
+        step_nums = []
+        for name in handle["summary"]:
+            if name.startswith("step_"):
+                suffix = name[5:]
+                if suffix.isdigit():
+                    step_nums.append(int(suffix))
+        if step_nums:
+            summary_final_step = max(step_nums)
+
+final_step = termination_step
+if final_step is None:
+    final_step = summary_final_step
+if final_step is None:
+    final_step = int_or_none(os.environ.get("GUTIBM_LOG_STEP"))
+
+total_time_s = float_or_none(cfg.get("total_time"))
+bio_dt_s = float_or_none(cfg.get("bio_dt") if cfg.get("bio_dt") is not None else cfg.get("dt"))
+expected_steps = None
+if total_time_s is not None and bio_dt_s is not None and bio_dt_s > 0.0 and total_time_s >= 0.0:
+    expected_steps = int(round(total_time_s / bio_dt_s))
+
+payload = {
+    "schema": "gutibm_completion_receipt.v1",
+    "arm_id": arm_id,
+    "seed": seed,
+    "termination_reason_code": termination_reason_code,
+    "output_uri": os.environ["GUTIBM_OUTPUT_URI"],
+    "output_sha256": sha256_file(gz_path),
+    "byte_size": int(gz_size),
+    "output_h5_sha256": sha256_file(h5_path),
+    "output_h5_byte_size": int(h5_size),
+    "final_step": final_step,
+    "expected_steps": expected_steps,
+    "total_time_s": total_time_s,
+    "bio_dt_s": bio_dt_s,
+    "termination_time_s": termination_time_s,
+    "batch_job_id": os.environ.get("GUTIBM_JOB_ID") or None,
+    "array_index": os.environ.get("GUTIBM_ARRAY_INDEX") or None,
+    "batch_attempt": os.environ.get("GUTIBM_JOB_ATTEMPT") or "1",
+    "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+}
+
+tmp_path = work / f"{receipt_name}.tmp"
+final_path = work / receipt_name
+with tmp_path.open("w", encoding="utf-8") as handle:
+    handle.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+os.replace(tmp_path, final_path)
+PY
+}
+
+upload_completion_receipt() {
+  local uri
+  uri="$(resolve_completion_receipt_uri)"
+  if [[ -z "${uri}" || ! -f "${WORK}/${RECEIPT_NAME}" || ! -s "${WORK}/${RECEIPT_NAME}" ]]; then
+    echo "Completion receipt missing or empty; refusing to claim completion" >&2
+    return 1
+  fi
+  echo "Uploading atomic completion receipt ${uri}"
+  aws s3 cp "${WORK}/${RECEIPT_NAME}" "${uri}"
 }
 
 write_latest_json() {
@@ -729,20 +926,26 @@ check_spot_interruption() {
 }
 
 request_graceful_stop() {
+  local sig="${1:-TERM}"
   if [[ -n "${MPIRUN_PID}" ]] && kill -0 "${MPIRUN_PID}" 2>/dev/null; then
     if [[ -n "${MPIRUN_PGID}" ]]; then
-      echo "Sending SIGTERM to MPI process group pgid=${MPIRUN_PGID}" >&2
-      kill -TERM -- "-${MPIRUN_PGID}" 2>/dev/null || true
+      echo "Sending SIG${sig} to MPI process group pgid=${MPIRUN_PGID}" >&2
+      kill "-${sig}" -- "-${MPIRUN_PGID}" 2>/dev/null || true
     else
-      echo "Sending SIGTERM to mpirun pid=${MPIRUN_PID}" >&2
-      kill -TERM "${MPIRUN_PID}" 2>/dev/null || true
+      echo "Sending SIG${sig} to mpirun pid=${MPIRUN_PID}" >&2
+      kill "-${sig}" "${MPIRUN_PID}" 2>/dev/null || true
     fi
   fi
 }
 
 checkpoint_sync_loop() {
+  local sleep_pid=""
+  trap '[[ -n "${sleep_pid}" ]] && kill "${sleep_pid}" 2>/dev/null || true; exit 0' TERM INT
   while true; do
-    sleep "${CHECKPOINT_INTERVAL_SECONDS}"
+    sleep "${CHECKPOINT_INTERVAL_SECONDS}" &
+    sleep_pid=$!
+    wait "${sleep_pid}" 2>/dev/null || return 0
+    sleep_pid=""
     if check_spot_interruption; then
       SPOT_NOTICED=1
       write_status_json "spot_notice"
@@ -778,25 +981,41 @@ stop_checkpoint_sync() {
 }
 
 on_signal() {
-  echo "Entrypoint received stop signal; requesting checkpoint flush" >&2
-  request_graceful_stop
-  # Wait for gut_ibm to finish the current step and finalize HDF5. The upload
-  # result below is reported explicitly rather than claiming a flush early.
-  if [[ -n "${MPIRUN_PID}" ]]; then
-    wait "${MPIRUN_PID}" 2>/dev/null || RUN_EXIT_CODE=$?
+  local sig="${1:-TERM}"
+  local exit_code=143
+  if [[ "${sig}" == "INT" ]]; then
+    exit_code=130
   fi
-  stop_checkpoint_sync
-  upload_checkpoint
+  SIGNAL_RECEIVED=1
+  SIGNAL_NAME="SIG${sig}"
+  SIGNAL_EXIT_CODE="${exit_code}"
+  # Prevent re-entrant signal loops during shutdown cleanup.
+  trap '' TERM INT
+  echo "Entrypoint received ${SIGNAL_NAME}; forwarding to simulation and exiting ${exit_code} without ${RECEIPT_NAME}" >&2
+  request_graceful_stop "${sig}"
+  # Wait for gut_ibm to finish the current step and finalize HDF5. Even if the
+  # simulation traps the signal and exits 0, the container MUST exit non-zero
+  # (143/130) and NEVER emit a completion receipt.
+  if [[ -n "${MPIRUN_PID}" ]]; then
+    wait "${MPIRUN_PID}" 2>/dev/null || true
+    MPIRUN_PID=""
+    MPIRUN_PGID=""
+  fi
+  stop_checkpoint_sync || true
+  upload_checkpoint || true
   if [[ -f "${WORK}/output.h5" ]]; then
     upload_attempt_output || echo "WARNING: interrupted per-attempt artifact upload failed" >&2
   fi
+  rm -f "${WORK}/${RECEIPT_NAME}" "${WORK}/${RECEIPT_NAME}.tmp" || true
   echo "Shutdown checkpoint status: ${CHECKPOINT_UPLOAD_STATUS}" >&2
-  write_status_json "stopping"
-  upload_status
-  exit "${RUN_EXIT_CODE:-143}"
+  RUN_EXIT_CODE="${exit_code}"
+  write_status_json "stopping" || true
+  upload_status || true
+  exit "${exit_code}"
 }
 
-trap on_signal TERM INT
+trap 'on_signal TERM' TERM
+trap 'on_signal INT' INT
 trap stop_checkpoint_sync EXIT
 
 if [[ -z "${INPUT_S3_URI:-}" && -n "${INPUT_S3_PREFIX:-}" && -n "${INDEX}" ]]; then
@@ -937,6 +1156,11 @@ set -e
 MPIRUN_PID=""
 MPIRUN_PGID=""
 
+if [[ "${SIGNAL_RECEIVED}" -eq 1 ]]; then
+  rm -f "${WORK}/${RECEIPT_NAME}" "${WORK}/${RECEIPT_NAME}.tmp" || true
+  exit "${SIGNAL_EXIT_CODE:-143}"
+fi
+
 stop_checkpoint_sync
 # Final checkpoint push so a retry after a clean-but-incomplete exit can resume.
 upload_checkpoint
@@ -999,15 +1223,35 @@ if [[ "${REQUIRE_GPU}" == "1" ]]; then
   fi
 fi
 
-if [[ -f "${WORK}/output.h5" ]]; then
-  merge_and_upload_final_output
-else
+if [[ ! -f "${WORK}/output.h5" || ! -s "${WORK}/output.h5" ]]; then
   write_status_json "${STATUS_FAILED}"
   upload_status
-  echo "No output.h5 produced" >&2
+  echo "Expected output.h5 is missing or empty" >&2
   exit 1
+fi
+
+merge_and_upload_final_output
+
+if ! build_completion_receipt; then
+  rm -f "${WORK}/${RECEIPT_NAME}" "${WORK}/${RECEIPT_NAME}.tmp" || true
+  RUN_EXIT_CODE=3
+  write_status_json "${STATUS_FAILED}"
+  upload_status
+  echo "Refusing completion: output failed completion-receipt verification" >&2
+  exit 3
 fi
 
 write_status_json "succeeded"
 upload_status
+
+# Final atomic commit step: upload COMPLETION_RECEIPT.json only after all
+# expected outputs and metadata succeeded.
+if ! upload_completion_receipt; then
+  RUN_EXIT_CODE=6
+  write_status_json "${STATUS_FAILED}"
+  upload_status
+  echo "Completion receipt upload failed" >&2
+  exit 6
+fi
+
 echo "Done."

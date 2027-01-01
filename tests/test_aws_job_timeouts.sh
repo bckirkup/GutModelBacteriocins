@@ -24,6 +24,17 @@ for var in PRACTICE_JOB_TIMEOUT_SECONDS CAMPAIGN_JOB_TIMEOUT_SECONDS; do
     || fail "env.ps1 does not default ${var}"
 done
 
+# CPU Batch job timeout default must be at least 6 h (21600 s) and bounded <= 48 h.
+cpu_timeout="$(sed -nE 's/^export CPU_JOB_TIMEOUT_SECONDS="\$\{CPU_JOB_TIMEOUT_SECONDS:-([0-9]+)\}"$/\1/p' \
+  "${AWS_DIR}/env.sh")"
+[[ -n "${cpu_timeout}" ]] || fail "env.sh does not default CPU_JOB_TIMEOUT_SECONDS"
+(( cpu_timeout >= 21600 )) || fail "CPU_JOB_TIMEOUT_SECONDS default is below 6 h (21600 s): ${cpu_timeout}"
+(( cpu_timeout <= 172800 )) || fail "CPU_JOB_TIMEOUT_SECONDS default exceeds 48 h: ${cpu_timeout}"
+cpu_timeout_ps1="$(sed -nE 's/.*\$env:CPU_JOB_TIMEOUT_SECONDS = "([0-9]+)".*/\1/p' \
+  "${AWS_DIR}/env.ps1")"
+[[ -n "${cpu_timeout_ps1}" ]] || fail "env.ps1 does not default CPU_JOB_TIMEOUT_SECONDS"
+(( cpu_timeout_ps1 >= 21600 )) || fail "env.ps1 CPU_JOB_TIMEOUT_SECONDS default is below 6 h (21600 s): ${cpu_timeout_ps1}"
+
 check_stack() {
   local script="$1" timeout_var="$2"
   local path="${AWS_DIR}/${script}"

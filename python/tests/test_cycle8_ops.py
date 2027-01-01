@@ -186,6 +186,8 @@ def test_canary_readout_requires_exact_success_count_and_zero_termination(tmp_pa
             "batch_status": "SUCCEEDED",
             "batch_run_ms": 3_600_000,
             "execution_metadata_failures": [],
+            "completion_receipt_valid": True,
+            "completion_receipt_failures": [],
             "downloaded": True,
             "scientific_integrity": {"termination_reason_code": 0, "final_n_total": 10, "failures": []},
         }
@@ -215,6 +217,8 @@ def test_canary_readout_accepts_valid_wrapper_records_without_h5_integrity(tmp_p
             "batch_run_ms": 3_600_000,
             "execution_metadata_failures": [],
             "layer2_provenance_failures": [],
+            "completion_receipt_valid": True,
+            "completion_receipt_failures": [],
             "layer2_final_manifest_uri": "s3://out/pfx/0/output.layer2_manifest.json",
             "downloaded": True,
         }
@@ -877,6 +881,22 @@ def _layer2_collection_fixture(
     manifest_bytes = json.dumps(manifest, sort_keys=True).encode()
     _put_fake_s3(fake, attempt_prefix + "attempt_manifest.json", manifest_bytes)
     _put_fake_s3(fake, f"{stem}.layer2_manifest.json", manifest_bytes)
+    receipt = {
+        "schema": "gutibm_completion_receipt.v1",
+        "arm_id": "arm0",
+        "seed": 1,
+        "termination_reason_code": 0,
+        "output_uri": f"{stem}.layer2_manifest.json",
+        "output_sha256": _sha(manifest_bytes),
+        "byte_size": len(manifest_bytes),
+        "batch_job_id": "parent:0",
+        "completed_at_utc": "2026-12-28T00:00:00Z",
+    }
+    _put_fake_s3(
+        fake,
+        "s3://out/pfx/0/COMPLETION_RECEIPT.json",
+        json.dumps(receipt, sort_keys=True).encode(),
+    )
     return fake, sub_record, manifest, manifest_bytes
 
 
