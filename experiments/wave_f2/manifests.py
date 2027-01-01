@@ -503,49 +503,27 @@ def write_adaptive_escalation_manifests(
     return summary
 
 
+
 def write_f2b_uniform_z_control_manifest(
     output_dir: str | Path,
-    *,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
-    wave_f0_signed_bio_dt: float | None = None,
-    image: str | None = None,
-    ecr: Any | None = None,
-    skip_aws: bool = True,
-    upstream_git_sha: str | None = None,
+    **kwargs: Any,
 ) -> dict[str, Any]:
     """Write the 40-arm F2b_uniform_z_control manifest and arm configs (ADV-049)."""
-    return write_wave_f2_manifests(
-        output_dir,
-        sub_waves=(WAVE_F2B_UNIFORM_Z_SUB_WAVE,),
-        bio_dt_s=bio_dt_s,
-        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
-        image=image,
-        ecr=ecr,
-        skip_aws=skip_aws,
-        upstream_git_sha=upstream_git_sha,
-    )
+    kwargs.setdefault("skip_aws", True)
+    return write_wave_f2_manifests(output_dir, sub_waves=(WAVE_F2B_UNIFORM_Z_SUB_WAVE,), **kwargs)
 
 
 def write_f2a_colicin_robustness_90_manifest(
     output_dir: str | Path,
     *,
     t_unit_injection: TUnitPatchInjection,
-    bio_dt_s: float = DEFAULT_BIO_DT_S,
-    wave_f0_signed_bio_dt: float | None = None,
-    image: str | None = None,
-    ecr: Any | None = None,
-    skip_aws: bool = True,
-    upstream_git_sha: str | None = None,
+    **kwargs: Any,
 ) -> dict[str, Any]:
     """Write the 90-arm F2a_colicin_robustness_90 manifest and arm configs (ADV-051)."""
+    kwargs.setdefault("skip_aws", True)
     return write_wave_f2_manifests(
         output_dir,
         sub_waves=(WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE,),
-        bio_dt_s=bio_dt_s,
-        wave_f0_signed_bio_dt=wave_f0_signed_bio_dt,
         t_unit_injection=t_unit_injection,
-        image=image,
-        ecr=ecr,
-        skip_aws=skip_aws,
-        upstream_git_sha=upstream_git_sha,
+        **kwargs,
     )

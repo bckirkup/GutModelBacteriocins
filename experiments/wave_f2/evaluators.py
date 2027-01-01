@@ -58,15 +58,14 @@ from wave_f2 import (
     POST_WAVE_F1_CALIBRATED_STATUS,
     STAGE0_DTN_OXYGEN_REGIMES,
     TIER2_MIN_PAIRED_SEEDS,
-    WAVE_F2_SUB_WAVES,
     WAVE_F2B_SUB_WAVE,
     WAVE_F2C_SUB_WAVE,
 )
 from wave_f2.configs import (
     F2B_UNIFORM_Z_SLAB_FRACTION,
+    WAVE_F2_ALL_SUB_WAVES,
     WAVE_F2A_COLICIN_ROBUSTNESS_SUB_WAVE,
     WAVE_F2B_UNIFORM_Z_SUB_WAVE,
-    WAVE_F2_ALL_SUB_WAVES,
     assert_strict_cpp_config_keys,
     validate_f2c_pure_tabulated_config,
     validate_layer1_mechanism_pairing,
@@ -213,6 +212,20 @@ def _wilson_proportion_interval(
     }
 
 
+def _validate_uniqueness_tol(tol: float) -> float:
+    val = float(tol)
+    if val < 0.0 or not math.isfinite(val):
+        raise ValueError(f"uniqueness tolerance must be finite and >= 0, got {tol!r}")
+    return val
+
+
+def _sorted_seed_pairs(
+    values: Mapping[int, Any] | Sequence[tuple[int, Any]],
+) -> list[tuple[int, Any]]:
+    raw = values.items() if isinstance(values, Mapping) else values
+    return sorted((int(k), v) for k, v in raw)
+
+
 def check_pairwise_trajectory_uniqueness(
     seed_values: Mapping[int, float] | Sequence[tuple[int, float]],
     *,
@@ -220,27 +233,17 @@ def check_pairwise_trajectory_uniqueness(
     label: str = "trajectory",
 ) -> dict[str, Any]:
     """Fail-closed ADV-047 guard requiring min_{i<j} |x_i - x_j| > tol across distinct seeds."""
-    if tol < 0.0 or not math.isfinite(float(tol)):
-        raise ValueError(f"uniqueness tolerance must be finite and >= 0, got {tol!r}")
-
-    items: list[tuple[int, float]]
-    if isinstance(seed_values, Mapping):
-        items = sorted((int(k), float(v)) for k, v in seed_values.items())
-    else:
-        items = sorted((int(k), float(v)) for k, v in seed_values)
-
+    tol_f = _validate_uniqueness_tol(tol)
+    items = [(k, float(v)) for k, v in _sorted_seed_pairs(seed_values)]
     collisions: list[dict[str, Any]] = []
     min_diff: float | None = None
-    for i in range(len(items)):
-        seed_a, val_a = items[i]
-        for j in range(i + 1, len(items)):
-            seed_b, val_b = items[j]
+    for i, (seed_a, val_a) in enumerate(items):
+        for seed_b, val_b in items[i + 1 :]:
             if seed_a == seed_b:
                 continue
             diff = abs(val_a - val_b)
-            if min_diff is None or diff < min_diff:
-                min_diff = diff
-            if not math.isfinite(diff) or diff <= tol:
+            min_diff = diff if min_diff is None else min(min_diff, diff)
+            if not math.isfinite(diff) or diff <= tol_f:
                 collisions.append(
                     {
                         "seed_a": seed_a,
@@ -250,11 +253,10 @@ def check_pairwise_trajectory_uniqueness(
                         "abs_diff": diff,
                     }
                 )
-
     return {
         "label": str(label),
         "n_seeds": len(items),
-        "tol": float(tol),
+        "tol": tol_f,
         "min_pairwise_abs_diff": min_diff,
         "n_collisions": len(collisions),
         "collisions": collisions,
@@ -269,43 +271,22 @@ def check_pairwise_vector_uniqueness(
     label: str = "trajectory_vector",
 ) -> dict[str, Any]:
     """Fail-closed ADV-047 guard requiring min_{i<j} ||v_i - v_j||_inf > tol across distinct seeds."""
-    if tol < 0.0 or not math.isfinite(float(tol)):
-        raise ValueError(f"uniqueness tolerance must be finite and >= 0, got {tol!r}")
-
-    items: list[tuple[int, np.ndarray]]
-    if isinstance(seed_vectors, Mapping):
-        items = sorted(
-            (int(k), np.asarray(v, dtype=np.float64)) for k, v in seed_vectors.items()
-        )
-    else:
-        items = sorted(
-            (int(k), np.asarray(v, dtype=np.float64)) for k, v in seed_vectors
-        )
-
+    tol_f = _validate_uniqueness_tol(tol)
+    items = [(k, np.asarray(v, dtype=np.float64)) for k, v in _sorted_seed_pairs(seed_vectors)]
     collisions: list[dict[str, Any]] = []
     min_linf: float | None = None
-    for i in range(len(items)):
-        seed_a, vec_a = items[i]
-        for j in range(i + 1, len(items)):
-            seed_b, vec_b = items[j]
+    for i, (seed_a, vec_a) in enumerate(items):
+        for seed_b, vec_b in items[i + 1 :]:
             if seed_a == seed_b:
                 continue
             linf = float(np.max(np.abs(vec_a - vec_b))) if vec_a.size else 0.0
-            if min_linf is None or linf < min_linf:
-                min_linf = linf
-            if not math.isfinite(linf) or linf <= tol:
-                collisions.append(
-                    {
-                        "seed_a": seed_a,
-                        "seed_b": seed_b,
-                        "linf_diff": linf,
-                    }
-                )
-
+            min_linf = linf if min_linf is None else min(min_linf, linf)
+            if not math.isfinite(linf) or linf <= tol_f:
+                collisions.append({"seed_a": seed_a, "seed_b": seed_b, "linf_diff": linf})
     return {
         "label": str(label),
         "n_seeds": len(items),
-        "tol": float(tol),
+        "tol": tol_f,
         "min_pairwise_linf_diff": min_linf,
         "n_collisions": len(collisions),
         "collisions": collisions,
@@ -320,45 +301,32 @@ def check_cross_condition_same_seed_uniqueness(
     tol: float = PAIRWISE_TRAJECTORY_UNIQUENESS_TOL,
 ) -> dict[str, Any]:
     """Fail-closed ADV-047 guard rejecting identical same-seed vectors across distinct conditions."""
-    if tol < 0.0 or not math.isfinite(float(tol)):
-        raise ValueError(f"uniqueness tolerance must be finite and >= 0, got {tol!r}")
-
+    tol_f = _validate_uniqueness_tol(tol)
     cond_names = sorted(by_condition.keys())
-    cond_seed_vecs: dict[str, dict[int, np.ndarray]] = {}
-    for cid in cond_names:
-        seed_map: dict[int, np.ndarray] = {}
-        for row in by_condition[cid]:
-            seed_map[int(row["seed"])] = np.asarray(
-                [float(row[k]) for k in metric_keys], dtype=np.float64
-            )
-        cond_seed_vecs[cid] = seed_map
-
+    cond_seed_vecs = {
+        cid: {
+            int(row["seed"]): np.asarray([float(row[k]) for k in metric_keys], dtype=np.float64)
+            for row in by_condition[cid]
+        }
+        for cid in cond_names
+    }
     collisions: list[dict[str, Any]] = []
     min_linf: float | None = None
     checked = 0
-    for i in range(len(cond_names)):
-        cid_a = cond_names[i]
+    for i, cid_a in enumerate(cond_names):
         map_a = cond_seed_vecs[cid_a]
-        for j in range(i + 1, len(cond_names)):
-            cid_b = cond_names[j]
+        for cid_b in cond_names[i + 1 :]:
             map_b = cond_seed_vecs[cid_b]
             for seed in sorted(set(map_a).intersection(map_b)):
                 checked += 1
                 linf = float(np.max(np.abs(map_a[seed] - map_b[seed])))
-                if min_linf is None or linf < min_linf:
-                    min_linf = linf
-                if not math.isfinite(linf) or linf <= tol:
+                min_linf = linf if min_linf is None else min(min_linf, linf)
+                if not math.isfinite(linf) or linf <= tol_f:
                     collisions.append(
-                        {
-                            "condition_a": cid_a,
-                            "condition_b": cid_b,
-                            "seed": seed,
-                            "linf_diff": linf,
-                        }
+                        {"condition_a": cid_a, "condition_b": cid_b, "seed": seed, "linf_diff": linf}
                     )
-
     return {
-        "tol": float(tol),
+        "tol": tol_f,
         "n_shared_pairs_checked": checked,
         "min_cross_condition_linf_diff": min_linf,
         "n_collisions": len(collisions),
@@ -368,8 +336,72 @@ def check_cross_condition_same_seed_uniqueness(
 
 
 def _stable_metric_seed(base_seed: int, cond_id: str, metric_key: str) -> int:
-    digest = hashlib.sha256(f"{base_seed}:{cond_id}:{metric_key}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{base_seed}:{cond_id}:{metric_key}".encode()).digest()
     return int.from_bytes(digest[:8], "little") % (2**31 - 1)
+
+
+def _bootstrap_means(arr: np.ndarray, *, n_bootstrap: int, rng: np.random.Generator) -> np.ndarray:
+    draws = arr[rng.integers(0, int(arr.size), size=(n_bootstrap, int(arr.size)))]
+    return np.mean(draws, axis=1)
+
+
+def _bounded_proportion_ci(
+    arr: np.ndarray,
+    *,
+    metric_key: str,
+    alpha: float,
+    n_bootstrap: int,
+    rng: np.random.Generator,
+) -> tuple[float, float, str]:
+    if float(np.min(arr)) < -1.0e-12 or float(np.max(arr)) > 1.0 + 1.0e-12:
+        raise ValueError(
+            f"Proportion metric {metric_key!r} has out-of-[0,1] values: "
+            f"[{float(np.min(arr))}, {float(np.max(arr))}]"
+        )
+    clipped = np.clip(arr, 0.0, 1.0)
+    if bool(np.all((clipped <= 1.0e-12) | (clipped >= 1.0 - 1.0e-12))):
+        wilson = _wilson_proportion_interval(int(np.sum(clipped >= 0.5)), int(clipped.size), alpha=alpha)
+        return float(wilson["ci_low"]), float(wilson["ci_high"]), "wilson"
+    if clipped.size == 1:
+        val = float(clipped[0])
+        return val, val, "logit_bootstrap"
+    boot_means = _bootstrap_means(clipped, n_bootstrap=n_bootstrap, rng=rng)
+    eps = 1.0e-12
+    p_safe = np.clip(boot_means, eps, 1.0 - eps)
+    q_lo, q_hi = 100.0 * (alpha / 2.0), 100.0 * (1.0 - alpha / 2.0)
+    l_lo, l_hi = np.percentile(np.log(p_safe / (1.0 - p_safe)), [q_lo, q_hi])
+    ci_low = float(1.0 / (1.0 + math.exp(-float(l_lo))))
+    ci_high = float(1.0 / (1.0 + math.exp(-float(l_hi))))
+    if float(np.min(boot_means)) <= eps and ci_low <= 2.0 * eps:
+        ci_low = 0.0
+    if float(np.max(boot_means)) >= 1.0 - eps and ci_high >= 1.0 - 2.0 * eps:
+        ci_high = 1.0
+    ci_low = max(0.0, min(1.0, ci_low))
+    return ci_low, max(ci_low, min(1.0, ci_high)), "logit_bootstrap"
+
+
+def _bounded_positive_ci(
+    arr: np.ndarray,
+    *,
+    metric_key: str,
+    alpha: float,
+    n_bootstrap: int,
+    rng: np.random.Generator,
+) -> tuple[float, float, str]:
+    if float(np.min(arr)) < -1.0e-12:
+        raise ValueError(f"Positive metric {metric_key!r} has negative value {float(np.min(arr))!r}")
+    nonneg = np.maximum(arr, 0.0)
+    q_lo, q_hi = 100.0 * (alpha / 2.0), 100.0 * (1.0 - alpha / 2.0)
+    if nonneg.size == 1:
+        val = float(nonneg[0])
+        return val, val, ("log_bootstrap" if val > 0.0 else "percentile_bootstrap")
+    boot_means = _bootstrap_means(nonneg, n_bootstrap=n_bootstrap, rng=rng)
+    if bool(np.all(nonneg > 0.0)):
+        l_lo, l_hi = np.percentile(np.log(boot_means), [q_lo, q_hi])
+        return float(math.exp(float(l_lo))), float(math.exp(float(l_hi))), "log_bootstrap"
+    b_lo, b_hi = np.percentile(boot_means, [q_lo, q_hi])
+    ci_low = max(0.0, float(b_lo))
+    return ci_low, max(ci_low, float(b_hi)), "percentile_bootstrap"
 
 
 def _summarize_f2b_metric_bounded(
@@ -381,18 +413,7 @@ def _summarize_f2b_metric_bounded(
     n_bootstrap: int = 2000,
     bootstrap_seed: int = 20262599,
 ) -> dict[str, Any]:
-    """Compute domain-respecting 95% CIs for Wave F2b microscopy metrics (ADV-049).
-
-    - ``[0, 1]`` proportions (``F2B_PROPORTION_METRICS``): exact Wilson score interval
-      when observations are binary ``{0, 1}`` (including degenerate all-0 / all-1),
-      or seeded logit-bootstrap strictly inside ``[0, 1]`` for continuous proportions.
-    - Non-negative / positive ratios & depths (``F2B_POSITIVE_METRICS``): seeded
-      log-bootstrap when all observations are strictly positive (guaranteeing
-      ``ci95_low > 0``), or seeded percentile bootstrap clamped at ``>= 0`` when zeros
-      occur.
-    - Bounded correlations (``spat03_morans_i``): seeded percentile bootstrap in ``[-1, 1]``.
-    - Signed log2FC metrics: seeded percentile bootstrap.
-    """
+    """Compute domain-respecting 95% CIs for Wave F2b microscopy metrics (ADV-049)."""
     arr = np.asarray(vals, dtype=np.float64)
     n = int(arr.size)
     if n < 1 or not np.all(np.isfinite(arr)):
@@ -401,102 +422,72 @@ def _summarize_f2b_metric_bounded(
         raise ValueError(f"n_bootstrap must be >= 200, got {n_bootstrap}")
 
     mean_v = float(np.mean(arr))
-    sd_v = float(np.std(arr, ddof=1)) if n > 1 else 0.0
-    med_v = float(np.median(arr))
-    q_lo = 100.0 * (alpha / 2.0)
-    q_hi = 100.0 * (1.0 - alpha / 2.0)
     rng = np.random.default_rng(_stable_metric_seed(bootstrap_seed, cond_id, metric_key))
-
     if metric_key in F2B_PROPORTION_METRICS:
-        if float(np.min(arr)) < -1.0e-12 or float(np.max(arr)) > 1.0 + 1.0e-12:
-            raise ValueError(
-                f"Proportion metric {metric_key!r} has out-of-[0,1] values: "
-                f"[{float(np.min(arr))}, {float(np.max(arr))}]"
-            )
-        clipped = np.clip(arr, 0.0, 1.0)
-        is_binary = bool(np.all((clipped <= 1.0e-12) | (clipped >= 1.0 - 1.0e-12)))
-        if is_binary:
-            count = int(np.sum(clipped >= 0.5))
-            wilson = _wilson_proportion_interval(count, n, alpha=alpha)
-            ci_low = float(wilson["ci_low"])
-            ci_high = float(wilson["ci_high"])
-            ci_method = "wilson"
-        elif n == 1:
-            ci_low = float(clipped[0])
-            ci_high = float(clipped[0])
-            ci_method = "logit_bootstrap"
-        else:
-            draws = clipped[rng.integers(0, n, size=(n_bootstrap, n))]
-            boot_means = np.mean(draws, axis=1)
-            eps = 1.0e-12
-            p_safe = np.clip(boot_means, eps, 1.0 - eps)
-            logits = np.log(p_safe / (1.0 - p_safe))
-            l_lo, l_hi = np.percentile(logits, [q_lo, q_hi])
-            ci_low = float(1.0 / (1.0 + math.exp(-float(l_lo))))
-            ci_high = float(1.0 / (1.0 + math.exp(-float(l_hi))))
-            if float(np.min(boot_means)) <= eps and ci_low <= 2.0 * eps:
-                ci_low = 0.0
-            if float(np.max(boot_means)) >= 1.0 - eps and ci_high >= 1.0 - 2.0 * eps:
-                ci_high = 1.0
-            ci_low = max(0.0, min(1.0, ci_low))
-            ci_high = max(ci_low, min(1.0, ci_high))
-            ci_method = "logit_bootstrap"
+        ci_low, ci_high, ci_method = _bounded_proportion_ci(
+            arr, metric_key=metric_key, alpha=alpha, n_bootstrap=n_bootstrap, rng=rng
+        )
     elif metric_key in F2B_POSITIVE_METRICS:
-        if float(np.min(arr)) < -1.0e-12:
-            raise ValueError(
-                f"Positive metric {metric_key!r} has negative value {float(np.min(arr))!r}"
-            )
-        nonneg = np.maximum(arr, 0.0)
-        if n == 1:
-            ci_low = float(nonneg[0])
-            ci_high = float(nonneg[0])
-            ci_method = "log_bootstrap" if float(nonneg[0]) > 0.0 else "percentile_bootstrap"
-        elif bool(np.all(nonneg > 0.0)):
-            draws = nonneg[rng.integers(0, n, size=(n_bootstrap, n))]
-            boot_means = np.mean(draws, axis=1)
-            log_means = np.log(boot_means)
-            l_lo, l_hi = np.percentile(log_means, [q_lo, q_hi])
-            ci_low = float(math.exp(float(l_lo)))
-            ci_high = float(math.exp(float(l_hi)))
-            ci_method = "log_bootstrap"
-        else:
-            draws = nonneg[rng.integers(0, n, size=(n_bootstrap, n))]
-            boot_means = np.mean(draws, axis=1)
-            b_lo, b_hi = np.percentile(boot_means, [q_lo, q_hi])
-            ci_low = max(0.0, float(b_lo))
-            ci_high = max(ci_low, float(b_hi))
-            ci_method = "percentile_bootstrap"
-    elif metric_key in F2B_CORRELATION_METRICS:
-        if n == 1:
-            ci_low = max(-1.0, min(1.0, mean_v))
-            ci_high = ci_low
-        else:
-            draws = arr[rng.integers(0, n, size=(n_bootstrap, n))]
-            boot_means = np.mean(draws, axis=1)
-            b_lo, b_hi = np.percentile(boot_means, [q_lo, q_hi])
-            ci_low = max(-1.0, min(1.0, float(b_lo)))
-            ci_high = max(ci_low, min(1.0, float(b_hi)))
-        ci_method = "percentile_bootstrap"
+        ci_low, ci_high, ci_method = _bounded_positive_ci(
+            arr, metric_key=metric_key, alpha=alpha, n_bootstrap=n_bootstrap, rng=rng
+        )
     else:
-        if n == 1:
-            ci_low = mean_v
-            ci_high = mean_v
-        else:
-            draws = arr[rng.integers(0, n, size=(n_bootstrap, n))]
-            boot_means = np.mean(draws, axis=1)
-            b_lo, b_hi = np.percentile(boot_means, [q_lo, q_hi])
-            ci_low = float(b_lo)
-            ci_high = float(b_hi)
         ci_method = "percentile_bootstrap"
+        if n == 1:
+            ci_low, ci_high = mean_v, mean_v
+        else:
+            q_lo, q_hi = 100.0 * (alpha / 2.0), 100.0 * (1.0 - alpha / 2.0)
+            b_lo, b_hi = np.percentile(
+                _bootstrap_means(arr, n_bootstrap=n_bootstrap, rng=rng), [q_lo, q_hi]
+            )
+            ci_low, ci_high = float(b_lo), float(b_hi)
+        if metric_key in F2B_CORRELATION_METRICS:
+            ci_low = max(-1.0, min(1.0, ci_low))
+            ci_high = max(ci_low, min(1.0, ci_high))
 
     return {
         "mean": mean_v,
-        "sd": sd_v,
-        "median": med_v,
+        "sd": float(np.std(arr, ddof=1)) if n > 1 else 0.0,
+        "median": float(np.median(arr)),
         "ci95_low": ci_low,
         "ci95_high": ci_high,
         "ci_method": ci_method,
     }
+
+
+def _summarize_f2b_conditions(
+    by_condition: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    alpha: float,
+    n_bootstrap: int,
+    bootstrap_seed: int,
+    uniqueness_tol: float,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], dict[str, Any]]:
+    """Shared condition-level bounded CI + pairwise uniqueness summarization for F2b."""
+    condition_summaries: dict[str, dict[str, Any]] = {}
+    within_checks: dict[str, dict[str, Any]] = {}
+    for cond_id, rows in sorted(by_condition.items()):
+        stats_block = {
+            mkey: _summarize_f2b_metric_bounded(
+                np.asarray([float(r[mkey]) for r in rows], dtype=np.float64),
+                metric_key=mkey,
+                cond_id=cond_id,
+                alpha=alpha,
+                n_bootstrap=n_bootstrap,
+                bootstrap_seed=bootstrap_seed,
+            )
+            for mkey in F2B_METRIC_KEYS
+        }
+        condition_summaries[cond_id] = {"n": len(rows), "metrics": stats_block}
+        within_checks[cond_id] = check_pairwise_vector_uniqueness(
+            [(int(r["seed"]), [float(r[m]) for m in F2B_METRIC_KEYS]) for r in rows],
+            tol=uniqueness_tol,
+            label=f"f2b:{cond_id}",
+        )
+    cross_check = check_cross_condition_same_seed_uniqueness(
+        by_condition, F2B_METRIC_KEYS, tol=uniqueness_tol
+    )
+    return condition_summaries, within_checks, cross_check
 
 
 def audit_f2b_ci_bounds(
@@ -512,13 +503,11 @@ def audit_f2b_ci_bounds(
         for mkey, stats_row in sorted(metrics.items()):
             if not isinstance(stats_row, Mapping):
                 continue
-            lo = stats_row.get("ci95_low")
-            hi = stats_row.get("ci95_high")
+            lo, hi = stats_row.get("ci95_low"), stats_row.get("ci95_high")
             if lo is None or hi is None:
                 continue
             n_checked += 1
-            lo_f = float(lo)
-            hi_f = float(hi)
+            lo_f, hi_f = float(lo), float(hi)
             reasons: list[str] = []
             if not (math.isfinite(lo_f) and math.isfinite(hi_f)):
                 reasons.append("non_finite_ci")
@@ -529,9 +518,8 @@ def audit_f2b_ci_bounds(
                     reasons.append("proportion_ci_low_lt_0")
                 if hi_f > 1.0:
                     reasons.append("proportion_ci_high_gt_1")
-            elif mkey in F2B_POSITIVE_METRICS:
-                if lo_f < 0.0:
-                    reasons.append("positive_metric_ci_low_lt_0")
+            elif mkey in F2B_POSITIVE_METRICS and lo_f < 0.0:
+                reasons.append("positive_metric_ci_low_lt_0")
             elif mkey in F2B_CORRELATION_METRICS:
                 if lo_f < -1.0:
                     reasons.append("correlation_ci_low_lt_minus_1")
@@ -565,8 +553,7 @@ def recompute_f2b_bounded_cis(
 ) -> dict[str, Any]:
     """Offline helper: recompute domain-bounded F2b CIs from an existing readout JSON/dict."""
     if isinstance(readout, (str, Path)):
-        trusted = validate_input_path(readout)
-        payload = json.loads(trusted.read_text(encoding="utf-8"))
+        payload = json.loads(validate_input_path(readout).read_text(encoding="utf-8"))
     else:
         payload = dict(readout)
 
@@ -574,43 +561,18 @@ def recompute_f2b_bounded_cis(
     if not isinstance(per_arm, list) or not per_arm:
         raise ValueError("recompute_f2b_bounded_cis requires non-empty 'per_arm_scores'")
 
-    legacy_summaries = payload.get("condition_summaries") or {}
-    legacy_audit = audit_f2b_ci_bounds(legacy_summaries)
-
+    legacy_audit = audit_f2b_ci_bounds(payload.get("condition_summaries") or {})
     by_condition: dict[str, list[Mapping[str, Any]]] = {}
     for row in per_arm:
-        cond_id = str(row["condition_id"])
-        by_condition.setdefault(cond_id, []).append(row)
+        by_condition.setdefault(str(row["condition_id"]), []).append(row)
 
-    bounded_summaries: dict[str, dict[str, Any]] = {}
-    within_checks: dict[str, dict[str, Any]] = {}
-    for cond_id, rows in sorted(by_condition.items()):
-        stats_block: dict[str, dict[str, Any]] = {}
-        for mkey in F2B_METRIC_KEYS:
-            vals = np.asarray([float(r[mkey]) for r in rows], dtype=np.float64)
-            stats_block[mkey] = _summarize_f2b_metric_bounded(
-                vals,
-                metric_key=mkey,
-                cond_id=cond_id,
-                alpha=alpha,
-                n_bootstrap=n_bootstrap,
-                bootstrap_seed=bootstrap_seed,
-            )
-        bounded_summaries[cond_id] = {"n": len(rows), "metrics": stats_block}
-        within_checks[cond_id] = check_pairwise_vector_uniqueness(
-            [
-                (int(r["seed"]), [float(r[m]) for m in F2B_METRIC_KEYS])
-                for r in rows
-            ],
-            tol=uniqueness_tol,
-            label=f"f2b:{cond_id}",
-        )
-
-    bounded_audit = audit_f2b_ci_bounds(bounded_summaries)
-    cross_check = check_cross_condition_same_seed_uniqueness(
-        by_condition, F2B_METRIC_KEYS, tol=uniqueness_tol
+    bounded_summaries, within_checks, cross_check = _summarize_f2b_conditions(
+        by_condition,
+        alpha=alpha,
+        n_bootstrap=n_bootstrap,
+        bootstrap_seed=bootstrap_seed,
+        uniqueness_tol=uniqueness_tol,
     )
-
     return sanitize_for_json(
         {
             "n_arms": len(per_arm),
@@ -618,20 +580,17 @@ def recompute_f2b_bounded_cis(
             "bootstrap_seed": int(bootstrap_seed),
             "alpha": float(alpha),
             "legacy_ci_audit": legacy_audit,
-            "bounded_ci_audit": bounded_audit,
+            "bounded_ci_audit": audit_f2b_ci_bounds(bounded_summaries),
             "condition_summaries": bounded_summaries,
             "pairwise_uniqueness": {
                 "within_condition": within_checks,
                 "cross_condition_same_seed": cross_check,
                 "passed": bool(
-                    cross_check["passed"]
-                    and all(c["passed"] for c in within_checks.values())
+                    cross_check["passed"] and all(c["passed"] for c in within_checks.values())
                 ),
             },
         }
     )
-
-
 def _summarize_paired_differences(
     deltas: np.ndarray,
     *,
@@ -1087,46 +1046,25 @@ def evaluate_f2b_spat_microscopy(
         if missing_arms:
             failures.append(f"missing {len(missing_arms)} expected F2b arm(s): {missing_arms[:5]}")
 
-    condition_summaries: dict[str, dict[str, Any]] = {}
-    within_uniqueness: dict[str, dict[str, Any]] = {}
+    condition_summaries, within_uniqueness, cross_uniqueness = _summarize_f2b_conditions(
+        by_condition,
+        alpha=alpha,
+        n_bootstrap=n_bootstrap,
+        bootstrap_seed=rng_seed,
+        uniqueness_tol=uniqueness_tol,
+    )
     for cond_id, rows in sorted(by_condition.items()):
-        n_cond = len(rows)
-        if n_cond < min_seeds_per_condition:
+        if len(rows) < min_seeds_per_condition:
             failures.append(
-                f"condition {cond_id}: n={n_cond} < required min_seeds_per_condition={min_seeds_per_condition}"
+                f"condition {cond_id}: n={len(rows)} < required min_seeds_per_condition={min_seeds_per_condition}"
             )
-        stats_block: dict[str, dict[str, Any]] = {}
-        for mkey in F2B_METRIC_KEYS:
-            vals = np.asarray([float(r[mkey]) for r in rows], dtype=np.float64)
-            stats_block[mkey] = _summarize_f2b_metric_bounded(
-                vals,
-                metric_key=mkey,
-                cond_id=cond_id,
-                alpha=alpha,
-                n_bootstrap=n_bootstrap,
-                bootstrap_seed=rng_seed,
-            )
-        condition_summaries[cond_id] = {"n": n_cond, "metrics": stats_block}
-
-        within_chk = check_pairwise_vector_uniqueness(
-            [
-                (int(r["seed"]), [float(r[m]) for m in F2B_METRIC_KEYS])
-                for r in rows
-            ],
-            tol=uniqueness_tol,
-            label=f"f2b:{cond_id}",
-        )
-        within_uniqueness[cond_id] = within_chk
+        within_chk = within_uniqueness[cond_id]
         if require_pairwise_uniqueness and not within_chk["passed"]:
             failures.append(
                 f"ADV-047 pairwise seed collision in {cond_id}: "
                 f"{within_chk['n_collisions']} pair(s) with L_inf <= {uniqueness_tol:.1e} "
                 f"(min_diff={within_chk['min_pairwise_linf_diff']!r})"
             )
-
-    cross_uniqueness = check_cross_condition_same_seed_uniqueness(
-        by_condition, F2B_METRIC_KEYS, tol=uniqueness_tol
-    )
     if require_pairwise_uniqueness and not cross_uniqueness["passed"]:
         failures.append(
             f"ADV-047 cross-condition same-seed collision: "
@@ -1398,21 +1336,12 @@ def evaluate_f2c_b4_v2(
         )
 
     uniqueness_checks: dict[str, dict[str, Any]] = {
-        "f_c_producer": check_pairwise_trajectory_uniqueness(
-            [(int(r["seed"]), float(r["f_c_producer"])) for r in paired_rows],
+        key: check_pairwise_trajectory_uniqueness(
+            [(int(r["seed"]), float(r[key])) for r in paired_rows],
             tol=uniqueness_tol,
-            label="f2c:f_c_producer",
-        ),
-        "f_c_kill_null": check_pairwise_trajectory_uniqueness(
-            [(int(r["seed"]), float(r["f_c_kill_null"])) for r in paired_rows],
-            tol=uniqueness_tol,
-            label="f2c:f_c_kill_null",
-        ),
-        "delta_f_c": check_pairwise_trajectory_uniqueness(
-            [(int(r["seed"]), float(r["delta_f_c"])) for r in paired_rows],
-            tol=uniqueness_tol,
-            label="f2c:delta_f_c",
-        ),
+            label=f"f2c:{key}",
+        )
+        for key in ("f_c_producer", "f_c_kill_null", "delta_f_c")
     }
     uniqueness_passed = all(c["passed"] for c in uniqueness_checks.values())
     if require_pairwise_uniqueness and not uniqueness_passed:

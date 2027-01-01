@@ -390,6 +390,23 @@ def _step_sort_key(step_label: str) -> tuple[int, float, str]:
         return (1, 0.0, step_label)
 
 
+def _aggregate_chain_steps(rows: list[dict[str, str]]) -> dict[str, dict[str, float]]:
+    """Aggregate per-(step, region) chain timeseries rows to whole-chain totals per step."""
+    by_step: dict[str, dict[str, float]] = {}
+    for row in rows:
+        step = str(row.get("step", ""))
+        acc = by_step.setdefault(step, {"lumen": 0.0, "mucosa": 0.0, "finite_mucosa_rows": 0.0})
+        lumen_cells = float(row.get("lumen_cells", "nan") or "nan")
+        mucosa_inner = float(row.get("mucosa_inner_cells", "nan") or "nan")
+        mucosa_outer = float(row.get("mucosa_outer_cells", "nan") or "nan")
+        if math.isfinite(lumen_cells):
+            acc["lumen"] += lumen_cells
+        if math.isfinite(mucosa_inner) and math.isfinite(mucosa_outer):
+            acc["mucosa"] += mucosa_inner + mucosa_outer
+            acc["finite_mucosa_rows"] += 1.0
+    return by_step
+
+
 def extract_takeover_metrics(
     ts_csv: Path,
     *,
@@ -404,11 +421,10 @@ def extract_takeover_metrics(
     writes raw unscaled focal patch counts across the simulated biopsy panel
     (``60`` patches x ``60 um x 60 um = 0.216 mm^2``).  ``mucosa_frac_of_1e8``
     applies the ``PatchTableV2`` sparse-microcolony area upscaling factor
-    ``f_ecoli * A_colon / A_sim`` before dividing by the whole-colon reference
-    ``1.0e8``, while preserving the raw focal census and terminal-step counts for
-    explicit non-collapse gating (ADV-048).
+    ``f_ecoli * A_colon / A_sim`` before dividing by ``1.0e8`` (ADV-048).
     """
-    rows = list(csv.DictReader(ts_csv.open(encoding="utf-8")))
+    with ts_csv.open(encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
     if not rows:
         raise ValueError(f"{ts_csv}: empty chain timeseries")
     upscale_factor = compute_mucosa_area_upscale_factor(
@@ -417,57 +433,36 @@ def extract_takeover_metrics(
         host_mucosal_area_m2=host_mucosal_area_m2,
         f_ecoli=f_ecoli,
     )
-    # Rows are per-(step, region); aggregate to whole-chain totals per step.
+    by_step = _aggregate_chain_steps(rows)
     lumen_volume_ml = HUMAN_MRI_TOTAL_LUMEN_VOLUME_L * 1000.0
-    by_step: dict[str, dict[str, float]] = {}
-    for row in rows:
-        step = str(row.get("step", ""))
-        acc = by_step.setdefault(
-            step, {"lumen": 0.0, "mucosa": 0.0, "regions": 0.0, "finite_mucosa_rows": 0.0}
-        )
-        lumen_cells = float(row.get("lumen_cells", "nan") or "nan")
-        mucosa_inner = float(row.get("mucosa_inner_cells", "nan") or "nan")
-        mucosa_outer = float(row.get("mucosa_outer_cells", "nan") or "nan")
-        if math.isfinite(lumen_cells):
-            acc["lumen"] += lumen_cells
-        if math.isfinite(mucosa_inner) and math.isfinite(mucosa_outer):
-            acc["mucosa"] += mucosa_inner + mucosa_outer
-            acc["finite_mucosa_rows"] += 1.0
-        acc["regions"] += 1.0
-    if not by_step:
-        raise ValueError(f"{ts_csv}: no parseable step rows")
-
     ordered_steps = sorted(by_step.keys(), key=_step_sort_key)
-    max_lumen_log10 = 0.0  # zero luminal colonization is floor-level, not a takeover
-    max_raw_focal_cells = float("-inf")
-    min_raw_focal_cells = float("inf")
-    terminal_raw_focal_cells = float("nan")
-
-    for step in ordered_steps:
-        acc = by_step[step]
-        if acc["lumen"] > 0.0:
-            max_lumen_log10 = max(max_lumen_log10, math.log10(acc["lumen"] / lumen_volume_ml))
-        if acc["finite_mucosa_rows"] > 0.0:
-            max_raw_focal_cells = max(max_raw_focal_cells, acc["mucosa"])
-            min_raw_focal_cells = min(min_raw_focal_cells, acc["mucosa"])
-            terminal_raw_focal_cells = acc["mucosa"]
-
-    if not math.isfinite(max_raw_focal_cells) or not math.isfinite(terminal_raw_focal_cells):
+    lumen_logs = [
+        math.log10(by_step[s]["lumen"] / lumen_volume_ml)
+        for s in ordered_steps
+        if by_step[s]["lumen"] > 0.0
+    ]
+    mucosa_series = [
+        by_step[s]["mucosa"]
+        for s in ordered_steps
+        if by_step[s]["finite_mucosa_rows"] > 0.0
+    ]
+    if not mucosa_series:
         raise ValueError(f"{ts_csv}: no finite mucosal census rows")
 
-    upscaled_max_cells = max_raw_focal_cells * upscale_factor
-    upscaled_terminal_cells = terminal_raw_focal_cells * upscale_factor
-    upscaled_min_cells = min_raw_focal_cells * upscale_factor
+    max_raw = max(mucosa_series)
+    min_raw = min(mucosa_series)
+    term_raw = mucosa_series[-1]
+    upscaled_max = max_raw * upscale_factor
     return {
-        "lumen_log10_cfu_ml": max_lumen_log10,
-        "mucosa_frac_of_1e8": upscaled_max_cells / MUCOSA_WHOLE_COLON_REF_CELLS,
-        "terminal_mucosa_frac_of_1e8": upscaled_terminal_cells / MUCOSA_WHOLE_COLON_REF_CELLS,
-        "min_mucosa_frac_of_1e8": upscaled_min_cells / MUCOSA_WHOLE_COLON_REF_CELLS,
-        "raw_focal_mucosa_cells_max": max_raw_focal_cells,
-        "raw_focal_mucosa_cells_min": min_raw_focal_cells,
-        "terminal_raw_focal_mucosa_cells": terminal_raw_focal_cells,
-        "raw_focal_mucosa_frac_of_1e8": max_raw_focal_cells / MUCOSA_WHOLE_COLON_REF_CELLS,
-        "upscaled_whole_colon_mucosa_cells_max": upscaled_max_cells,
+        "lumen_log10_cfu_ml": max(lumen_logs, default=0.0),
+        "mucosa_frac_of_1e8": upscaled_max / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "terminal_mucosa_frac_of_1e8": (term_raw * upscale_factor) / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "min_mucosa_frac_of_1e8": (min_raw * upscale_factor) / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "raw_focal_mucosa_cells_max": max_raw,
+        "raw_focal_mucosa_cells_min": min_raw,
+        "terminal_raw_focal_mucosa_cells": term_raw,
+        "raw_focal_mucosa_frac_of_1e8": max_raw / MUCOSA_WHOLE_COLON_REF_CELLS,
+        "upscaled_whole_colon_mucosa_cells_max": upscaled_max,
         "mucosa_area_upscale_factor": upscale_factor,
         "n_timeseries_rows": len(rows),
     }
