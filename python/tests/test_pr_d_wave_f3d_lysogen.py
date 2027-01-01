@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,8 @@ from wave_f3.evaluators import (
     validate_f3_prelaunch,
 )
 from wave_f3.manifests import (
+    _extract_patch_knot_rel_se,
+    load_patch_table_v2_provenance,
     build_calibration_provenance,
     load_f4a_murine_artifact,
     load_prophage_artifact,
@@ -931,3 +934,54 @@ def test_wave_f3d_missing_biosafety_scope_boundaries_marked_unverified(tmp_path:
     assert report_partial["invariants"]["biosafety_scope_boundaries_ok"] is False
     assert report_partial["passed"] is False
 
+
+def test_load_promoted_locked_patch_table_accepts_emergent_zero_shed_rate() -> None:
+    """Promoted PatchTableV2 under WashoutTrapMode::EMERGENT has 0.0 +/- 0.0 shed_rate_per_s."""
+    locked_path = REPO_ROOT / "data" / "patch_table_v2_locked.json"
+    provenance = load_patch_table_v2_provenance(locked_path)
+    assert provenance["format_version"] == 4
+    assert provenance["validation_passed"] is True
+    assert provenance["selftest_table"] is False
+    rel_se = provenance["knot_rel_se"]
+    assert math.isclose(rel_se["shed_rate_per_s"], 0.0, abs_tol=1e-18)
+    assert rel_se["k_micro_per_mm2"] > 0.0
+    assert rel_se["mu_gross_per_s"] > 0.0
+
+
+def test_extract_patch_knot_rel_se_rejects_malformed_zero_stats() -> None:
+    """Zero mean is accepted only for shed_rate_per_s when sd is also 0.0."""
+    base_knot = {
+        "k_micro_per_mm2": {"mean": 100.0, "sd": 5.0, "n": 10},
+        "mu_gross_per_s": {"mean": 1.0e-4, "sd": 5.0e-6, "n": 10},
+        "shed_rate_per_s": {"mean": 0.0, "sd": 0.0, "n": 10},
+    }
+    rel_se = _extract_patch_knot_rel_se({"strata": [{"knots": [base_knot]}]})
+    assert math.isclose(rel_se["shed_rate_per_s"], 0.0, abs_tol=1e-18)
+
+    bad_shed_sd = {
+        **base_knot,
+        "shed_rate_per_s": {"mean": 0.0, "sd": 1.0e-5, "n": 10},
+    }
+    with pytest.raises(ValueError, match="shed_rate_per_s"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [bad_shed_sd]}]})
+
+    bad_shed_neg = {
+        **base_knot,
+        "shed_rate_per_s": {"mean": -1.0e-5, "sd": 0.0, "n": 10},
+    }
+    with pytest.raises(ValueError, match="shed_rate_per_s"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [bad_shed_neg]}]})
+
+    bad_k_zero = {
+        **base_knot,
+        "k_micro_per_mm2": {"mean": 0.0, "sd": 0.0, "n": 10},
+    }
+    with pytest.raises(ValueError, match="k_micro_per_mm2"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [bad_k_zero]}]})
+
+    bad_nan_sd = {
+        **base_knot,
+        "k_micro_per_mm2": {"mean": 100.0, "sd": float("nan"), "n": 10},
+    }
+    with pytest.raises(ValueError, match="k_micro_per_mm2"):
+        _extract_patch_knot_rel_se({"strata": [{"knots": [bad_nan_sd]}]})
