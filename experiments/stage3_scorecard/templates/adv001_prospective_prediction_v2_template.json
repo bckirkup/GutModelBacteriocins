@@ -1,8 +1,8 @@
 {
-  "schema_version": "stage3_prospective_v2.0.0",
+  "schema_version": "stage3_prospective_v2.1.0",
   "prediction_id": "adv001",
   "advisory_gate_id": "ADV-001",
-  "title": "ADV-001 v2.0 Purely Computational Prospective Falsifiable Predictions: B12 Corrinoid Receptor-Shielding Attenuation and BtuB-Competitive Colicin Selectivity",
+  "title": "ADV-001 v2.1 Purely Computational Prospective Falsifiable Predictions: B12 Corrinoid Receptor-Shielding Attenuation and BtuB-Matched Colicin Effector Selectivity",
   "target_venue": "ASM mSystems",
   "study_modality": "purely_computational_prospective_falsifiable_prediction",
   "wet_lab_arm_planned": false,
@@ -14,6 +14,12 @@
     "conjugation_modeled": 0,
     "transduction_modeled": false,
     "orthogonal_kill_switch_required": true
+  },
+  "amr_durc_stewardship_boundaries": {
+    "amr_selection_modeled": false,
+    "durc_wet_lab_protocol_excluded": true,
+    "wet_lab_gain_of_function_prohibited": true,
+    "stewardship_scope": "Purely computational simulation of commensal/model bacteriocin-prophage ecology; antimicrobial resistance (AMR) gene transfer, plasmid mobilization, and wet-lab or dual-use research of concern (DURC) optimization protocols are explicitly excluded from computational scope."
   },
   "statistical_reporting_standards": {
     "tier1_exploratory": {
@@ -31,6 +37,7 @@
       ],
       "proportion_ci_domain": "[0, 1]",
       "multiplicity_correction": "Holm-Bonferroni FWER step-down across primary contrasts",
+      "poisson_reconciliation_gate": "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived",
       "equivalence_framework": "Two One-Sided Tests (TOST, one-sided alpha = 0.05 per bound; 90% CI) against pre-registered +/- 2.5x (+/- 0.398 log10) biosafety margin",
       "prophage_stratified_endpoints": [
         "primary_prophage_induction",
@@ -79,9 +86,14 @@
       "anchor": "Wave F4a b12_shielding_check confirmatory receptor-block gate"
     },
     {
-      "parameter": "non_btub_comparator_selection",
-      "value": "Clean non-BtuB comparator selected in Wave F4a decomposition",
-      "anchor": "Confounded FepA/TonB negative controls removed in Stage 0; zero per-benchmark cost overrides permitted"
+      "parameter": "btub_matched_pore_forming_comparator",
+      "value": "ColE1 (cole1_pI6p5_burst1e5; pI = 6.5, retardation = 2.036, burst = 1e5) selected in Wave F4a as BtuB-matched pore-forming effector comparator",
+      "anchor": "ColE1 uses the same BtuB outer-membrane receptor as ColE2 (Masi et al. 2007, DOI: 10.1128/JB.01448-06) and serves as a BtuB-matched pore-forming (non-DNase) effector comparator rather than a receptor-orthogonal control; confounded FepA/TonB controls removed in Stage 0; zero per-benchmark cost overrides permitted"
+    },
+    {
+      "parameter": "amr_durc_stewardship_boundaries",
+      "value": "amr_selection_modeled=false, durc_wet_lab_protocol_excluded=true, wet_lab_gain_of_function_prohibited=true",
+      "anchor": "Purely computational ecology scope; AMR selection and DURC wet-lab protocols excluded"
     }
   ],
   "predictions": [
@@ -99,12 +111,12 @@
     },
     {
       "id": "ADV001-P2",
-      "hypothesis": "BtuB-competitive selectivity decouples receptor classes: the locked non-BtuB comparator retains killing efficacy and induction stability across 1 pM vs 1 uM [B12]_eff while BtuB-targeting ColE2 collapses.",
+      "hypothesis": "Effector-mechanism decoupling across BtuB-matched colicins: ColE1 (cole1_pI6p5_burst1e5), locked in Wave F4a as a BtuB-matched pore-forming effector comparator sharing vitamin B12 competitive binding at BtuB with ColE2 (Masi et al. 2007), induces zero DNase-mediated SOS prophage hazard (h_nuclease = 0) at both 1 pM and 1 uM [B12]_eff while ColE2 elevates h_nuclease at 1 pM and collapses under 1 uM B12 shielding.",
       "wave_source": "Wave F4a / F4b",
       "statistical_tier": "CONFIRMATORY_TIER2",
-      "primary_metric": "btub_vs_non_btub_shielding_interaction_delta",
-      "metric_unit": "log10 contrast (1 uM minus 1 pM)",
-      "falsification_threshold": "Holm-Bonferroni adjusted p >= 0.05 for receptor x [B12]_eff interaction or non-BtuB comparator attenuation >= 50%",
+      "primary_metric": "cole2_vs_btub_matched_cole1_h_nuclease_contrast_across_b12",
+      "metric_unit": "hazard contrast (/s; 1 pM vs 1 uM)",
+      "falsification_threshold": "Holm-Bonferroni adjusted p >= 0.05 for ColE2 vs BtuB-matched pore-forming ColE1 (cole1_pI6p5_burst1e5) h_nuclease contrast at 1 pM or non-zero ColE1 DNase hazard",
       "post_cycle8_result": "PENDING_CYCLE8_LOCKED_RUNS",
       "post_cycle8_ci95": "PENDING_CYCLE8_LOCKED_RUNS",
       "post_cycle8_verdict": "PENDING_CYCLE8_LOCKED_RUNS"
@@ -138,6 +150,7 @@
     "Purely computational falsification: no wet-lab arm is planned or assumed; all prospective claims are adjudicated directly against locked Cycle 8 Wave F1-F4 paired-seed AWS simulation readouts.",
     "Any Tier 1 (EXPLORATORY_TIER1) screen finding from Wave F4a is reported strictly as exploratory parameter mapping and barred from confirmatory manuscript null or interaction claims.",
     "All proportion confidence intervals must lie strictly in [0, 1] using Wilson, Clopper-Pearson, or logit-bootstrap estimators.",
+    "Mandatory biosafety and AMR/DURC stewardship boundary: conjugation_modeled = 0, transduction_modeled = false, orthogonal_kill_switch_required = true, amr_selection_modeled = false, and durc_wet_lab_protocol_excluded = true.",
     "No hardcoded quarantined calibration constants and no per-benchmark carriage-cost overrides are permitted."
   ],
   "peer_reviewed_anchors": [
@@ -149,7 +162,7 @@
     {
       "citation": "Masi et al. (2007), Journal of Bacteriology 189(7):2667-2676",
       "doi": "10.1128/JB.01448-06",
-      "role": "Competitive vitamin B12 block of BtuB colicin uptake"
+      "role": "Competitive vitamin B12 block of BtuB colicin uptake (ColE1 shares BtuB receptor)"
     },
     {
       "citation": "Allen & Stabler (2008), Am J Clin Nutr 87(5):1324-1335",

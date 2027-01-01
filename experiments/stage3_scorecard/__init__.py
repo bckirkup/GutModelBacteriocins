@@ -1,22 +1,25 @@
-"""Cycle 9 Stage 3 held-out scorecard hygiene pipeline and prospective v2 templates.
+"""Cycle 9 Stage 3 held-out scorecard hygiene pipeline and prospective v2.1 templates.
 
 Self-contained Stage 3 preparation package anchored at ``origin/main @ 0201dd88``.
 Provides:
-- ``hygiene_validator``: fail-closed validator rejecting stale PR references,
-  duplicated text corruption, miswired CZI operators, forbidden literature/controls,
-  quarantined calibration literals, capability-summary drift, missing provenance,
-  and LaTeX ``$`` delimiters in Markdown tables.
-- ``regenerate_scorecard_v2``: deterministic 32-target scorecard generator and
-  post-campaign Wave F1-F4 ingestion CLI hook.
-- ``prospective_predictions``: v2.0 purely computational ASM mSystems prospective
+- ``hygiene_validator``: fail-closed validator rejecting stale PR references (including
+  retired pre-#529 PR #523 / PR #526 anchors), duplicated text corruption, miswired CZI
+  operators, forbidden literature/controls, quarantined calibration literals,
+  capability-summary/ceiling drift, invalid calibration vs held-out validation_role
+  partitions, missing provenance, and LaTeX ``$`` delimiters in Markdown tables.
+- ``regenerate_scorecard_v2``: deterministic 32-target scorecard generator enforcing the
+  honest 20/32 (62.5%) Evaluable / 12/32 Protocol-Capped ceiling and explicit
+  ``calibration_set`` (4 targets) vs ``held_out_falsification`` (28 targets) split,
+  plus post-campaign Wave F1-F4 ingestion CLI hook.
+- ``prospective_predictions``: v2.1 purely computational ASM mSystems prospective
   falsifiable prediction schemas and Markdown renderers for ``adv001`` and ``adv016``.
 """
 
 from __future__ import annotations
 
-SCHEMA_VERSION: str = "stage3_scorecard_v2.0.0"
-PATCH_SPEC_SCHEMA_VERSION: str = "stage3_scorecard_patch_spec_v2.0.0"
-PROSPECTIVE_SCHEMA_VERSION: str = "stage3_prospective_v2.0.0"
+SCHEMA_VERSION: str = "stage3_scorecard_v2.1.0"
+PATCH_SPEC_SCHEMA_VERSION: str = "stage3_scorecard_patch_spec_v2.1.0"
+PROSPECTIVE_SCHEMA_VERSION: str = "stage3_prospective_v2.1.0"
 
 UPSTREAM_BASELINE_COMMIT: str = "0201dd88"
 UPSTREAM_BASELINE_FULL_SHA: str = "0201dd885d9acea44bcba41ee7dbeee598c25a2b"
@@ -24,6 +27,29 @@ UPSTREAM_BASELINE_FULL_SHA: str = "0201dd885d9acea44bcba41ee7dbeee598c25a2b"
 CAPABILITY_EVALUABLE_STATUS: str = "Evaluable"
 CAPABILITY_CAPPED_STATUS: str = "Protocol-Capped"
 OPERATOR_NONE: str = "none"
+
+VALIDATION_ROLE_CALIBRATION: str = "calibration_set"
+VALIDATION_ROLE_HELD_OUT: str = "held_out_falsification"
+ALLOWED_VALIDATION_ROLES: tuple[str, ...] = (
+    VALIDATION_ROLE_CALIBRATION,
+    VALIDATION_ROLE_HELD_OUT,
+)
+
+# Explicit calibration vs held-out partition (4 calibration_set, 28 held_out_falsification)
+STAGE3_CALIBRATION_SET_IDS: tuple[str, ...] = (
+    "COL-07",
+    "LONG-04",
+    "LONG-06",
+    "LONG-07",
+)
+
+# Cycle 6 / PR-E honest 20/32 (62.5%) Evaluable ceiling demotions (12/32 Protocol-Capped total)
+STAGE3_PROTOCOL_CAPPED_DEMOTION_IDS: tuple[str, ...] = (
+    "LONG-05",
+    "MUC-16S-03",
+    "MUC-QPCR-01",
+    "SPAT-02",
+)
 
 PR552_NOT_SCORED: str = "not_scored_in_pr552"
 PR552_ALLOWED_VERDICTS: tuple[str, ...] = ("partial", "fail", PR552_NOT_SCORED)
@@ -56,6 +82,18 @@ BIOSAFETY_SCOPE_BOUNDARIES: dict[str, int | bool] = {
     "conjugation_modeled": 0,
     "transduction_modeled": False,
     "orthogonal_kill_switch_required": True,
+}
+
+AMR_DURC_STEWARDSHIP_BOUNDARIES: dict[str, bool | str] = {
+    "amr_selection_modeled": False,
+    "durc_wet_lab_protocol_excluded": True,
+    "wet_lab_gain_of_function_prohibited": True,
+    "stewardship_scope": (
+        "Purely computational simulation of commensal/model bacteriocin-prophage "
+        "ecology; antimicrobial resistance (AMR) gene transfer, plasmid mobilization, "
+        "and wet-lab or dual-use research of concern (DURC) optimization protocols "
+        "are explicitly excluded from computational scope."
+    ),
 }
 
 STRATIFIED_PROPHAGE_ENDPOINTS: tuple[str, ...] = (
@@ -110,6 +148,8 @@ SCORECARD_V2_COLUMNS: tuple[str, ...] = (
 
 __all__ = [
     "ALLOWED_POST_CYCLE8_VERDICTS",
+    "ALLOWED_VALIDATION_ROLES",
+    "AMR_DURC_STEWARDSHIP_BOUNDARIES",
     "BARUA_2025_DOI",
     "BIOSAFETY_SCOPE_BOUNDARIES",
     "CAPABILITY_CAPPED_STATUS",
@@ -127,8 +167,12 @@ __all__ = [
     "PROSPECTIVE_SCHEMA_VERSION",
     "SCHEMA_VERSION",
     "SCORECARD_V2_COLUMNS",
+    "STAGE3_CALIBRATION_SET_IDS",
+    "STAGE3_PROTOCOL_CAPPED_DEMOTION_IDS",
     "STRATIFIED_PROPHAGE_ENDPOINTS",
     "UPGRADED_FULLTEXT_IDS",
     "UPSTREAM_BASELINE_COMMIT",
     "UPSTREAM_BASELINE_FULL_SHA",
+    "VALIDATION_ROLE_CALIBRATION",
+    "VALIDATION_ROLE_HELD_OUT",
 ]
