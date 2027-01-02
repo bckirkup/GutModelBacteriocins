@@ -1,0 +1,26 @@
+{
+  "bio_dt_s": 60.0,
+  "biosafety_scope_boundaries_verified": true,
+  "ecr_verification": {
+    "archival_tags": [
+      "release-v2.2.0-fceb08b1"
+    ],
+    "branch_c_compatible": true,
+    "branch_c_release_tags": [
+      "release-v2.2.0-fceb08b1"
+    ],
+    "digest": "sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7",
+    "image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7",
+    "mode": "live_ecr_verified",
+    "repository": "gutibm",
+    "verified": true
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "quarantine_scan_clean": true,
+  "ready_for_launch": true,
+  "sub_wave": "F3a_primary_heldout",
+  "synthetic_patch_table_allowed": false,
+  "total_arms": 20,
+  "valid": true
+}
+

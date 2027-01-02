@@ -1,0 +1,27 @@
+{
+  "schema": "wave_f2_release_image_receipt_v1",
+  "generated_utc": "2027-01-02T00:54:39Z",
+  "release_tag": "release-v2.2.0-fceb08b1",
+  "release_version": "2.2.0",
+  "promoted_from_candidate_receipt": "experiments/release_v2_2_0_fceb08b1/work_campaign/candidate_receipt.json",
+  "candidate_git_sha": "fceb08b1b818569da6914d32d70d4367e1845837",
+  "execution_sha_source": "clean post-merge main fceb08b1b818569da6914d32d70d4367e1845837; candidate binary embeds the clean SHA; focused Branch-C wrapper smoke passed against locked PatchTableV2 in V220_WRAPPER_SMOKE.json",
+  "verification_campaign_pr": "https://github.com/bckirkup/GutModelBacteriocins/pull/674 plus experiments/release_v2_2_0_fceb08b1/work_campaign/V220_WRAPPER_SMOKE.json",
+  "binary_sha256": "56a424289cfaaecb9292c2100151f1a5d40d842ddfa11d8c0c6c2f104e05c0e8",
+  "entry_sh_sha256": "c801d2c954c908603d6ac83ab67d7f8370f65bd19b825afa41a9b70486b64380",
+  "base_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.2.0-fceb08b1-base",
+    "digest": "sha256:7a36f231a5d3f1abf632c333a4ab480d1ff45381f636224a445c107fee9af6b9"
+  },
+  "wrapper_image": {
+    "tag": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm:release-v2.2.0-fceb08b1",
+    "digest": "sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7"
+  },
+  "canonical_jobdef_image": "994254241749.dkr.ecr.us-east-1.amazonaws.com/gutibm@sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7",
+  "job_definition": {
+    "name": "gutibm-release-cpu-fceb08b1",
+    "revision": 1,
+    "arn": "arn:aws:batch:us-east-1:994254241749:job-definition/gutibm-release-cpu-fceb08b1:1"
+  },
+  "archival_digest_untouched": "sha256:31b7ab3516685e4230551dcc36fca3d7d3749b79f0e0a98b5cb12a6e24612b2f"
+}

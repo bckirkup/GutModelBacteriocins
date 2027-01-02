@@ -1,0 +1,14 @@
+{
+  "dry_run": true,
+  "launch_id": "release-v2.2.0-fceb08b1",
+  "sub_waves": {
+    "F3a_primary_heldout": null,
+    "F3b_null_and_purge": null,
+    "F3b_purge_controls": null,
+    "F3c_global_sensitivity": null,
+    "F3d_human_lysogen": null,
+    "F3d_murine_lysogen": null
+  },
+  "total_arms": 588,
+  "wave": "f3"
+}
