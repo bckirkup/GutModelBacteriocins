@@ -55,6 +55,15 @@ def test_validate_input_directory_accepts_current_directory() -> None:
     assert validate_input_directory(".") == Path.cwd().resolve()
 
 
+def test_validate_input_directory_accepts_current_directory_with_ampersand(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "R&D"
+    workspace.mkdir()
+    monkeypatch.chdir(workspace)
+    assert validate_input_directory(".") == workspace.resolve()
+
+
 def test_validate_input_path_within_accepts_nested_file(tmp_path: Path) -> None:
     root = tmp_path / "root"
     target = root / "nested" / "input.json"
