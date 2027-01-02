@@ -1,0 +1,207 @@
+{
+  "meets_min_lhs_draws": true,
+  "n_lhs_samples": 64,
+  "prcc": {
+    "df": 51,
+    "n_parameters": 12,
+    "n_samples": 64,
+    "parameters": {
+      "eco_env_sigma_guild": {
+        "abs_prcc": 0.11128574812143316,
+        "ci95_high": 0.3771401158140032,
+        "ci95_low": -0.1992452089772128,
+        "p_value": 0.4275899909724076,
+        "p_value_holm": 1.0,
+        "prcc": 0.11128574812143316
+      },
+      "eco_env_sigma_shared": {
+        "abs_prcc": 0.2301719302072117,
+        "ci95_high": 0.48689036803119956,
+        "ci95_low": -0.1352073433788438,
+        "p_value": 0.09730420133934735,
+        "p_value_holm": 1.0,
+        "prcc": 0.2301719302072117
+      },
+      "eco_env_tau_days": {
+        "abs_prcc": 0.16314020239071275,
+        "ci95_high": 0.08236344168742613,
+        "ci95_low": -0.4066943207933478,
+        "p_value": 0.2431305845088588,
+        "p_value_holm": 1.0,
+        "prcc": -0.16314020239071275
+      },
+      "eco_immigration_rate_per_day": {
+        "abs_prcc": 0.001789488509990001,
+        "ci95_high": 0.2723757219654671,
+        "ci95_low": -0.2786405470306495,
+        "p_value": 0.989853554007092,
+        "p_value_holm": 1.0,
+        "prcc": 0.001789488509990001
+      },
+      "eco_patch_shed_base_per_h": {
+        "abs_prcc": 0.16736509288232246,
+        "ci95_high": 0.13681427087685163,
+        "ci95_low": -0.4261811059729956,
+        "p_value": 0.23097409476270803,
+        "p_value_holm": 1.0,
+        "prcc": -0.16736509288232246
+      },
+      "patch_supply_scale": {
+        "abs_prcc": 0.02237640656737273,
+        "ci95_high": 0.28633056057869555,
+        "ci95_low": -0.2160528576055739,
+        "p_value": 0.8736388679561192,
+        "p_value_holm": 1.0,
+        "prcc": 0.02237640656737273
+      },
+      "plasmid_carriage_cost": {
+        "abs_prcc": 0.09693719839663185,
+        "ci95_high": 0.1768439466632426,
+        "ci95_low": -0.33450785986864773,
+        "p_value": 0.48987074822748466,
+        "p_value_holm": 1.0,
+        "prcc": -0.09693719839663185
+      },
+      "resistance_cost": {
+        "abs_prcc": 0.05649612220681998,
+        "ci95_high": 0.2936424092487176,
+        "ci95_low": -0.3470791196744411,
+        "p_value": 0.6878226298907255,
+        "p_value_holm": 1.0,
+        "prcc": -0.05649612220681998
+      },
+      "sos_basal_vivo_scale": {
+        "abs_prcc": 0.2202364280665367,
+        "ci95_high": 0.05392399236208394,
+        "ci95_low": -0.5017884294826671,
+        "p_value": 0.11304841914384454,
+        "p_value_holm": 1.0,
+        "prcc": -0.2202364280665367
+      },
+      "spatial_hetero_overlap": {
+        "abs_prcc": 0.08609459810724715,
+        "ci95_high": 0.24364612795208324,
+        "ci95_low": -0.37101482118451207,
+        "p_value": 0.5398946639938904,
+        "p_value_holm": 1.0,
+        "prcc": -0.08609459810724715
+      },
+      "t_unit_patch_mol_m3": {
+        "abs_prcc": 0.16841316913695206,
+        "ci95_high": 0.42494075502784645,
+        "ci95_low": -0.10998504014917317,
+        "p_value": 0.22802445813280545,
+        "p_value_holm": 1.0,
+        "prcc": 0.16841316913695206
+      },
+      "toxin_protease_decay_s": {
+        "abs_prcc": 0.15681858973666665,
+        "ci95_high": 0.08979610384662949,
+        "ci95_low": -0.44072187213950204,
+        "p_value": 0.2621224678577352,
+        "p_value_holm": 1.0,
+        "prcc": -0.15681858973666665
+      }
+    },
+    "ranked_parameters": [
+      "eco_env_sigma_shared",
+      "sos_basal_vivo_scale",
+      "t_unit_patch_mol_m3",
+      "eco_patch_shed_base_per_h",
+      "eco_env_tau_days",
+      "toxin_protease_decay_s",
+      "eco_env_sigma_guild",
+      "plasmid_carriage_cost",
+      "spatial_hetero_overlap",
+      "resistance_cost",
+      "patch_supply_scale",
+      "eco_immigration_rate_per_day"
+    ]
+  },
+  "schema_version": "wave_f3_global_sensitivity.v1",
+  "sobol": null,
+  "vif": {
+    "any_collinear_warning": false,
+    "any_severe_collinearity": false,
+    "max_vif": 1.3353321352246093,
+    "n_parameters": 12,
+    "n_samples": 64,
+    "parameters": {
+      "eco_env_sigma_guild": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.1708898478779184,
+        "severe_collinearity": false,
+        "vif": 1.2061123572549812
+      },
+      "eco_env_sigma_shared": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.16145558222837464,
+        "severe_collinearity": false,
+        "vif": 1.1925426713321066
+      },
+      "eco_env_tau_days": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.19601507514580063,
+        "severe_collinearity": false,
+        "vif": 1.2438044160857213
+      },
+      "eco_immigration_rate_per_day": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.19394514475955182,
+        "severe_collinearity": false,
+        "vif": 1.240610354864369
+      },
+      "eco_patch_shed_base_per_h": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.2048294938593943,
+        "severe_collinearity": false,
+        "vif": 1.2575919155421684
+      },
+      "patch_supply_scale": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.20449168102877857,
+        "severe_collinearity": false,
+        "vif": 1.2570578787827564
+      },
+      "plasmid_carriage_cost": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.1645680523794082,
+        "severe_collinearity": false,
+        "vif": 1.196985586735242
+      },
+      "resistance_cost": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.25112264310796717,
+        "severe_collinearity": false,
+        "vif": 1.3353321352246093
+      },
+      "sos_basal_vivo_scale": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.0490541653660429,
+        "severe_collinearity": false,
+        "vif": 1.051584605115732
+      },
+      "spatial_hetero_overlap": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.18989938872446832,
+        "severe_collinearity": false,
+        "vif": 1.234414572809006
+      },
+      "t_unit_patch_mol_m3": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.19182772752079424,
+        "severe_collinearity": false,
+        "vif": 1.2373599467008811
+      },
+      "toxin_protease_decay_s": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.1379020495122273,
+        "severe_collinearity": false,
+        "vif": 1.1599609991349622
+      }
+    },
+    "severe_threshold": 10.0,
+    "warn_threshold": 5.0
+  }
+}
+

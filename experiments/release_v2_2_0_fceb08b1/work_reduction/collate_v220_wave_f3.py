@@ -241,9 +241,10 @@ def execution_record(arm: Arm) -> dict[str, Any]:
     }
 
 
-def strain_region_counts_final(arm: Arm) -> tuple[list[str], np.ndarray]:
+def strain_region_counts_final(arm: Arm, strain_ids: list[int] | None = None) -> tuple[list[str], np.ndarray]:
     rows = arm.final_strain_rows()
-    strain_ids = sorted({int(r["strain_id"]) for r in rows})
+    if strain_ids is None:
+        strain_ids = sorted({int(r["strain_id"]) for r in rows})
     if not strain_ids:
         raise ValueError(f"{arm.arm_id}: no final strain rows")
     index = {sid: i for i, sid in enumerate(strain_ids)}
@@ -254,7 +255,8 @@ def strain_region_counts_final(arm: Arm) -> tuple[list[str], np.ndarray]:
         except ValueError:
             continue
         sid = int(row["strain_id"])
-        arr[ridx, index[sid]] += float(row["mucosa_inner_cells"]) + float(row["mucosa_outer_cells"]) + float(row["lumen_cells"])
+        if sid in index:
+            arr[ridx, index[sid]] += float(row["mucosa_inner_cells"]) + float(row["mucosa_outer_cells"]) + float(row["lumen_cells"])
     arm.clear_table_caches()
     return [str(s) for s in strain_ids], arr
 
@@ -405,8 +407,13 @@ def extract_pillar3(arms: dict[str, Arm]) -> dict[str, Any]:
         freqs.append(float(np.mean([final_producer_frequency(arm) for arm in cohort])))
 
     host_counts = []
-    for arm in arms_matching(arms, r"host_eco01_porcine_mech_r\d\d"):
-        _, arr = strain_region_counts_final(arm)
+    host_cohort = arms_matching(arms, r"host_eco01_porcine_mech_r\d\d")
+    union_ids: set[int] = set()
+    for arm in host_cohort:
+        union_ids.update(int(s) for s in registry_arrays(arm)["strain_id"])
+    ordered_ids = sorted(union_ids)
+    for arm in host_cohort:
+        _, arr = strain_region_counts_final(arm, ordered_ids)
         host_counts.append(arr.tolist())
     return {
         "TR-12": {

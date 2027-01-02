@@ -1,0 +1,72 @@
+{
+  "meets_min_lhs_draws": false,
+  "n_lhs_samples": 18,
+  "prcc": {
+    "df": 14,
+    "n_parameters": 3,
+    "n_samples": 18,
+    "parameters": {
+      "coprophagy_bolus_cells": {
+        "abs_prcc": 0.4704861577621282,
+        "ci95_high": 0.07802401454717851,
+        "ci95_low": -0.8318852527433608,
+        "p_value": 0.06588616152437325,
+        "p_value_holm": 0.14618821276914862,
+        "prcc": -0.4704861577621282
+      },
+      "coprophagy_pellet_halflife_h": {
+        "abs_prcc": 0.18057166907347888,
+        "ci95_high": 0.5172763840664895,
+        "ci95_low": -0.7376327861737004,
+        "p_value": 0.5033478926990627,
+        "p_value_holm": 0.5033478926990627,
+        "prcc": -0.18057166907347888
+      },
+      "coprophagy_transfer_rate_per_day": {
+        "abs_prcc": 0.4997146329785121,
+        "ci95_high": -0.03594397364497022,
+        "ci95_low": -0.8857536868711642,
+        "p_value": 0.04872940425638287,
+        "p_value_holm": 0.14618821276914862,
+        "prcc": -0.4997146329785121
+      }
+    },
+    "ranked_parameters": [
+      "coprophagy_transfer_rate_per_day",
+      "coprophagy_bolus_cells",
+      "coprophagy_pellet_halflife_h"
+    ]
+  },
+  "schema_version": "wave_f3_global_sensitivity.v1",
+  "sobol": null,
+  "vif": {
+    "any_collinear_warning": false,
+    "any_severe_collinearity": false,
+    "max_vif": 1.1505458166182958,
+    "n_parameters": 3,
+    "n_samples": 18,
+    "parameters": {
+      "coprophagy_bolus_cells": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.13084730259659072,
+        "severe_collinearity": false,
+        "vif": 1.1505458166182958
+      },
+      "coprophagy_pellet_halflife_h": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.06465397057515321,
+        "severe_collinearity": false,
+        "vif": 1.0691230502308429
+      },
+      "coprophagy_transfer_rate_per_day": {
+        "collinear_warning": false,
+        "r_squared_on_others": 0.13029600030781863,
+        "severe_collinearity": false,
+        "vif": 1.1498164896952698
+      }
+    },
+    "severe_threshold": 10.0,
+    "warn_threshold": 5.0
+  }
+}
+

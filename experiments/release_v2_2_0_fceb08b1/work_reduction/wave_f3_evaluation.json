@@ -1,0 +1,1550 @@
+{
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "secondary_amplification_modeled_layer3": false,
+    "transduction_modeled": false
+  },
+  "excluded_literature": {
+    "Mailhe 2018": "EXCLUDED_RETRACTED",
+    "Pasqualini 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "Shoemaker 2023": "EXCLUDED_UNREVIEWED_PREPRINT",
+    "WS2A-ColB-FepA": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL"
+  },
+  "excluded_positive_controls": [
+    "WS2A-ColB-FepA"
+  ],
+  "execution_independence": {
+    "expected_record_count": 388,
+    "failures": [],
+    "label": "wave_f3_suite",
+    "n_records": 388,
+    "passed": true,
+    "required": true,
+    "schema": "execution_independence_audit.v1",
+    "status": "verified"
+  },
+  "exit_gate": {
+    "col07_transparent_day84_reported": true,
+    "heldout_null_win_ids": [
+      "LONG-01"
+    ],
+    "heldout_null_wins_count": 1,
+    "long07_dual_absolute_simplex_reported": true,
+    "passed": false,
+    "portfolio_total_targets": 32,
+    "required_min_null_wins": 4,
+    "required_min_scored_targets": 16,
+    "scored_valid_heldout_count": 14,
+    "scored_valid_heldout_ids": [
+      "COL-07",
+      "HOST-ECO-01",
+      "KIN-COL-09",
+      "KIN-COL-10",
+      "LONG-01",
+      "LONG-02",
+      "LONG-08",
+      "MUC-16S-01",
+      "MUC-16S-05",
+      "MUC-QPCR-02",
+      "MUC-QPCR-03",
+      "TR-12",
+      "coordinated_mucosal_flush",
+      "lumen_only"
+    ],
+    "train_diagnostic_ids_excluded_from_heldout": [
+      "LONG-07"
+    ]
+  },
+  "forward_ops_capabilities": {
+    "converters": {
+      "detection": [
+        "apply_sequencing_relative_abundance_lod",
+        "observe_amplicon_sequencing",
+        "observe_selective_cfu_plating",
+        "observe_qpcr_copies",
+        "score_detection_by_scope"
+      ],
+      "hierarchy": [
+        "export_hierarchical_samples",
+        "export_layer3_luminal_lineages",
+        "read_layer3_stool_compartment",
+        "export_layer3_stool_lineages",
+        "apply_amplicon_sequencing_to_hierarchy",
+        "hierarchical_detection_summary",
+        "split_hierarchical_scoring",
+        "score_long07_dual_taylor_law"
+      ],
+      "layer3_ecology_ops": [
+        "score_tr12_turnover_gradient",
+        "score_host_eco01_porcine_amova",
+        "score_kin_col09_sos_induction_fraction",
+        "score_kin_col10_csr_dynamics",
+        "score_kin_col11_luminal_toxin_persistence",
+        "score_col04_paired_advantage"
+      ],
+      "lean_snapshot": [
+        "read_layer2_lean_snapshot",
+        "score_lean_snapshot_spat08_spat09_spat03"
+      ],
+      "microscopy": [
+        "growth_coupled_rrna_fluorescence",
+        "build_crypt_lattice_fov",
+        "export_radial_z_slices"
+      ],
+      "units": [
+        "convert_biopsy_mass",
+        "convert_16s_operon_copies",
+        "convert_whole_microbiome_relative_abundance",
+        "convert_mucus_strata",
+        "convert_depth_resolved_mucus_16s"
+      ]
+    },
+    "schema_version": "2.0.0",
+    "summary": {
+      "baseline_evaluable_targets": 1,
+      "evaluable_fraction": 0.75,
+      "evaluable_targets": 24,
+      "meets_50pct_gate": true,
+      "miswired_czi_operators": 0,
+      "protocol_capped_targets": 8,
+      "total_held_out_targets": 32
+    },
+    "supported_target_scopes": [
+      "focal_e_coli",
+      "whole_microbiome",
+      "strain_within_e_coli",
+      "multi_species_gut",
+      "enterobacteriaceae",
+      "lineage_within_enterobacteriaceae"
+    ],
+    "targets": [
+      {
+        "evaluable": true,
+        "notes": "Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters.",
+        "operator_function": "convert_16s_operon_copies",
+        "operator_module": "gut_ibm_tools.forward_ops.units",
+        "pillar": "pillar2_mucosal_qpcr",
+        "required_matrix": "biopsy",
+        "required_unit": "qpcr_copies_per_mg",
+        "target_id": "MUC-QPCR-01",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters.",
+        "operator_function": "convert_16s_operon_copies",
+        "operator_module": "gut_ibm_tools.forward_ops.units",
+        "pillar": "pillar2_mucosal_qpcr",
+        "required_matrix": "biopsy",
+        "required_unit": "qpcr_copies_per_mg",
+        "target_id": "MUC-QPCR-02",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Biopsy-mass + 16S operon copy-number + deep/superficial mucus strata converters.",
+        "operator_function": "convert_16s_operon_copies",
+        "operator_module": "gut_ibm_tools.forward_ops.units",
+        "pillar": "pillar2_mucosal_qpcr",
+        "required_matrix": "biopsy",
+        "required_unit": "qpcr_copies_per_mg",
+        "target_id": "MUC-QPCR-03",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Whole-microbiome compositional 16S converter + mucus strata partition.",
+        "operator_function": "convert_whole_microbiome_relative_abundance",
+        "operator_module": "gut_ibm_tools.forward_ops.units",
+        "pillar": "pillar2_mucosal_16s",
+        "required_matrix": "mucus",
+        "required_unit": "relative_abundance_percent",
+        "target_id": "MUC-16S-01",
+        "target_scope": "whole_microbiome"
+      },
+      {
+        "evaluable": true,
+        "notes": "Whole-microbiome compositional 16S converter + mucus strata partition.",
+        "operator_function": "convert_whole_microbiome_relative_abundance",
+        "operator_module": "gut_ibm_tools.forward_ops.units",
+        "pillar": "pillar2_mucosal_16s",
+        "required_matrix": "mucus",
+        "required_unit": "relative_abundance_percent",
+        "target_id": "MUC-16S-03",
+        "target_scope": "whole_microbiome"
+      },
+      {
+        "evaluable": true,
+        "notes": "Depth-resolved superficial/deep mucus 16S converter consuming mucosa_inner_cells/mucosa_outer_cells or lean-snapshot z-profiles (Yilmaz et al. 2026).",
+        "operator_function": "convert_depth_resolved_mucus_16s",
+        "operator_module": "gut_ibm_tools.forward_ops.units",
+        "pillar": "pillar2_mucosal_16s",
+        "required_matrix": "mucus",
+        "required_unit": "superficial_to_deep_ratio",
+        "target_id": "MUC-16S-05",
+        "target_scope": "whole_microbiome"
+      },
+      {
+        "evaluable": true,
+        "notes": "Optical z-sectioning + radial mucus depth profile (Taguer et al. 2024).",
+        "operator_function": "export_radial_z_slices",
+        "operator_module": "gut_ibm_tools.forward_ops.microscopy",
+        "pillar": "pillar2_spatial_fish",
+        "required_matrix": "mucus",
+        "required_unit": "cells_per_ml",
+        "target_id": "SPAT-02",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Single-genus 2D patch-lattice Moran's I and occupancy clustering from packed 18 B LeanLatticePatchRecord (Mondragon-Palomino et al. 2022; multi-taxon co-localization remains outside single-continuum VBF).",
+        "operator_function": "score_lean_snapshot_spat08_spat09_spat03",
+        "operator_module": "gut_ibm_tools.forward_ops.lean_snapshot",
+        "pillar": "pillar2_spatial_fish",
+        "required_matrix": "mucus",
+        "required_unit": "morans_i_occupancy",
+        "target_id": "SPAT-03",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: requires explicit multi-taxon FISH co-localization beyond single-continuum VBF (Mondragon-Palomino et al. 2022).",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar2_spatial_fish",
+        "required_matrix": "mucus",
+        "required_unit": "cells_per_ml",
+        "target_id": "SPAT-04",
+        "target_scope": "multi_species_gut"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: requires explicit multi-taxon FISH co-localization beyond single-continuum VBF (Mondragon-Palomino et al. 2022).",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar2_spatial_fish",
+        "required_matrix": "mucus",
+        "required_unit": "cells_per_ml",
+        "target_id": "SPAT-05",
+        "target_scope": "multi_species_gut"
+      },
+      {
+        "evaluable": true,
+        "notes": "Lean-snapshot 75 um 2D open-FOV crypt lattice (<12.2% E. coli), growth-coupled rRNA + 17% unprobed flora, radial z-slice export (Duncan, Carey-Ewend & Vaishnava 2021).",
+        "operator_function": "score_lean_snapshot_spat08_spat09_spat03",
+        "operator_module": "gut_ibm_tools.forward_ops.lean_snapshot",
+        "pillar": "pillar2_spatial_fish",
+        "required_matrix": "mucus",
+        "required_unit": "cells_per_ml",
+        "target_id": "SPAT-08",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Explicit strain_within_e_coli hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "strain_fraction",
+        "target_id": "LONG-01",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Explicit strain_within_e_coli hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "strain_fraction",
+        "target_id": "LONG-02",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Explicit strain_within_e_coli hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "strain_fraction",
+        "target_id": "LONG-04",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Explicit strain_within_e_coli hierarchical detection/censoring scoring. Explicitly tagged model_scope_limit for Bacteroides fragilis.",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "strain_fraction",
+        "target_id": "LONG-05",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Explicit multi_species_gut hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "relative_abundance_percent",
+        "target_id": "LONG-06",
+        "target_scope": "multi_species_gut"
+      },
+      {
+        "evaluable": true,
+        "notes": "Dual absolute-count and simplex Taylor-law scorer paired with format_version=4 /stool/ lineage export (Wolff, Shoemaker & Garud 2023).",
+        "operator_function": "score_long07_dual_taylor_law",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "relative_abundance_percent",
+        "target_id": "LONG-07",
+        "target_scope": "multi_species_gut"
+      },
+      {
+        "evaluable": true,
+        "notes": "Explicit multi_species_gut hierarchical detection/censoring scoring. Backed by format_version=4 /stool/ flux export.",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar3_longitudinal",
+        "required_matrix": "feces",
+        "required_unit": "relative_abundance_percent",
+        "target_id": "LONG-08",
+        "target_scope": "multi_species_gut"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: Layer-1 in-vitro/agar or pairwise microcosm assay outside Layer-3 whole-gut forward_ops scope.",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar4_colicin_ecology",
+        "required_matrix": "simulation_snapshot",
+        "required_unit": "strain_fraction",
+        "target_id": "COL-01",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Protocol-bounded paired producer-vs-kill-null log10 abundance advantage (Ghazaryan et al. 2019).",
+        "operator_function": "score_col04_paired_advantage",
+        "operator_module": "gut_ibm_tools.forward_ops.layer3_ecology_ops",
+        "pillar": "pillar4_colicin_ecology",
+        "required_matrix": "feces",
+        "required_unit": "paired_log10_decades",
+        "target_id": "COL-04",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: Layer-1 in-vitro/agar or pairwise microcosm assay outside Layer-3 whole-gut forward_ops scope.",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar4_colicin_ecology",
+        "required_matrix": "simulation_snapshot",
+        "required_unit": "strain_fraction",
+        "target_id": "COL-05",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: Layer-1 in-vitro/agar or pairwise microcosm assay outside Layer-3 whole-gut forward_ops scope.",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar4_colicin_ecology",
+        "required_matrix": "simulation_snapshot",
+        "required_unit": "strain_fraction",
+        "target_id": "COL-06",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Cage/mouse/pellet 1% LOD dominant-strain replacement via format_version=4 /stool/ flux (Kirkup & Riley 2004).",
+        "operator_function": "split_hierarchical_scoring",
+        "operator_module": "gut_ibm_tools.forward_ops.hierarchy",
+        "pillar": "pillar4_colicin_ecology",
+        "required_matrix": "feces",
+        "required_unit": "strain_fraction",
+        "target_id": "COL-07",
+        "target_scope": "strain_within_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Measures sterile inner-mucus depth (spat09_sterile_inner_mucus_depth_um, distance in um from epithelium z=0 to deepest observed agent) alongside diagnostic z >= 50 um exclusion fraction from packed 30 B LeanAgentRecord (Sharba et al. 2019).",
+        "operator_function": "score_lean_snapshot_spat08_spat09_spat03",
+        "operator_module": "gut_ibm_tools.forward_ops.lean_snapshot",
+        "pillar": "pillar1_spatial_organization",
+        "required_matrix": "mucus",
+        "required_unit": "sterile_inner_mucus_depth",
+        "target_id": "SPAT-09",
+        "target_scope": "whole_microbiome"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: off-sandbox 7.22 GB raw CZI confocal microscopy archive (Shi et al. 2019 Zenodo 3457273 / 3458641-3458642); unwired from convert_mucus_strata to prevent false-positive operator coverage.",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar1_spatial_organization",
+        "required_matrix": "mucus",
+        "required_unit": "raw_czi_confocal_stack",
+        "target_id": "SPAT-DS-01",
+        "target_scope": "whole_microbiome"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: off-sandbox 7.22 GB raw CZI confocal microscopy archive (Shi et al. 2019 Zenodo 3457273 / 3458641-3458642); unwired from convert_mucus_strata to prevent false-positive operator coverage.",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar1_spatial_organization",
+        "required_matrix": "mucus",
+        "required_unit": "raw_czi_confocal_stack",
+        "target_id": "SPAT-DS-02",
+        "target_scope": "whole_microbiome"
+      },
+      {
+        "evaluable": true,
+        "notes": "Cross-host transit-time vs colicin-producer frequency gradient (Barnes, Sidhu & Gordon 2007, tau=3.96 h switch); quantitative threshold awaits Wave F1 T_unit_patch.",
+        "operator_function": "score_tr12_turnover_gradient",
+        "operator_module": "gut_ibm_tools.forward_ops.layer3_ecology_ops",
+        "pillar": "pillar3_transit_turnover",
+        "required_matrix": "feces",
+        "required_unit": "producer_frequency",
+        "target_id": "TR-12",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Porcine regional AMOVA variance partitioning (25.3% target) and proximal-to-distal ColE2 gradient from per-region Layer-3 strain census (Abraham, Gordon et al. 2012).",
+        "operator_function": "score_host_eco01_porcine_amova",
+        "operator_module": "gut_ibm_tools.forward_ops.layer3_ecology_ops",
+        "pillar": "pillar3_host_ecology",
+        "required_matrix": "biopsy",
+        "required_unit": "regional_amova_variance_pct",
+        "target_id": "HOST-ECO-01",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": false,
+        "notes": "Protocol-Capped: cross-species wildlife phylogroup survey (Smati et al. 2015) lacking a parameterized Layer-3 host morphometry preset.",
+        "operator_function": null,
+        "operator_module": null,
+        "pillar": "pillar3_host_ecology",
+        "required_matrix": "host_sample",
+        "required_unit": "phylogroup_distribution",
+        "target_id": "HOST-ECO-02",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Protocol-bounded SOS-lysis rate proxy (sos_lysis_deaths / producer_cell_seconds) for Majeed, Gillor, Kerr & Riley 2010; does not model GFP operon fluorescence kinetics.",
+        "operator_function": "score_kin_col09_sos_induction_fraction",
+        "operator_module": "gut_ibm_tools.forward_ops.layer3_ecology_ops",
+        "pillar": "pillar4_colicin_kinetics",
+        "required_matrix": "mucus",
+        "required_unit": "sos_lysis_rate_per_s",
+        "target_id": "KIN-COL-09",
+        "target_scope": "colicin_e2_operon"
+      },
+      {
+        "evaluable": true,
+        "notes": "7-month C/S/R prevalence and R/(R+S) resistance trajectory from format_version=4 /stool/ flux (Gordon, Riley & Pinou 1998); quantitative calibration awaits Wave F1 T_unit_patch.",
+        "operator_function": "score_kin_col10_csr_dynamics",
+        "operator_module": "gut_ibm_tools.forward_ops.layer3_ecology_ops",
+        "pillar": "pillar4_colicin_kinetics",
+        "required_matrix": "feces",
+        "required_unit": "strain_fraction",
+        "target_id": "KIN-COL-10",
+        "target_scope": "focal_e_coli"
+      },
+      {
+        "evaluable": true,
+        "notes": "Protocol-bounded first-order luminal protease decay half-life (>=45 min target, Bosak et al. 2018); quarantined prophage secondary lysis excluded.",
+        "operator_function": "score_kin_col11_luminal_toxin_persistence",
+        "operator_module": "gut_ibm_tools.forward_ops.layer3_ecology_ops",
+        "pillar": "pillar4_colicin_kinetics",
+        "required_matrix": "lumen",
+        "required_unit": "half_life_min",
+        "target_id": "KIN-COL-11",
+        "target_scope": "focal_e_coli"
+      }
+    ]
+  },
+  "paired_demographic_null_comparisons": {
+    "COL-07": {
+      "beats_demographic_null": false,
+      "bic_mechanistic": 10.175192670464767,
+      "bic_null": 5.375278407684165,
+      "bonferroni_min_p_value": 0.07558681842161241,
+      "delta_bic": 4.799914262780602,
+      "gate_p_value": 0.125,
+      "k_mechanistic": 8,
+      "k_null": 3,
+      "mean_abs_error_improvement": 0.5,
+      "mean_abs_error_mechanistic": 0.5,
+      "mean_abs_error_null": 1.0,
+      "n_pairs": 6,
+      "p_value": 0.125,
+      "paired_t_p_value": 0.037793409210806206,
+      "primary_test": "wilcoxon",
+      "wilcoxon_p_value": 0.125
+    },
+    "HOST-ECO-01": {
+      "beats_demographic_null": false,
+      "bic_mechanistic": -8.52105846276661,
+      "bic_null": -27.478751420628583,
+      "bonferroni_min_p_value": 1.0,
+      "delta_bic": 18.957692957861973,
+      "gate_p_value": 0.998046875,
+      "k_mechanistic": 8,
+      "k_null": 3,
+      "mean_abs_error_improvement": -0.0749990847896205,
+      "mean_abs_error_mechanistic": 0.2540715520323929,
+      "mean_abs_error_null": 0.1790724672427724,
+      "n_pairs": 10,
+      "p_value": 0.998046875,
+      "paired_t_p_value": 0.9981139957145401,
+      "primary_test": "wilcoxon",
+      "wilcoxon_p_value": 0.998046875
+    },
+    "KIN-COL-10": {
+      "beats_demographic_null": false,
+      "bic_mechanistic": 18.562732710457553,
+      "bic_null": 5.447732172278143,
+      "bonferroni_min_p_value": 1.0,
+      "delta_bic": 13.115000538179409,
+      "gate_p_value": 0.75390625,
+      "k_mechanistic": 8,
+      "k_null": 3,
+      "mean_abs_error_improvement": -0.03835637267580436,
+      "mean_abs_error_mechanistic": 0.9676386429773656,
+      "mean_abs_error_null": 0.9292822703015613,
+      "n_pairs": 10,
+      "p_value": 0.75390625,
+      "paired_t_p_value": 0.6594551327705059,
+      "primary_test": "wilcoxon",
+      "wilcoxon_p_value": 0.75390625
+    },
+    "LONG-01": {
+      "beats_demographic_null": true,
+      "bic_mechanistic": -804.9647752894244,
+      "bic_null": -110.93059219460547,
+      "bonferroni_min_p_value": 8.077439195757819e-52,
+      "delta_bic": -694.034183094819,
+      "gate_p_value": 9.5367431640625e-07,
+      "k_mechanistic": 8,
+      "k_null": 3,
+      "mean_abs_error_improvement": 0.049889374659170926,
+      "mean_abs_error_mechanistic": 0.0,
+      "mean_abs_error_null": 0.049889374659170926,
+      "n_pairs": 20,
+      "p_value": 9.5367431640625e-07,
+      "paired_t_p_value": 4.0387195978789096e-52,
+      "primary_test": "wilcoxon",
+      "wilcoxon_p_value": 9.5367431640625e-07
+    },
+    "LONG-02": {
+      "beats_demographic_null": false,
+      "bic_mechanistic": -20.765375920142514,
+      "bic_null": -61.89107685661303,
+      "bonferroni_min_p_value": 1.0,
+      "delta_bic": 41.12570093647052,
+      "gate_p_value": 0.8820573947059736,
+      "k_mechanistic": 8,
+      "k_null": 3,
+      "mean_abs_error_improvement": -0.0745238095238095,
+      "mean_abs_error_mechanistic": 0.24452380952380953,
+      "mean_abs_error_null": 0.17,
+      "n_pairs": 20,
+      "p_value": 0.8820573947059736,
+      "paired_t_p_value": 0.9246992889647203,
+      "primary_test": "wilcoxon",
+      "wilcoxon_p_value": 0.8820573947059736
+    },
+    "LONG-08": {
+      "beats_demographic_null": false,
+      "bic_mechanistic": -85.80319293380894,
+      "bic_null": -142.6523108244532,
+      "bonferroni_min_p_value": 1.0,
+      "delta_bic": 56.84911789064425,
+      "gate_p_value": 0.9053258895874023,
+      "k_mechanistic": 8,
+      "k_null": 3,
+      "mean_abs_error_improvement": -0.01515327745938988,
+      "mean_abs_error_mechanistic": 0.037311545214743315,
+      "mean_abs_error_null": 0.02215826775535344,
+      "n_pairs": 20,
+      "p_value": 0.9053258895874023,
+      "paired_t_p_value": 0.8909453957657567,
+      "primary_test": "wilcoxon",
+      "wilcoxon_p_value": 0.9053258895874023
+    }
+  },
+  "per_benchmark_cost_override_prohibited": true,
+  "pillar2_mucus": {
+    "MUC-16S-01": {
+      "forward_operator": "convert_whole_microbiome_relative_abundance",
+      "partition": "held_out_frozen_validation",
+      "relative_abundance_percent_mean": 0.06178014360118948,
+      "scored_valid": true
+    },
+    "MUC-16S-05": {
+      "deep_relative_abundance_percent": 0.04603236767187691,
+      "forward_operator": "convert_depth_resolved_mucus_16s",
+      "partition": "held_out_frozen_validation",
+      "scored_valid": true,
+      "superficial_relative_abundance_percent": 0.17615522661830926,
+      "superficial_to_deep_ratio": 11.783576953646799
+    },
+    "MUC-QPCR-02": {
+      "forward_operator": "convert_16s_operon_copies",
+      "partition": "held_out_frozen_validation",
+      "qpcr_copies_per_mg_mean": 2197.4243666666666,
+      "scored_valid": true
+    },
+    "MUC-QPCR-03": {
+      "forward_operator": "convert_16s_operon_copies",
+      "partition": "held_out_frozen_validation",
+      "qpcr_copies_per_mg_mean": 2197.4243666666666,
+      "scored_valid": true
+    }
+  },
+  "pillar3_hosts": {
+    "HOST-ECO-01": {
+      "discrepancy_pct_points": 32.83858789531455,
+      "empirical_amova_target_pct": 25.3,
+      "f_statistic": 14.888348474705952,
+      "forward_operator": "score_host_eco01_porcine_amova",
+      "n_hosts": 10,
+      "n_regions": 3,
+      "n_strains": 7,
+      "partition": "held_out_frozen_validation",
+      "proximal_to_distal_producer_delta": -0.29061825343557224,
+      "region_names": [
+        "cecum",
+        "transverse",
+        "descending"
+      ],
+      "regional_amova_variance_pct": 58.138587895314544,
+      "regional_producer_fraction": {
+        "cecum": 0.4182114441920177,
+        "descending": 0.12759319075644546,
+        "transverse": 0.24159640266160629
+      },
+      "scored_valid": true,
+      "ss_between_fraction_pct": 52.4452786958406,
+      "target_ids": [
+        "HOST-ECO-01"
+      ]
+    },
+    "TR-12": {
+      "empirical_switch_tau_h": 3.96,
+      "fast_transit_mean_producer_freq": null,
+      "forward_operator": "score_tr12_turnover_gradient",
+      "monotone_positive_gradient": true,
+      "n_hosts": 5,
+      "partition": "held_out_frozen_validation",
+      "quantitative_threshold_status": "pending_wave_f1_t_unit_patch_recalibration",
+      "scored_valid": true,
+      "slow_transit_mean_producer_freq": 0.16526791578942168,
+      "spearman_p_value": 0.623837664781073,
+      "spearman_rho": 0.3,
+      "switch_delta_slow_minus_fast": null,
+      "target_ids": [
+        "TR-12"
+      ]
+    }
+  },
+  "pillar4_longitudinal_and_kin": {
+    "COL-07": {
+      "cage_csr_coexistence_count": 0,
+      "cage_csr_coexistence_wilson": {
+        "alpha": 0.05,
+        "ci_high": 0.3903342879021653,
+        "ci_low": 0.0,
+        "estimate": 0.0,
+        "method": "wilson",
+        "n": 6,
+        "successes": 0.0
+      },
+      "cage_dom_transitions_mean": 3.0,
+      "cage_dom_transitions_per_cage": [
+        1,
+        9,
+        1,
+        1,
+        0,
+        6
+      ],
+      "cohousing_coupling_implemented": true,
+      "colb_negative_control_status": "EXCLUDED_CONFOUNDED_NEGATIVE_CONTROL",
+      "coprophagy_events_per_cage": [
+        42,
+        39,
+        44,
+        44,
+        50,
+        46
+      ],
+      "coprophagy_events_total": 265,
+      "day84_c_fraction_logit_bootstrap": {
+        "alpha": 0.05,
+        "ci_high": 0.04284422086039287,
+        "ci_low": 0.006750220503377456,
+        "estimate": 0.021401217863304473,
+        "method": "logit_bootstrap",
+        "n": 6,
+        "n_bootstrap": 2000
+      },
+      "day84_c_persisted_count": 3,
+      "eligible_for_exit_gate": true,
+      "evaluation_status": "COUPLED_MULTIHOST_COHOUSING_CAGE_ENGINE",
+      "finite_pick_binomial_lod": {
+        "analytical_detection_prob": [
+          0.5838082676011249,
+          0.28122496122826435,
+          0.9377601491330156,
+          0.2586930859207206,
+          0.04410793636565291,
+          0.33950793177528804
+        ],
+        "detected_mask": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "expected_detection_rate": 0.4075170553373444,
+        "false_extinction_mask": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "forward_ops_reused": [
+          "gut_ibm_tools.pellet_observation.analytical_detection_probability",
+          "gut_ibm_tools.forward_ops.detection.apply_sequencing_relative_abundance_lod"
+        ],
+        "lod_fraction": 0.01,
+        "min_picks_for_lod": 1,
+        "min_positive_picks": 1,
+        "n_detected": 2,
+        "n_false_extinctions": 4,
+        "n_picks": 36,
+        "n_samples": 6,
+        "observed_detection_wilson": {
+          "alpha": 0.05,
+          "ci_high": 0.700006684861608,
+          "ci_low": 0.09677141110578041,
+          "estimate": 0.3333333333333333,
+          "method": "wilson",
+          "n": 6,
+          "successes": 2.0
+        },
+        "observed_fractions": [
+          0.027777777777777776,
+          0.0,
+          0.08333333333333333,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "operator": "finite_pick_binomial_lod",
+        "sampled_positive_picks": [
+          1,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        "true_fractions": [
+          0.0240561806633264,
+          0.0091304742728703,
+          0.0742325562479952,
+          0.00828054116632496,
+          0.00125227847888919,
+          0.0114552763504208
+        ]
+      },
+      "host_dom_transitions_sum_mean": 3.6666666666666665,
+      "host_dom_transitions_sum_per_cage": [
+        3,
+        3,
+        9,
+        3,
+        2,
+        2
+      ],
+      "mean_pairwise_jsd_7_84d_bits_mean": 0.1312904221765375,
+      "mean_pairwise_jsd_7_84d_bits_per_cage": [
+        0.16435263800370375,
+        0.2435401048564741,
+        0.11972805539485772,
+        0.06488332382768144,
+        0.093221610657181,
+        0.10201680031932682
+      ],
+      "n_cohorts": 6,
+      "n_hosts_per_cage": 3,
+      "partition": "held_out_frozen_validation",
+      "persistence_rate_clopper_pearson": {
+        "alpha": 0.05,
+        "ci_high": 0.8818827512429748,
+        "ci_low": 0.11811724875702521,
+        "estimate": 0.5,
+        "method": "clopper_pearson",
+        "n": 6,
+        "successes": 3
+      },
+      "persistence_rate_wilson": {
+        "alpha": 0.05,
+        "ci_high": 0.8123836935173494,
+        "ci_low": 0.18761630648265054,
+        "estimate": 0.5,
+        "method": "wilson",
+        "n": 6,
+        "successes": 3.0
+      },
+      "persistence_threshold": 0.01,
+      "scored_valid": true,
+      "source_depth": "Abstract-Only (Paywalled)",
+      "transparent_cohousing_disclosure": "Coupled multi-host fecal-oral coprophagy cage engine active (MultiHostCageDriver); promoted to active held-out exit-gate benchmark while transparently retaining source_depth='Abstract-Only (Paywalled)' for Kirkup & Riley 2004 Nature.",
+      "transparent_failure_disclosure": false
+    },
+    "KIN-COL-09": {
+      "effective_sos_lysis_rate_per_h": 0.001730921300117626,
+      "effective_sos_lysis_rate_per_s": 4.808114722548961e-07,
+      "fold_above_basal": 0.48081147225489607,
+      "forward_operator": "score_kin_col09_sos_induction_fraction",
+      "partition": "held_out_frozen_validation",
+      "per_hour_lysed_fraction": 0.0017294241198023697,
+      "producer_cell_seconds": 20927614937612.46,
+      "proxy_scope": "sos_lysis_rate_proxy_not_gfp_operon_fluorescence",
+      "scored_valid": true,
+      "target_ids": [
+        "KIN-COL-09"
+      ],
+      "total_sos_lysis_deaths": 10062237.348937001
+    },
+    "KIN-COL-10": {
+      "c_within_empirical_bounds": false,
+      "forward_operator": "score_kin_col10_csr_dynamics",
+      "n_window_points": 721,
+      "partition": "held_out_frozen_validation",
+      "producer_collapsed": true,
+      "quantitative_threshold_status": "pending_wave_f1_t_unit_patch_recalibration",
+      "r_over_rs_meets_target": false,
+      "scored_valid": true,
+      "target_ids": [
+        "KIN-COL-10"
+      ],
+      "target_window_days": [
+        180.0,
+        210.0
+      ],
+      "terminal_c_fraction": 0.0005437467842559654,
+      "terminal_r_fraction": 0.0986071856883824,
+      "terminal_r_over_rs": 0.09866176865825983,
+      "terminal_s_fraction": 0.9008490675273616
+    },
+    "LONG-01": {
+      "forward_operator": "export_layer3_stool_lineages",
+      "partition": "held_out_frozen_validation",
+      "scored_valid": true,
+      "stool_export": {
+        "aggregate_by": "lineage",
+        "forward_operators": [
+          "export_layer3_stool_lineages",
+          "apply_amplicon_sequencing_to_hierarchy",
+          "hierarchical_detection_summary"
+        ],
+        "hierarchical_scoring": {
+          "cage_detection_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mouse_detection_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "replicate_detection_fraction": [
+            0.95,
+            1.0,
+            1.0,
+            1.0,
+            0.05,
+            0.05,
+            0.05,
+            0.0,
+            0.0,
+            0.05,
+            0.0,
+            0.0,
+            0.05,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "lineage_or_strain_ids": [
+          71213169107795969,
+          71213169107795970,
+          71213169107795971,
+          71213169107795972,
+          71213169107795973,
+          71213169107795974,
+          71213169107795975,
+          71213169107795976,
+          71213169107795977,
+          71213169107795978,
+          71213169107795979,
+          71213169107795980,
+          71213169107795981,
+          71213169107795982,
+          71213169107795983,
+          71213169107795984,
+          71213169107795985,
+          71213169107795986,
+          71213169107795987,
+          71213169107795988
+        ],
+        "mode": "window",
+        "n_samples": 20
+      }
+    },
+    "LONG-02": {
+      "forward_operator": "export_layer3_stool_lineages",
+      "partition": "held_out_frozen_validation",
+      "scored_valid": true,
+      "stool_export": {
+        "aggregate_by": "lineage",
+        "forward_operators": [
+          "export_layer3_stool_lineages",
+          "apply_amplicon_sequencing_to_hierarchy",
+          "hierarchical_detection_summary"
+        ],
+        "hierarchical_scoring": {
+          "cage_detection_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mouse_detection_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "replicate_detection_fraction": [
+            0.95,
+            1.0,
+            1.0,
+            1.0,
+            0.05,
+            0.05,
+            0.05,
+            0.0,
+            0.0,
+            0.05,
+            0.0,
+            0.0,
+            0.05,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "lineage_or_strain_ids": [
+          71213169107795969,
+          71213169107795970,
+          71213169107795971,
+          71213169107795972,
+          71213169107795973,
+          71213169107795974,
+          71213169107795975,
+          71213169107795976,
+          71213169107795977,
+          71213169107795978,
+          71213169107795979,
+          71213169107795980,
+          71213169107795981,
+          71213169107795982,
+          71213169107795983,
+          71213169107795984,
+          71213169107795985,
+          71213169107795986,
+          71213169107795987,
+          71213169107795988
+        ],
+        "mode": "window",
+        "n_samples": 20
+      }
+    },
+    "LONG-07": {
+      "dual_reporting_present": true,
+      "dual_taylor_law": {
+        "absolute": {
+          "fitted_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "intercept_log10_a": 3.4347552772190024,
+          "means": [
+            1574514017.0387518,
+            1594275588.6753206,
+            1164715407.2695217,
+            1372082603.5793588,
+            1885.3245368685396,
+            10445.524655468642,
+            229.56812928060162,
+            23901.548614639763,
+            12209.223683610195,
+            6223.01623616582,
+            2819.395002031266,
+            3292.991964286262,
+            26243.122330044753,
+            1589.1612384449497,
+            99.1646961879941,
+            2002.959919278035
+          ],
+          "n_taxa_fitted": 16,
+          "r_squared": 0.9970509835437814,
+          "slope_beta": 1.4828025562138087,
+          "variances": [
+            1.7508890193600368e+17,
+            1.111691664998426e+17,
+            8.098387732025858e+16,
+            1.1608590745584858e+17,
+            191097786.52503592,
+            1886346954.3301926,
+            12641290.05690109,
+            3188014874.2706423,
+            5037067836.052697,
+            959670303.0018638,
+            368293858.13900346,
+            629994570.4786683,
+            3498814864.764347,
+            110043568.1118086,
+            5328946.853894995,
+            267050369.14674103
+          ]
+        },
+        "delta_slope_simplex_minus_absolute": -0.01822960742555102,
+        "n_taxa_total": 16,
+        "n_timepoints": 8760,
+        "simplex": {
+          "fitted_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "intercept_log10_a": -1.7175126246754227,
+          "means": [
+            0.2745478307886432,
+            0.27972263413223103,
+            0.20439024223788962,
+            0.24132334729209315,
+            3.546665949823542e-07,
+            1.791527088286648e-06,
+            4.375043579307571e-08,
+            4.3195968970609705e-06,
+            2.1067207331076513e-06,
+            1.094779403319554e-06,
+            4.988974634067369e-07,
+            5.880314926165694e-07,
+            4.48354636035209e-06,
+            2.9179688290365305e-07,
+            1.8034977274775822e-08,
+            3.542008137922684e-07
+          ],
+          "n_taxa_fitted": 16,
+          "r_squared": 0.9971188758385633,
+          "slope_beta": 1.4645729487882577,
+          "variances": [
+            0.003551368783933699,
+            0.0026881731255351264,
+            0.0021450705296406167,
+            0.003307376547311538,
+            6.836060284465918e-12,
+            5.4925758213715067e-11,
+            4.79697900036193e-13,
+            1.0517686940053866e-10,
+            1.4420835801859759e-10,
+            2.7942059344201187e-11,
+            1.2087253559394411e-11,
+            2.0280778642824585e-11,
+            1.0136822604711633e-10,
+            3.927656045136066e-12,
+            1.802755539735664e-13,
+            8.416320428351682e-12
+          ]
+        },
+        "target_ids": [
+          "LONG-07"
+        ]
+      },
+      "forward_operator": "score_long07_dual_taylor_law",
+      "partition": "train_calibration_fit",
+      "scored_valid": true
+    },
+    "LONG-08": {
+      "forward_operator": "export_layer3_stool_lineages",
+      "partition": "held_out_frozen_validation",
+      "scored_valid": true,
+      "stool_export": {
+        "aggregate_by": "lineage",
+        "forward_operators": [
+          "export_layer3_stool_lineages",
+          "apply_amplicon_sequencing_to_hierarchy",
+          "hierarchical_detection_summary"
+        ],
+        "hierarchical_scoring": {
+          "cage_detection_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mouse_detection_fraction": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "replicate_detection_fraction": [
+            0.95,
+            1.0,
+            1.0,
+            1.0,
+            0.05,
+            0.05,
+            0.05,
+            0.0,
+            0.0,
+            0.05,
+            0.0,
+            0.0,
+            0.05,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "lineage_or_strain_ids": [
+          71213169107795969,
+          71213169107795970,
+          71213169107795971,
+          71213169107795972,
+          71213169107795973,
+          71213169107795974,
+          71213169107795975,
+          71213169107795976,
+          71213169107795977,
+          71213169107795978,
+          71213169107795979,
+          71213169107795980,
+          71213169107795981,
+          71213169107795982,
+          71213169107795983,
+          71213169107795984,
+          71213169107795985,
+          71213169107795986,
+          71213169107795987,
+          71213169107795988
+        ],
+        "mode": "window",
+        "n_samples": 20
+      }
+    }
+  },
+  "proportion_ci_audit": {
+    "all_within_unit_interval": true,
+    "n_intervals_audited": 11,
+    "n_outside_unit_interval": 0
+  },
+  "purge_protocol": {
+    "coordinated_mucosal_flush": {
+      "partition": "held_out_frozen_validation",
+      "rebound_clopper_pearson": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.8315665290169146,
+        "estimate": 1.0,
+        "method": "clopper_pearson",
+        "n": 20,
+        "successes": 20
+      },
+      "rebound_wilson": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.8388748419471806,
+        "estimate": 1.0,
+        "method": "wilson",
+        "n": 20,
+        "successes": 20.0
+      },
+      "scored_valid": true
+    },
+    "coordinated_vs_mechanical_control": {
+      "coordinated_rebound_rate": 1.0,
+      "eligible_for_exit_gate": false,
+      "mechanical_control_rebound_rate": 1.0,
+      "partition": "negative_control_diagnostic",
+      "rebound_rate_delta_coord_minus_ctrl": 0.0,
+      "scored_valid": true
+    },
+    "lumen_only": {
+      "partition": "held_out_frozen_validation",
+      "rebound_clopper_pearson": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.8315665290169146,
+        "estimate": 1.0,
+        "method": "clopper_pearson",
+        "n": 20,
+        "successes": 20
+      },
+      "rebound_wilson": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.8388748419471806,
+        "estimate": 1.0,
+        "method": "wilson",
+        "n": 20,
+        "successes": 20.0
+      },
+      "scored_valid": true
+    },
+    "mechanical_only_purge_control": {
+      "control_role": "mechanical_only_purge_negative_control",
+      "eligible_for_exit_gate": false,
+      "partition": "held_out_frozen_validation",
+      "rebound_clopper_pearson": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.8315665290169146,
+        "estimate": 1.0,
+        "method": "clopper_pearson",
+        "n": 20,
+        "successes": 20
+      },
+      "rebound_wilson": {
+        "alpha": 0.05,
+        "ci_high": 1.0,
+        "ci_low": 0.8388748419471806,
+        "estimate": 1.0,
+        "method": "wilson",
+        "n": 20,
+        "successes": 20.0
+      },
+      "scored_valid": true
+    }
+  },
+  "schema_version": "wave_f3_evaluation_v1",
+  "trajectory_uniqueness_audit": {
+    "human_longitudinal_mechanistic": {
+      "boundary_values": [
+        0.0
+      ],
+      "closest_pair": [
+        "human_longitudinal_mech_r12",
+        "human_longitudinal_mech_r19"
+      ],
+      "failure_reasons": [],
+      "label": "wave_f3:human_longitudinal_mechanistic",
+      "largest_nonboundary_tie_cluster_fraction": 0.0,
+      "largest_nonboundary_tie_cluster_size": 0,
+      "largest_tie_cluster_fraction": 0.0,
+      "largest_tie_cluster_size": 0,
+      "max_nonboundary_cluster_fraction": 0.2,
+      "min_pairwise_l2_diff": 529311607.1452321,
+      "min_pairwise_max_abs_diff": 97567209.68838648,
+      "n_pairs": 190,
+      "n_tie_pairs": 0,
+      "n_trajectories": 20,
+      "passed": true,
+      "schema": "replicate_output_tie_audit.v1",
+      "structural_duplicate_fraction_exceeded": false,
+      "tie_clusters": [],
+      "tie_pair_fraction": 0.0,
+      "tie_pairs": [],
+      "tol": 1e-12,
+      "tolerance": 1e-12,
+      "total_nonboundary_tied_replicate_count": 0,
+      "total_nonboundary_tied_replicate_fraction": 0.0
+    },
+    "human_longitudinal_null": {
+      "boundary_values": [
+        0.0
+      ],
+      "closest_pair": [
+        "human_longitudinal_null_r12",
+        "human_longitudinal_null_r19"
+      ],
+      "failure_reasons": [],
+      "label": "wave_f3:human_longitudinal_null",
+      "largest_nonboundary_tie_cluster_fraction": 0.0,
+      "largest_nonboundary_tie_cluster_size": 0,
+      "largest_tie_cluster_fraction": 0.0,
+      "largest_tie_cluster_size": 0,
+      "max_nonboundary_cluster_fraction": 0.2,
+      "min_pairwise_l2_diff": 382574681.37765247,
+      "min_pairwise_max_abs_diff": 49516741.80398762,
+      "n_pairs": 190,
+      "n_tie_pairs": 0,
+      "n_trajectories": 20,
+      "passed": true,
+      "schema": "replicate_output_tie_audit.v1",
+      "structural_duplicate_fraction_exceeded": false,
+      "tie_clusters": [],
+      "tie_pair_fraction": 0.0,
+      "tie_pairs": [],
+      "tol": 1e-12,
+      "tolerance": 1e-12,
+      "total_nonboundary_tied_replicate_count": 0,
+      "total_nonboundary_tied_replicate_fraction": 0.0
+    },
+    "kin_col10_mechanistic": {
+      "boundary_values": [
+        0.0
+      ],
+      "closest_pair": [
+        "kin_col10_murine_spf_mech_r01",
+        "kin_col10_murine_spf_mech_r03"
+      ],
+      "failure_reasons": [],
+      "label": "wave_f3:kin_col10_mechanistic",
+      "largest_nonboundary_tie_cluster_fraction": 0.0,
+      "largest_nonboundary_tie_cluster_size": 0,
+      "largest_tie_cluster_fraction": 0.0,
+      "largest_tie_cluster_size": 0,
+      "max_nonboundary_cluster_fraction": 0.2,
+      "min_pairwise_l2_diff": 2255939.5798654705,
+      "min_pairwise_max_abs_diff": 604727.7290509548,
+      "n_pairs": 45,
+      "n_tie_pairs": 0,
+      "n_trajectories": 10,
+      "passed": true,
+      "schema": "replicate_output_tie_audit.v1",
+      "structural_duplicate_fraction_exceeded": false,
+      "tie_clusters": [],
+      "tie_pair_fraction": 0.0,
+      "tie_pairs": [],
+      "tol": 1e-12,
+      "tolerance": 1e-12,
+      "total_nonboundary_tied_replicate_count": 0,
+      "total_nonboundary_tied_replicate_fraction": 0.0
+    },
+    "purge_coordinated_mucosal_flush": {
+      "boundary_values": [
+        0.0
+      ],
+      "closest_pair": [
+        "purge_coordinated_mucosal_flush_r04",
+        "purge_coordinated_mucosal_flush_r09"
+      ],
+      "failure_reasons": [],
+      "label": "wave_f3:purge_coordinated_mucosal_flush",
+      "largest_nonboundary_tie_cluster_fraction": 0.0,
+      "largest_nonboundary_tie_cluster_size": 0,
+      "largest_tie_cluster_fraction": 0.0,
+      "largest_tie_cluster_size": 0,
+      "max_nonboundary_cluster_fraction": 0.2,
+      "min_pairwise_l2_diff": 377421740.13985616,
+      "min_pairwise_max_abs_diff": 70132642.54618835,
+      "n_pairs": 190,
+      "n_tie_pairs": 0,
+      "n_trajectories": 20,
+      "passed": true,
+      "schema": "replicate_output_tie_audit.v1",
+      "structural_duplicate_fraction_exceeded": false,
+      "tie_clusters": [],
+      "tie_pair_fraction": 0.0,
+      "tie_pairs": [],
+      "tol": 1e-12,
+      "tolerance": 1e-12,
+      "total_nonboundary_tied_replicate_count": 0,
+      "total_nonboundary_tied_replicate_fraction": 0.0
+    },
+    "purge_lumen_only": {
+      "boundary_values": [
+        0.0
+      ],
+      "closest_pair": [
+        "purge_lumen_only_r04",
+        "purge_lumen_only_r09"
+      ],
+      "failure_reasons": [],
+      "label": "wave_f3:purge_lumen_only",
+      "largest_nonboundary_tie_cluster_fraction": 0.0,
+      "largest_nonboundary_tie_cluster_size": 0,
+      "largest_tie_cluster_fraction": 0.0,
+      "largest_tie_cluster_size": 0,
+      "max_nonboundary_cluster_fraction": 0.2,
+      "min_pairwise_l2_diff": 377853727.0156842,
+      "min_pairwise_max_abs_diff": 70331260.15877235,
+      "n_pairs": 190,
+      "n_tie_pairs": 0,
+      "n_trajectories": 20,
+      "passed": true,
+      "schema": "replicate_output_tie_audit.v1",
+      "structural_duplicate_fraction_exceeded": false,
+      "tie_clusters": [],
+      "tie_pair_fraction": 0.0,
+      "tie_pairs": [],
+      "tol": 1e-12,
+      "tolerance": 1e-12,
+      "total_nonboundary_tied_replicate_count": 0,
+      "total_nonboundary_tied_replicate_fraction": 0.0
+    }
+  }
+}
+
