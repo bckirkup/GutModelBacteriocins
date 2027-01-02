@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import boto3
-from botocore.exceptions import BotoCoreError
+from botocore.exceptions import BotoCoreError, ClientError
 
 REPO = Path(__file__).resolve().parents[4]
 LAUNCH_RECORD = Path(__file__).with_name("f3_launch_record.json")
@@ -91,7 +91,7 @@ def main() -> None:
         try:
             batch.cancel_job(jobId=parent, reason=REASON)
             entry["parent_cancel_requested"] = True
-        except BotoCoreError as exc:  # record and continue with child-level cancellation
+        except (BotoCoreError, ClientError) as exc:  # record and continue with child-level cancellation
             entry["errors"].append(f"parent cancel_job: {type(exc).__name__}: {exc}")
 
         deadline = time.time() + 600
@@ -117,7 +117,7 @@ def main() -> None:
                     elif status in TERMINATABLE and job_id not in entry["child_terminate_requests"]:
                         batch.terminate_job(jobId=job_id, reason=REASON)
                         entry["child_terminate_requests"].append(job_id)
-                except BotoCoreError as exc:
+                except (BotoCoreError, ClientError) as exc:
                     message = f"{job_id} {status}: {type(exc).__name__}: {exc}"
                     if message not in entry["errors"]:
                         entry["errors"].append(message)
