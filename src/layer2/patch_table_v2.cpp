@@ -2460,6 +2460,38 @@ bool PatchTableV2::has_stratum_regime(GeometryStratum geometry_stratum,
   return populated_[flat_index(geometry_stratum, oxygen_regime, 0)];
 }
 
+bool PatchTableV2::has_measured_colicin_t_unit(
+    GeometryStratum geometry_stratum,
+    OxygenRegime oxygen_regime) const noexcept {
+  using enum GeometryStratum;
+  if (entries_.empty() || supply_axis_.empty()) {
+    return false;
+  }
+  if (to_underlying(oxygen_regime) >= kNumOxygenRegimes ||
+      to_underlying(geometry_stratum) >= kNumGeometryStrata) {
+    return false;
+  }
+  GeometryStratum effective_stratum = geometry_stratum;
+  if (!has_stratum_regime(effective_stratum, oxygen_regime)) {
+    if (provenance_.is_legacy_v1 &&
+        effective_stratum == ExposedProximal &&
+        has_stratum_regime(ExposedDistal, oxygen_regime)) {
+      effective_stratum = ExposedDistal;
+    } else {
+      return false;
+    }
+  }
+  for (std::size_t s = 0; s < supply_axis_.size(); ++s) {
+    const std::size_t slot = flat_index(effective_stratum, oxygen_regime, s);
+    if (slot < populated_.size() && populated_[slot] &&
+        entries_[slot].colicin_t_unit_stat.has_value() &&
+        entries_[slot].colicin_t_unit_stat->mean > 0.0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void PatchTableV2::verify_loaded_inv_a2() const {
   for (std::size_t o_idx = 0; o_idx < kNumOxygenRegimes; ++o_idx) {
     const auto o2 = static_cast<OxygenRegime>(o_idx);

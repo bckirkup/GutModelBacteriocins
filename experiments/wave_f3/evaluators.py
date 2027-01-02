@@ -103,6 +103,7 @@ from wave_f3.configs import (
     F3D_HUMAN_SEED_BASE,
     F3D_MURINE_CELL_ORDER,
     F3D_MURINE_SEED_BASE,
+    PATCH_TABLE_V2_STRATUM_SUPPLY_MODES,
     TRAIN_CALIBRATION_BENCHMARKS,
     UPSTREAM_QUARANTINED_TRAIN_BENCHMARKS,
     WaveF3ArmSpec,
@@ -1503,6 +1504,33 @@ def _load_and_validate_arm_prelaunch(
                 f"({len(host_strains)}) != cohousing_n_hosts ({cohousing_n_hosts})"
             )
 
+    if "patch_table_v2_stratum_supply_mode" in l3:
+        supply_mode = l3["patch_table_v2_stratum_supply_mode"]
+        if supply_mode not in PATCH_TABLE_V2_STRATUM_SUPPLY_MODES:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} invalid patch_table_v2_stratum_supply_mode="
+                f"{supply_mode!r}; expected one of {PATCH_TABLE_V2_STRATUM_SUPPLY_MODES}"
+            )
+    if "patch_table_v2_mc_replicate_seed" in l3:
+        mc_seed = l3["patch_table_v2_mc_replicate_seed"]
+        if isinstance(mc_seed, bool) or not isinstance(mc_seed, int) or mc_seed < 0:
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} patch_table_v2_mc_replicate_seed must be a "
+                f"non-negative integer, got {mc_seed!r}"
+            )
+    if "patch_table_v2_t_unit_scale" in l3:
+        t_scale = l3["patch_table_v2_t_unit_scale"]
+        if (
+            isinstance(t_scale, bool)
+            or not isinstance(t_scale, (int, float))
+            or not math.isfinite(float(t_scale))
+            or float(t_scale) < 0.0
+        ):
+            raise ValueError(
+                f"Arm {arm_entry['arm_id']} patch_table_v2_t_unit_scale must be finite and >= 0, "
+                f"got {t_scale!r}"
+            )
+
     return WaveF3ArmSpec(
         arm_id=str(arm_entry["arm_id"]),
         sub_wave=sub_wave,
@@ -1657,6 +1685,31 @@ def _validate_prophage_handoff_propagation(
             )
 
 
+def _assert_branch_c_ecr_compatibility(
+    manifest_name: str,
+    arm_specs: Sequence[WaveF3ArmSpec],
+    ecr_res: Mapping[str, Any],
+) -> None:
+    """Reject live-verified pre-Branch-C ECR images when arms emit Branch C parser keys."""
+    if not ecr_res.get("verified") or ecr_res.get("branch_c_compatible"):
+        return
+    branch_c_keys = (
+        "patch_table_v2_stratum_supply_mode",
+        "patch_table_v2_t_unit_scale",
+        "patch_table_v2_mc_replicate_seed",
+    )
+    uses_branch_c_keys = any(
+        any(k in arm.config.get("layer3", {}) for k in branch_c_keys)
+        for arm in arm_specs
+    )
+    if uses_branch_c_keys:
+        raise ValueError(
+            f"Manifest {manifest_name} emits Branch C layer3.patch_table_v2_* keys but ECR image "
+            f"{ecr_res.get('image')!r} lacks a >= release-v2.2.0-<sha> archival tag "
+            f"(found archival_tags={ecr_res.get('archival_tags')!r})"
+        )
+
+
 def validate_f3_prelaunch(
     manifest_path: str | Path,
     *,
@@ -1734,6 +1787,7 @@ def validate_f3_prelaunch(
     if prov.get("dry_run_fixture") is not True:
         _validate_prophage_handoff_propagation(arm_specs, sub_wave, prov, manifest=manifest)
     assert_no_per_benchmark_overrides(arm_specs)
+    _assert_branch_c_ecr_compatibility(mpath.name, arm_specs, ecr_res)
 
     return {
         "valid": True,

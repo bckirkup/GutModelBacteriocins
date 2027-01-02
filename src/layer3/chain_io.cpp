@@ -537,6 +537,67 @@ int ColonicChain::run() {
   return static_cast<int>(to_underlying(termination_cause_));
 }
 
+namespace {
+
+void write_patch_table_v2_provenance_json(std::ostream& out,
+                                          const Layer3Config& c,
+                                          const ColicinEcologyEngine& eco) {
+  const auto& pt = *eco.patch_table_v2();
+  const auto& prov = pt.provenance();
+  const auto& w = eco.stratum_weights();
+  out << "    \"patch_table_version\": "
+      << json_quote(eco.patch_table_version()) << ",\n";
+  out << "    \"patch_table_v2_provenance\": {\n";
+  out << "      \"patch_table_version\": "
+      << json_quote(eco.patch_table_version()) << ",\n";
+  out << "      \"schema_version\": " << json_quote(prov.schema_version)
+      << ",\n";
+  out << "      \"format_version\": " << prov.format_version << ",\n";
+  out << "      \"contract_id\": " << json_quote(prov.contract_id) << ",\n";
+  out << "      \"ecr_archival_tag\": " << json_quote(prov.ecr_archival_tag)
+      << ",\n";
+  out << "      \"gutibm_git_sha\": " << json_quote(prov.git_sha) << ",\n";
+  out << "      \"oxygen_preset_hash\": "
+      << json_quote(prov.oxygen_preset_hash) << ",\n";
+  out << "      \"acid_inhibition_enabled\": "
+      << (prov.acid_inhibition_enabled ? "true" : "false") << ",\n";
+  out << "      \"stratum_supply_mode\": "
+      << json_quote(patch_table_v2_stratum_supply_mode_name(
+             c.patch_table_v2_stratum_supply_mode))
+      << ",\n";
+  out << "      \"stratum_weights\": [" << w[0] << ", " << w[1] << ", "
+      << w[2] << "],\n";
+  out << "      \"t_unit_source\": "
+      << json_quote(eco.any_stratum_t_unit_from_measured_knot()
+                        ? "measured_knot_monotone_clamped"
+                        : "scalar_fallback")
+      << ",\n";
+  out << "      \"t_unit_scale\": " << c.patch_table_v2_t_unit_scale << ",\n";
+  out << "      \"mc_replicate_seed\": "
+      << eco.patch_table_v2_mc_seed() << ",\n";
+  out << "      \"prophage_recalibration_status\": "
+      << json_quote(std::string(interfaces_v2::to_string(
+             pt.colicin_defaults().prophage_recalibration_status)))
+      << ",\n";
+  out << "      \"biosafety_scope_boundaries\": {";
+  if (pt.biosafety_scope_boundaries().has_value()) {
+    const auto& bs = *pt.biosafety_scope_boundaries();
+    out << "\"conjugation_modeled\": " << bs.conjugation_modeled
+        << ", \"transduction_modeled\": "
+        << (bs.transduction_modeled ? "true" : "false")
+        << ", \"orthogonal_kill_switch_required\": "
+        << (bs.orthogonal_kill_switch_required ? "true" : "false");
+  } else {
+    out << "\"conjugation_modeled\": 0"
+        << ", \"transduction_modeled\": false"
+        << ", \"orthogonal_kill_switch_required\": true";
+  }
+  out << "}\n";
+  out << "    },\n";
+}
+
+}  // namespace
+
 void ColonicChain::write_provenance(const std::string& path) const {
   validate_output_file_path(path);
   std::ofstream out(path);
@@ -578,6 +639,14 @@ void ColonicChain::write_provenance(const std::string& path) const {
   out << "    \"purge_fraction\": " << c.purge_fraction << ",\n";
   out << "    \"use_patch_table_v2\": "
       << (c.use_patch_table_v2 ? "true" : "false") << ",\n";
+  out << "    \"patch_table_v2_stratum_supply_mode\": "
+      << json_quote(patch_table_v2_stratum_supply_mode_name(
+             c.patch_table_v2_stratum_supply_mode))
+      << ",\n";
+  out << "    \"patch_table_v2_mc_replicate_seed\": "
+      << c.patch_table_v2_mc_replicate_seed << ",\n";
+  out << "    \"patch_table_v2_t_unit_scale\": "
+      << c.patch_table_v2_t_unit_scale << ",\n";
   out << "    \"use_dualzone_150um_stratum\": "
       << (c.use_dualzone_150um_stratum ? "true" : "false") << ",\n";
   out << "    \"deposit_stratum\": "
@@ -607,6 +676,13 @@ void ColonicChain::write_provenance(const std::string& path) const {
       << c.coprophagy_transfer_rate_per_day << ",\n";
   out << "    \"coprophagy_bolus_cells\": " << c.coprophagy_bolus_cells
       << ",\n";
+  if (ecology_v2_ != nullptr && ecology_v2_->patch_table_v2_coupled() &&
+      ecology_v2_->patch_table_v2() != nullptr) {
+    write_patch_table_v2_provenance_json(out, c, *ecology_v2_);
+  } else if (ecology_v2_ != nullptr) {
+    out << "    \"patch_table_version\": "
+        << json_quote(ecology_v2_->patch_table_version()) << ",\n";
+  }
   out << "    \"regions\": [\n";
   for (Int r = 0; r < kRegionCount; ++r) {
     const Layer3RegionConfig& rc = regions_cfg_[static_cast<size_t>(r)];
@@ -1083,8 +1159,9 @@ void ColonicChain::init_from_checkpoint(const SimulationConfig& cfg,
           "layer3 Track C checkpoint restore requires format_version=4 with "
           "/ecology group");
     }
+    auto shared_pt_v2 = load_shared_patch_table_v2(cfg);
     ecology_v2_ = std::make_unique<ColicinEcologyEngine>();
-    ecology_v2_->init(cfg, regions_cfg_);
+    ecology_v2_->init(cfg, regions_cfg_, std::move(shared_pt_v2));
     ecology_v2_->read_state(fg.f, "/ecology");
     sync_from_ecology_v2();
   } else {

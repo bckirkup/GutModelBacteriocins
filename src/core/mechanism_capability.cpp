@@ -423,6 +423,36 @@ std::vector<std::string> unexecuted_mechanism_params(
             "qssa.fmm_near_cutoff", out);
   }
 
+  // Branch C (v2.2.0): PatchTableV2 -> ColicinEcologyEngine wiring knobs are
+  // executed only when Track C ecology_v2_enabled and use_patch_table_v2 are
+  // both active; conversely, manual k_micro_per_mm2 overrides are dead knobs
+  // when PatchTableV2 supplies areal carrying capacities.
+  if (const bool branch_c_coupled =
+          track_c && cfg.layer3.ecology_v2_enabled &&
+          cfg.layer3.use_patch_table_v2;
+      !branch_c_coupled) {
+    flag_if(cfg.layer3.has_patch_table_v2_stratum_supply_mode ||
+                cfg.layer3.patch_table_v2_stratum_supply_mode !=
+                    def.layer3.patch_table_v2_stratum_supply_mode,
+            "layer3.patch_table_v2_stratum_supply_mode", out);
+    flag_if(cfg.layer3.has_patch_table_v2_mc_replicate_seed ||
+                cfg.layer3.patch_table_v2_mc_replicate_seed !=
+                    def.layer3.patch_table_v2_mc_replicate_seed,
+            "layer3.patch_table_v2_mc_replicate_seed", out);
+    flag_if(cfg.layer3.has_patch_table_v2_t_unit_scale ||
+                cfg.layer3.patch_table_v2_t_unit_scale !=
+                    def.layer3.patch_table_v2_t_unit_scale,
+            "layer3.patch_table_v2_t_unit_scale", out);
+  } else {
+    flag_if(cfg.layer3.has_k_micro_per_mm2, "layer3.k_micro_per_mm2", out);
+    flag_if(cfg.layer3.cecum.has_k_micro_per_mm2,
+            "layer3.cecum.k_micro_per_mm2", out);
+    flag_if(cfg.layer3.transverse.has_k_micro_per_mm2,
+            "layer3.transverse.k_micro_per_mm2", out);
+    flag_if(cfg.layer3.descending.has_k_micro_per_mm2,
+            "layer3.descending.k_micro_per_mm2", out);
+  }
+
   return out;
 }
 

@@ -805,6 +805,12 @@ void test_measured_colicin_t_unit_survives_override() {
   assert(std::abs(fallback_regime_after.T_unit_patch_mol_m3 - kInjectedTUnit) <
          1e-12 * kInjectedTUnit);
   assert(table.colicin_defaults().T_unit_patch_mol_m3 == kInjectedTUnit);
+  assert(table.has_measured_colicin_t_unit(GeometryStratum::Crypt,
+                                           OxygenRegime::Anoxic));
+  assert(!table.has_measured_colicin_t_unit(GeometryStratum::Crypt,
+                                            OxygenRegime::TissueRobinHealthy));
+  assert(!table.has_measured_colicin_t_unit(GeometryStratum::ExposedProximal,
+                                            OxygenRegime::Anoxic));
   std::cout << "[PASS] MeasuredColicinTUnitSurvivesOverride\n";
 }
 
@@ -967,6 +973,9 @@ void test_monotone_nearest_measured_knot_clamping_and_wave_f4_status() {
     for (const GeometryStratum st :
          {GeometryStratum::Crypt, GeometryStratum::ExposedProximal,
           GeometryStratum::ExposedDistal}) {
+      assert(locked.has_measured_colicin_t_unit(
+          st, OxygenRegime::TissueRobinHealthy));
+      assert(!locked.has_measured_colicin_t_unit(st, OxygenRegime::Anoxic));
       double prev_locked_t = -1.0;
       for (int i = 0; i <= 100; ++i) {
         const double s = 0.25 * std::pow(16.0, static_cast<double>(i) / 100.0);

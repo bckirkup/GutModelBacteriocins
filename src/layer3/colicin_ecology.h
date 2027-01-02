@@ -29,12 +29,14 @@
 #include "fix_receptor.h"
 #include "interfaces_v2.h"
 #include "layer3_config.h"
+#include "patch_table_v2.h"
 #include "random.h"
 #include "types.h"
 
 #include <array>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -265,11 +267,31 @@ struct EcologyLedgerV2 {
                                         uint64_t b = 0, uint64_t c = 0,
                                         uint64_t d = 0) noexcept;
 
+// Branch C (v2.2.0): Precomputed per-(region, geometry_stratum) biophysical
+// parameters sourced from promoted Layer-1/Layer-2 PatchTableV2 knots.
+constexpr size_t kPatchStratumCount = 3;
+
+struct PatchStratumParamsV2 {
+  Real K_cells = 0.0;                 // k_micro_per_mm2_stat.mean * A_patch_mm2
+  Real mu_gross_per_s = 0.0;          // mu_gross_stat.mean (pre-acid-factor)
+  Real shed_passive_per_s = 0.0;      // shed_rate_per_s_stat.mean (additive)
+  Real t_unit_patch_mol_m3 = 0.0;     // resolved per-stratum T_unit_patch
+  Real supply_mult_effective = 1.0;   // rc.patch_supply_scale * stratum_mult
+  bool t_unit_from_measured_knot = false;
+};
+
+// Deterministic cumulative-deficit prefix-balanced stratum schedule
+// (0: Crypt, 1: ExposedProximal, 2: ExposedDistal) matching normalized
+// `fracs` at every active prefix k in [1, n_patches].
+[[nodiscard]] std::vector<uint8_t> build_prefix_balanced_strata(
+    Int n_patches, const std::array<Real, kPatchStratumCount>& fracs);
+
 // Full Track C Layer-3 colicin ecology & stochastic demography engine.
 class ColicinEcologyEngine {
  public:
   void init(const SimulationConfig& cfg,
-            const std::vector<Layer3RegionConfig>& resolved_regions);
+            const std::vector<Layer3RegionConfig>& resolved_regions,
+            std::shared_ptr<const layer2::PatchTableV2> shared_table_v2 = nullptr);
 
   // Advance by `dt` seconds using `region_eval_order` (any permutation of
   // {0, 1, 2}); guaranteed bit-exact G3 permutation-invariant.
@@ -373,6 +395,46 @@ class ColicinEcologyEngine {
     return strain_prophage_deaths_[static_cast<size_t>(r)];
   }
 
+  // Branch C (v2.2.0): PatchTableV2 coupling provenance and cache accessors.
+  [[nodiscard]] bool patch_table_v2_coupled() const noexcept {
+    return patch_table_v2_coupled_;
+  }
+  [[nodiscard]] const char* patch_table_version() const noexcept {
+    return patch_table_v2_coupled_ ? "patch_table_v2_coupled_ecology_v2"
+                                   : "track_c_ecology_v2";
+  }
+  [[nodiscard]] const std::shared_ptr<const layer2::PatchTableV2>&
+  patch_table_v2() const noexcept {
+    return table_v2_;
+  }
+  [[nodiscard]] const PatchStratumParamsV2& stratum_params(
+      Int r, size_t st) const noexcept {
+    return stratum_cache_[static_cast<size_t>(r)][st];
+  }
+  [[nodiscard]] const std::vector<uint8_t>& patch_strata() const noexcept {
+    return patch_stratum_;
+  }
+  [[nodiscard]] const std::array<Real, kPatchStratumCount>&
+  stratum_weights() const noexcept {
+    return stratum_weights_;
+  }
+  [[nodiscard]] uint64_t patch_table_v2_mc_seed() const noexcept {
+    return patch_table_v2_mc_seed_;
+  }
+  [[nodiscard]] Real region_mucosal_acid_factor(Int r) const noexcept {
+    return mucosal_acid_fac_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] Real region_lumen_t_unit_patch(Int r) const noexcept {
+    return region_lumen_t_unit_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] Real region_inner_thickness_um(Int r) const noexcept {
+    return region_inner_thickness_um_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] Real region_outer_thickness_um(Int r) const noexcept {
+    return region_outer_thickness_um_[static_cast<size_t>(r)];
+  }
+  [[nodiscard]] bool any_stratum_t_unit_from_measured_knot() const noexcept;
+
 #ifdef GUTIBM_HDF5
   void write_state(hid_t fid, const std::string& prefix) const;
   void read_state(hid_t fid, const std::string& prefix);
@@ -405,6 +467,17 @@ class ColicinEcologyEngine {
     std::vector<Real> d_strain_prophage;
   };
 
+  void init_patch_table_v2_coupling(
+      const SimulationConfig& cfg,
+      std::shared_ptr<const layer2::PatchTableV2> shared_table_v2);
+  void populate_region_stratum_cache(
+      size_t idx, const Layer3RegionConfig& rc, const Layer3Config& c,
+      layer2::OxygenRegime o2_regime,
+      const std::array<Real, kPatchStratumCount>& stratum_supply_mult,
+      Real patch_area_mm2, bool explicit_zero_t_unit);
+#ifdef GUTIBM_HDF5
+  void verify_patch_table_v2_checkpoint(hid_t fid, const std::string& prefix) const;
+#endif
   void rebuild_traits();
   void append_strain_storage(StrainSpecV2 spec, Real init_lumen_r0);
   void apply_open_genotype_events(Real dt, RNG& grng);
@@ -440,6 +513,21 @@ class ColicinEcologyEngine {
   std::array<Real, kRegionCount> region_f_ecoli_{};
   std::array<Real, kRegionCount> exit_scale_{};
   std::array<Int, kRegionCount> active_patch_counts_{};
+  // Branch C (v2.2.0): PatchTableV2 coupled stratified patch state.
+  bool patch_table_v2_coupled_ = false;
+  uint64_t patch_table_v2_mc_seed_ = 0;
+  PatchTableV2StratumSupplyMode patch_table_v2_supply_mode_ =
+      PatchTableV2StratumSupplyMode::Layer2StratumDefaults;
+  Real patch_table_v2_t_unit_scale_ = 1.0;
+  std::shared_ptr<const layer2::PatchTableV2> table_v2_;
+  std::array<Real, kPatchStratumCount> stratum_weights_{0.10, 0.45, 0.45};
+  std::array<std::array<PatchStratumParamsV2, kPatchStratumCount>, kRegionCount>
+      stratum_cache_{};
+  std::vector<uint8_t> patch_stratum_;
+  std::array<Real, kRegionCount> region_lumen_t_unit_{};
+  std::array<Real, kRegionCount> region_inner_thickness_um_{100.0, 100.0, 100.0};
+  std::array<Real, kRegionCount> region_outer_thickness_um_{50.0, 50.0, 50.0};
+
   std::array<Real, kRegionCount> patch_K_{};
   std::array<Real, kRegionCount> patch_mu_{};
   std::array<Real, kRegionCount> lumen_K_{};
