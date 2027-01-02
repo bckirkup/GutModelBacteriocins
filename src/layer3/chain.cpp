@@ -213,6 +213,24 @@ const char* deposit_stratum_name(DepositStratum s) {
   return "unknown";
 }
 
+const char* patch_table_v2_stratum_supply_mode_name(
+    PatchTableV2StratumSupplyMode mode) {
+  using enum PatchTableV2StratumSupplyMode;
+  switch (mode) {
+    case Layer2StratumDefaults: return "layer2_stratum_defaults";
+    case UniformRegional: return "uniform_regional";
+  }
+  return "unknown";
+}
+
+std::optional<PatchTableV2StratumSupplyMode>
+patch_table_v2_stratum_supply_mode_from_string(std::string_view s) {
+  using enum PatchTableV2StratumSupplyMode;
+  if (s == "layer2_stratum_defaults") return Layer2StratumDefaults;
+  if (s == "uniform_regional") return UniformRegional;
+  return std::nullopt;
+}
+
 namespace {
 
 constexpr Real kDefaultB12MolM3 = 1.0e-9;
@@ -425,6 +443,18 @@ void validate_ecology_v2_config(const SimulationConfig& cfg) {
         "QUARANTINE VIOLATION: layer3.t_unit_patch_mol_m3 must be explicitly "
         "JSON-injected (>= 0) when colicin is enabled in Track C ecology mode");
   }
+  if (!std::isfinite(c.patch_table_v2_t_unit_scale) ||
+      c.patch_table_v2_t_unit_scale < 0.0) {
+    throw ConfigError(
+        "layer3.patch_table_v2_t_unit_scale must be finite and >= 0");
+  }
+  if (c.use_patch_table_v2 &&
+      (c.has_k_micro_per_mm2 || c.cecum.has_k_micro_per_mm2 ||
+       c.transverse.has_k_micro_per_mm2 || c.descending.has_k_micro_per_mm2)) {
+    throw ConfigError(
+        "conflicting manual layer3.k_micro_per_mm2 override is forbidden when "
+        "layer3.ecology_v2_enabled and layer3.use_patch_table_v2 are both true");
+  }
   if (cfg.layer2.audit.has_live_patches()) {
     throw ConfigError(
         "layer3.ecology_v2_enabled cannot be combined with layer2.audit "
@@ -472,7 +502,12 @@ void apply_option_b_region_overrides(const Layer3Config& c,
   if (rc.outer_retention >= 0.0) {
     l2.outer_retention = rc.outer_retention;
   }
-  if (c.use_patch_table_v2) {
+  if (c.ecology_v2_enabled) {
+    // Branch C (v2.2.0): ColicinEcologyEngine owns PatchTableV2 loading and
+    // execution directly; skip redundant 3x per-region MucusSegment disk parses.
+    l2.use_patch_table_v2 = false;
+    l2.genotype_aware_tabulated = false;
+  } else if (c.use_patch_table_v2) {
     l2.use_patch_table_v2 = true;
     l2.genotype_aware_tabulated = true;
     if (!c.patch_table_v2_path.empty()) {
@@ -1253,8 +1288,9 @@ void ColonicChain::init(const SimulationConfig& cfg) {
   last_step_stool_by_strain_.clear();
   ecology_v2_.reset();
   if (c.ecology_v2_enabled) {
+    auto shared_pt_v2 = load_shared_patch_table_v2(cfg);
     ecology_v2_ = std::make_unique<ColicinEcologyEngine>();
-    ecology_v2_->init(cfg, regions_cfg_);
+    ecology_v2_->init(cfg, regions_cfg_, std::move(shared_pt_v2));
     sync_from_ecology_v2();
     purged_ = false;
     restored_from_checkpoint_ = false;
@@ -1591,6 +1627,28 @@ void ColonicChain::refresh_mucosal_ledger() {
   }
 }
 
+std::shared_ptr<const layer2::PatchTableV2>
+ColonicChain::load_shared_patch_table_v2(const SimulationConfig& cfg) const {
+  const Layer3Config& c = cfg.layer3;
+  if (!c.use_patch_table_v2) {
+    return nullptr;
+  }
+  if (!c.patch_table_v2_path.empty()) {
+    return std::make_shared<const layer2::PatchTableV2>(
+        layer2::PatchTableV2::load_and_verify(
+            c.patch_table_v2_path, cfg.fixes.metabolism.yield_carbon,
+            cfg.fixes.metabolism.acid_inhibition_enabled,
+            layer2::PatchTableV2::kReferenceOxygenPresetHash, false,
+            cfg.layer2.allow_legacy_v1_schema));
+  }
+  if (c.allow_reference_patch_table_v2) {
+    return std::make_shared<const layer2::PatchTableV2>(
+        layer2::PatchTableV2::make_reference_default_for_tests());
+  }
+  throw ConfigError(
+      "layer3.use_patch_table_v2 requires layer3.patch_table_v2_path");
+}
+
 void ColonicChain::sync_from_ecology_v2() {
   if (ecology_v2_ == nullptr) return;
   const EcologyLedgerV2& el = ecology_v2_->ledger();
@@ -1892,7 +1950,10 @@ RegionMucosalCouplingObservables ColonicChain::region_coupling_observables(
              patch_area_mm2)
           : 0.0;
   out.macro_mucosal_cfu_ml = focal_cfu_ml * sc.macro_density_scale;
-  out.mucosal_acid_inhibition = rs.segment->effective_mucosal_acid_inhibition();
+  out.mucosal_acid_inhibition =
+      (ecology_v2_ != nullptr)
+          ? (1.0 - ecology_v2_->region_mucosal_acid_factor(i))
+          : rs.segment->effective_mucosal_acid_inhibition();
   return out;
 }
 
@@ -1930,10 +1991,15 @@ RegionMicroEcologyExport ColonicChain::region_micro_ecology(
     for (const StrainSpecV2& s : strains) {
       out.guild_id_by_strain.push_back(static_cast<uint8_t>(s.guild_id));
     }
-    const SegmentEcologySummary seg_eco =
-        regions_[region_idx].segment->ecology_summary();
-    out.inner_thickness_um = seg_eco.inner_thickness_um;
-    out.outer_thickness_um = seg_eco.outer_thickness_um;
+    if (ecology_v2_->patch_table_v2_coupled()) {
+      out.inner_thickness_um = ecology_v2_->region_inner_thickness_um(r);
+      out.outer_thickness_um = ecology_v2_->region_outer_thickness_um(r);
+    } else {
+      const SegmentEcologySummary seg_eco =
+          regions_[region_idx].segment->ecology_summary();
+      out.inner_thickness_um = seg_eco.inner_thickness_um;
+      out.outer_thickness_um = seg_eco.outer_thickness_um;
+    }
     const Real m_tot = ecology_v2_->region_mucosal_total(r);
     const Real inner_frac = ecology_v2_->region_inner_mucus_fraction(r);
     out.strata.inner_cells = m_tot * inner_frac;
@@ -1960,7 +2026,7 @@ RegionMicroEcologyExport ColonicChain::region_micro_ecology(
     out.colicin_kill_rate_per_s =
         ecology_v2_->region_last_colicin_kill_rate(r);
     out.sos_lysis_rate_per_s = ecology_v2_->region_last_sos_lysis_rate(r);
-    out.patch_table_version = "track_c_ecology_v2";
+    out.patch_table_version = ecology_v2_->patch_table_version();
     return out;
   }
   const RegionState& rs = regions_[region_idx];

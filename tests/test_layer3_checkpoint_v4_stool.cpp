@@ -291,12 +291,134 @@ void test_2_standard_v4_restart_and_v3_backward_compat() {
   std::filesystem::remove_all(tmp);
 }
 
+
+void test_3_branch_c_patch_table_v2_coupled_checkpoint_and_mismatch() {
+  const auto tmp = std::filesystem::current_path() /
+                   "gutibm_test_l3_ckpt_v4_branch_c";
+  std::filesystem::remove_all(tmp);
+  std::filesystem::create_directories(tmp);
+
+  SimulationConfig cfg_coupled = make_track_c_v4_config(88801);
+  cfg_coupled.layer3.use_patch_table_v2 = true;
+  cfg_coupled.layer3.allow_reference_patch_table_v2 = true;
+  cfg_coupled.layer3.patch_table_v2_mc_replicate_seed = 424242ULL;
+  cfg_coupled.layer3.patch_table_v2_stratum_supply_mode =
+      PatchTableV2StratumSupplyMode::Layer2StratumDefaults;
+
+  // Continuous 2-day reference run
+  ColonicChain cont;
+  cont.init(cfg_coupled);
+  for (int h = 0; h < 48; ++h) cont.step(3600.0);
+
+  // Split 1-day checkpoint + restore + 1-day run
+  const auto ckpt_coupled = tmp / "branch_c_day1.h5";
+  ColonicChain leg1;
+  leg1.init(cfg_coupled);
+  for (int h = 0; h < 24; ++h) leg1.step(3600.0);
+  leg1.write_checkpoint(ckpt_coupled.string());
+
+  {
+    h5::FileGuard fg{
+        H5Fopen(ckpt_coupled.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT)};
+    check(fg.f >= 0, "T3: opened Branch C coupled v4 checkpoint");
+    check(h5::read_scalar_i64(fg.f, "/ecology/patch_table_v2_coupled") == 1,
+          "T3: /ecology/patch_table_v2_coupled == 1");
+    check(h5::read_scalar_i64(fg.f, "/ecology/patch_table_v2_mc_seed") ==
+              424242LL,
+          "T3: /ecology/patch_table_v2_mc_seed == 424242");
+    check(h5::read_scalar_i64(fg.f, "/ecology/patch_table_v2_stratum_supply_mode") ==
+              static_cast<int64_t>(PatchTableV2StratumSupplyMode::Layer2StratumDefaults),
+          "T3: /ecology/patch_table_v2_stratum_supply_mode persisted");
+    check(std::abs(h5::read_scalar_f64(fg.f, "/ecology/patch_table_v2_t_unit_scale") -
+                   1.0) <= 1.0e-12,
+          "T3: /ecology/patch_table_v2_t_unit_scale persisted");
+    check(H5Lexists(fg.f, "/ecology/stratum_cache_flat", H5P_DEFAULT) > 0 &&
+              H5Lexists(fg.f, "/ecology/patch_stratum_ids", H5P_DEFAULT) > 0,
+          "T3: Branch C stratum cache and schedule datasets persisted");
+  }
+
+  ColonicChain leg2;
+  leg2.init_from_checkpoint(cfg_coupled, ckpt_coupled.string());
+  for (int h = 0; h < 24; ++h) leg2.step(3600.0);
+
+  check(leg2.ecology_v2() != nullptr &&
+            leg2.ecology_v2()->fingerprint() ==
+                cont.ecology_v2()->fingerprint(),
+        "T3: Branch C coupled checkpoint-restart matches continuous run bit-exact");
+  check(leg2.ledger_rel_err() <= 1.0e-12,
+        "T3: Branch C coupled checkpoint-restart ledger closure <= 1e-12");
+
+  // Fail-closed cross-mode restore: coupled checkpoint into uncoupled config
+  SimulationConfig cfg_uncoupled = make_track_c_v4_config(88801);
+  cfg_uncoupled.layer3.use_patch_table_v2 = false;
+  bool threw_c2u = false;
+  try {
+    ColonicChain bad;
+    bad.init_from_checkpoint(cfg_uncoupled, ckpt_coupled.string());
+  } catch (const HDF5Error&) {
+    threw_c2u = true;
+  }
+  check(threw_c2u,
+        "T3: restoring coupled checkpoint with use_patch_table_v2=false fails closed");
+
+  // Fail-closed cross-mode restore: uncoupled checkpoint into coupled config
+  const auto ckpt_uncoupled = tmp / "legacy_day1.h5";
+  ColonicChain leg_u;
+  leg_u.init(cfg_uncoupled);
+  for (int h = 0; h < 6; ++h) leg_u.step(3600.0);
+  leg_u.write_checkpoint(ckpt_uncoupled.string());
+  bool threw_u2c = false;
+  try {
+    ColonicChain bad;
+    bad.init_from_checkpoint(cfg_coupled, ckpt_uncoupled.string());
+  } catch (const HDF5Error&) {
+    threw_u2c = true;
+  }
+  check(threw_u2c,
+        "T3: restoring uncoupled checkpoint with use_patch_table_v2=true fails closed");
+
+  // Fail-closed coupled parameter mismatches (MC seed, supply mode, t_unit_scale)
+  auto expect_coupled_mismatch = [&](const SimulationConfig& bad_cfg,
+                                     const std::string& label) {
+    bool threw = false;
+    try {
+      ColonicChain bad;
+      bad.init_from_checkpoint(bad_cfg, ckpt_coupled.string());
+    } catch (const HDF5Error&) {
+      threw = true;
+    }
+    check(threw, label);
+  };
+
+  SimulationConfig bad_seed = cfg_coupled;
+  bad_seed.layer3.patch_table_v2_mc_replicate_seed = 999999ULL;
+  expect_coupled_mismatch(
+      bad_seed,
+      "T3: restoring coupled checkpoint with mismatched mc_replicate_seed fails closed");
+
+  SimulationConfig bad_mode = cfg_coupled;
+  bad_mode.layer3.patch_table_v2_stratum_supply_mode =
+      PatchTableV2StratumSupplyMode::UniformRegional;
+  expect_coupled_mismatch(
+      bad_mode,
+      "T3: restoring coupled checkpoint with mismatched stratum_supply_mode fails closed");
+
+  SimulationConfig bad_scale = cfg_coupled;
+  bad_scale.layer3.patch_table_v2_t_unit_scale = 1.5;
+  expect_coupled_mismatch(
+      bad_scale,
+      "T3: restoring coupled checkpoint with mismatched patch_table_v2_t_unit_scale fails closed");
+
+  std::filesystem::remove_all(tmp);
+}
+
 }  // namespace
 
 int main() {
   std::cout << "=== Layer-3 PR-C2 Checkpoint v4 & Stool HDF5 Tests ===\n";
   test_1_track_c_3day_daily_checkpoint_restart_parity();
   test_2_standard_v4_restart_and_v3_backward_compat();
+  test_3_branch_c_patch_table_v2_coupled_checkpoint_and_mismatch();
   if (g_failures > 0) {
     std::cerr << g_failures << " checkpoint v4 check(s) FAILED.\n";
     return 1;

@@ -65,6 +65,30 @@ uint64_t splitmix64_step(uint64_t x) noexcept {
   return x ^ (x >> 31);
 }
 
+[[nodiscard]] layer2::OxygenRegime resolve_ecology_oxygen_regime(
+    std::string_view preset) noexcept {
+  using enum layer2::OxygenRegime;
+  if (preset == "anoxic" || preset == "o2_off") {
+    return Anoxic;
+  }
+  if (preset == "tissue_robin_antibiotic_dtn" ||
+      preset == "tissue_robin_antibiotic") {
+    return TissueRobinAntibiotic;
+  }
+  if (preset == "tissue_robin_inflamed" ||
+      preset == "tissue_robin_inflamed_dtn") {
+    return TissueRobinInflamed;
+  }
+  return TissueRobinHealthy;
+}
+
+constexpr std::array<layer2::GeometryStratum, kPatchStratumCount>
+    kCanonicalGeometryStrata{
+        layer2::GeometryStratum::Crypt,
+        layer2::GeometryStratum::ExposedProximal,
+        layer2::GeometryStratum::ExposedDistal,
+    };
+
 Real patch_table_interp(Real supply_mult,
                         const std::array<Real, 6>& ys) noexcept {
   const Real lx = std::log(std::max<Real>(supply_mult, 1.0e-9));
@@ -388,9 +412,212 @@ void StrainRegistry::restore(std::vector<StrainSpecV2> strains,
 
 // ── ColicinEcologyEngine ────────────────────────────────────────────────
 
+std::vector<uint8_t> build_prefix_balanced_strata(
+    Int n_patches, const std::array<Real, kPatchStratumCount>& fracs) {
+  const auto n = static_cast<size_t>(std::max<Int>(0, n_patches));
+  std::array<Real, kPatchStratumCount> w{
+      std::max<Real>(0.0, fracs[0]),
+      std::max<Real>(0.0, fracs[1]),
+      std::max<Real>(0.0, fracs[2]),
+  };
+  if (const Real w_sum = w[0] + w[1] + w[2]; w_sum > 0.0) {
+    for (size_t j = 0; j < kPatchStratumCount; ++j) {
+      w[j] /= w_sum;
+    }
+  } else {
+    w = {0.10, 0.45, 0.45};
+  }
+
+  std::vector<uint8_t> out(n, 0);
+  std::array<Int, kPatchStratumCount> counts{0, 0, 0};
+  for (size_t p = 0; p < n; ++p) {
+    const auto k = static_cast<Real>(p + 1);
+    size_t best_j = 0;
+    Real best_deficit = -std::numeric_limits<Real>::infinity();
+    for (size_t j = 0; j < kPatchStratumCount; ++j) {
+      if (w[j] <= 0.0) {
+        continue;
+      }
+      const Real deficit = k * w[j] - static_cast<Real>(counts[j]);
+      if (deficit > best_deficit + 1.0e-12) {
+        best_deficit = deficit;
+        best_j = j;
+      }
+    }
+    out[p] = static_cast<uint8_t>(best_j);
+    ++counts[best_j];
+  }
+  return out;
+}
+
+bool ColicinEcologyEngine::any_stratum_t_unit_from_measured_knot()
+    const noexcept {
+  if (!patch_table_v2_coupled_) {
+    return false;
+  }
+  for (Int r = 0; r < kRegionCount; ++r) {
+    for (size_t st = 0; st < kPatchStratumCount; ++st) {
+      if (stratum_cache_[static_cast<size_t>(r)][st]
+              .t_unit_from_measured_knot) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+namespace {
+
+[[nodiscard]] interfaces_v2::TUnitRecalibrationStatus
+resolve_effective_t_unit_status(
+    const Layer3Config& c,
+    interfaces_v2::TUnitRecalibrationStatus table_default) {
+  auto eff_status = table_default;
+  if (!c.t_unit_recalibration_status.empty()) {
+    const auto parsed = interfaces_v2::t_unit_recalibration_status_from_string(
+        c.t_unit_recalibration_status);
+    if (!parsed.has_value() ||
+        *parsed == interfaces_v2::TUnitRecalibrationStatus::Unset) {
+      throw ConfigError("invalid layer3.t_unit_recalibration_status: '" +
+                        c.t_unit_recalibration_status + "'");
+    }
+    eff_status = *parsed;
+  }
+  if (eff_status == interfaces_v2::TUnitRecalibrationStatus::Unset) {
+    eff_status =
+        interfaces_v2::TUnitRecalibrationStatus::PendingPostTrackDRecalibration;
+  }
+  return eff_status;
+}
+
+}  // namespace
+
+void ColicinEcologyEngine::init_patch_table_v2_coupling(
+    const SimulationConfig& cfg,
+    std::shared_ptr<const layer2::PatchTableV2> shared_table_v2) {
+  const Layer3Config& c = cfg.layer3;
+  patch_table_v2_coupled_ = c.use_patch_table_v2;
+  patch_table_v2_mc_seed_ = 0;
+  patch_table_v2_supply_mode_ = c.patch_table_v2_stratum_supply_mode;
+  patch_table_v2_t_unit_scale_ = c.patch_table_v2_t_unit_scale;
+  table_v2_.reset();
+  patch_stratum_.clear();
+  stratum_weights_ = {0.10, 0.45, 0.45};
+  stratum_cache_ = {};
+  region_lumen_t_unit_.fill(
+      std::isfinite(c.t_unit_patch_mol_m3) ? c.t_unit_patch_mol_m3 : 0.0);
+  region_inner_thickness_um_.fill(100.0);
+  region_outer_thickness_um_.fill(50.0);
+
+  if (!patch_table_v2_coupled_) {
+    return;
+  }
+
+  layer2::PatchTableV2 working;
+  if (shared_table_v2 != nullptr) {
+    working = *shared_table_v2;
+  } else if (!c.patch_table_v2_path.empty()) {
+    working = layer2::PatchTableV2::load_and_verify(
+        c.patch_table_v2_path, cfg.fixes.metabolism.yield_carbon,
+        cfg.fixes.metabolism.acid_inhibition_enabled,
+        layer2::PatchTableV2::kReferenceOxygenPresetHash, false,
+        cfg.layer2.allow_legacy_v1_schema);
+  } else if (c.allow_reference_patch_table_v2) {
+    working = layer2::PatchTableV2::make_reference_default_for_tests();
+  } else {
+    throw ConfigError(
+        "ColicinEcologyEngine requires layer3.patch_table_v2_path when "
+        "layer3.use_patch_table_v2 = true");
+  }
+
+  if (c.prophage_inducible_hazard_per_s > 0.0 &&
+      working.colicin_defaults().prophage_recalibration_status ==
+          interfaces_v2::ProphageRecalibrationStatus::Unset) {
+    throw ConfigError(
+        "PatchTableV2 colicin_defaults.prophage_recalibration_status must "
+        "not be Unset when layer3.prophage_inducible_hazard_per_s > 0");
+  }
+
+  if (std::isfinite(c.t_unit_patch_mol_m3) && c.t_unit_patch_mol_m3 > 0.0) {
+    const auto eff_status = resolve_effective_t_unit_status(
+        c, working.colicin_defaults().t_unit_recalibration_status);
+    working.override_t_unit_patch(c.t_unit_patch_mol_m3, eff_status);
+  }
+
+  patch_table_v2_mc_seed_ = c.patch_table_v2_mc_replicate_seed;
+  if (patch_table_v2_mc_seed_ != 0) {
+    working = working.sample_mc_replicate(patch_table_v2_mc_seed_);
+  }
+  table_v2_ = std::make_shared<const layer2::PatchTableV2>(std::move(working));
+
+  const std::array<Real, kPatchStratumCount> raw_w{
+      std::max<Real>(0.0, cfg.layer2.crypt.fraction),
+      std::max<Real>(0.0, cfg.layer2.exposed_proximal.fraction),
+      std::max<Real>(0.0, cfg.layer2.exposed_distal.fraction),
+  };
+  if (const Real w_sum = raw_w[0] + raw_w[1] + raw_w[2]; w_sum > 0.0) {
+    for (size_t j = 0; j < kPatchStratumCount; ++j) {
+      stratum_weights_[j] = raw_w[j] / w_sum;
+    }
+  }
+  patch_stratum_ = build_prefix_balanced_strata(n_patches_, stratum_weights_);
+}
+
+void ColicinEcologyEngine::populate_region_stratum_cache(
+    size_t idx, const Layer3RegionConfig& rc, const Layer3Config& c,
+    layer2::OxygenRegime o2_regime,
+    const std::array<Real, kPatchStratumCount>& stratum_supply_mult,
+    Real patch_area_mm2, bool explicit_zero_t_unit) {
+  Real w_k_sum = 0.0;
+  Real w_mu_sum = 0.0;
+  Real w_t_unit_sum = 0.0;
+  Real w_inner_um = 0.0;
+  Real w_outer_um = 0.0;
+  for (size_t st = 0; st < kPatchStratumCount; ++st) {
+    const layer2::GeometryStratum geom_st = kCanonicalGeometryStrata[st];
+    const Real s_eff =
+        std::max<Real>(1.0e-9, rc.patch_supply_scale * stratum_supply_mult[st]);
+    const layer2::PatchTableEntryV2 entry =
+        table_v2_->lookup(s_eff, o2_regime, geom_st);
+    const bool measured_t_unit =
+        table_v2_->has_measured_colicin_t_unit(geom_st, o2_regime);
+
+    PatchStratumParamsV2 sp;
+    sp.K_cells = std::max<Real>(
+        1.0, entry.k_micro_per_mm2_stat.mean * patch_area_mm2);
+    sp.mu_gross_per_s = std::max<Real>(0.0, entry.mu_gross_stat.mean);
+    sp.shed_passive_per_s =
+        std::max<Real>(0.0, entry.shed_rate_per_s_stat.mean);
+    sp.supply_mult_effective = s_eff;
+    if (!explicit_zero_t_unit) {
+      Real t_val = std::isfinite(entry.T_unit_patch_mol_m3)
+                       ? std::max<Real>(0.0, entry.T_unit_patch_mol_m3)
+                       : 0.0;
+      if (measured_t_unit) {
+        t_val *= c.patch_table_v2_t_unit_scale;
+      }
+      sp.t_unit_patch_mol_m3 = t_val;
+      sp.t_unit_from_measured_knot = measured_t_unit;
+    }
+    stratum_cache_[idx][st] = sp;
+    const Real w_st = stratum_weights_[st];
+    w_k_sum += w_st * sp.K_cells;
+    w_mu_sum += w_st * sp.mu_gross_per_s;
+    w_t_unit_sum += w_st * sp.t_unit_patch_mol_m3;
+    w_inner_um += w_st * entry.inner_thickness_um;
+    w_outer_um += w_st * entry.outer_thickness_um;
+  }
+  patch_K_[idx] = std::max<Real>(1.0, w_k_sum);
+  patch_mu_[idx] = std::max<Real>(0.0, w_mu_sum);
+  region_lumen_t_unit_[idx] = std::max<Real>(0.0, w_t_unit_sum);
+  region_inner_thickness_um_[idx] = w_inner_um;
+  region_outer_thickness_um_[idx] = w_outer_um;
+}
+
 void ColicinEcologyEngine::init(
     const SimulationConfig& cfg,
-    const std::vector<Layer3RegionConfig>& resolved_regions) {
+    const std::vector<Layer3RegionConfig>& resolved_regions,
+    std::shared_ptr<const layer2::PatchTableV2> shared_table_v2) {
   cfg_ = &cfg;
   regions_cfg_ = resolved_regions;
   base_seed_ = cfg.seed;
@@ -479,10 +706,30 @@ void ColicinEcologyEngine::init(
   const auto& barrier = interfaces_v2::kLockedC1MucusWeights;
   const Real patch_area_m2 =
       cfg.layer2.patch_lateral_m * cfg.layer2.patch_lateral_m;
+  const Real patch_area_mm2 = layer2::PatchTableV2::patch_area_mm2_from_meters(
+      cfg.layer2.patch_lateral_m, cfg.layer2.patch_lateral_m);
   const bool sparse_v2 =
       c.is_interfaces_v2_active() &&
       c.coupling_mode ==
           interfaces_v2::MicroColonyCouplingMode::SparseMicroColonyOccupancy;
+
+  // Branch C (v2.2.0): Resolve optional PatchTableV2 coupling and stratum
+  // apportionment schedule once at initialization.
+  init_patch_table_v2_coupling(cfg, std::move(shared_table_v2));
+
+  const layer2::OxygenRegime o2_regime =
+      resolve_ecology_oxygen_regime(cfg.layer2.live_oxygen_preset);
+  const std::array<Real, kPatchStratumCount> stratum_supply_mult =
+      (c.patch_table_v2_stratum_supply_mode ==
+       PatchTableV2StratumSupplyMode::UniformRegional)
+          ? std::array<Real, kPatchStratumCount>{1.0, 1.0, 1.0}
+          : std::array<Real, kPatchStratumCount>{
+                cfg.layer2.crypt.supply_mult,
+                cfg.layer2.exposed_proximal.supply_mult,
+                cfg.layer2.exposed_distal.supply_mult,
+            };
+  const bool explicit_zero_t_unit =
+      std::isfinite(c.t_unit_patch_mol_m3) && c.t_unit_patch_mol_m3 == 0.0;
 
   for (Int r = 0; r < kRegionCount; ++r) {
     const auto idx = static_cast<size_t>(r);
@@ -522,31 +769,44 @@ void ColicinEcologyEngine::init(
         0.25, (1.0 + 0.55 * (10.0 / std::max<Real>(rc.transit_h, 0.5) - 1.0)) *
                   pool_exit_atten);
 
-    patch_K_[idx] = patch_table_interp(rc.patch_supply_scale, kPatchLadderPeak);
-    patch_mu_[idx] =
-        patch_table_interp(rc.patch_supply_scale, kPatchLadderMuFrac) *
-        kPatchMuMaxPerS;
+    if (patch_table_v2_coupled_) {
+      populate_region_stratum_cache(idx, rc, c, o2_regime, stratum_supply_mult,
+                                    patch_area_mm2, explicit_zero_t_unit);
+    } else {
+      patch_K_[idx] = patch_table_interp(rc.patch_supply_scale, kPatchLadderPeak);
+      patch_mu_[idx] =
+          patch_table_interp(rc.patch_supply_scale, kPatchLadderMuFrac) *
+          kPatchMuMaxPerS;
+    }
     lumen_K_[idx] = vol_L_[idx] * resolve_region_lumen_ecoli_cap_per_L(c, rc) *
                     std::max<Real>(c.eco_lumen_bloom_density_scale, 1.0e-6) *
                     host_load_scale_;
 
+    const bool apply_mucosal_acid =
+        cfg.fixes.metabolism.acid_inhibition_enabled &&
+        (!patch_table_v2_coupled_ ||
+         !table_v2_->provenance().acid_inhibition_enabled);
     if (cfg.fixes.metabolism.acid_inhibition_enabled) {
       const Real block_l = metabolic_mode::acid_inhibition(
           rc.background_scfa_mol_m3, rc.ph, cfg.fixes.metabolism.acetate_pKa,
           cfg.fixes.metabolism.acid_inhibition_Ki,
           cfg.fixes.metabolism.acid_inhibition_max);
       acid_fac_[idx] = 1.0 - block_l;
-      const Real ph_muc =
-          (c.mucosal_ph_mode ==
-           interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered)
-              ? ((rc.mucosal_ph_buffered > 0.0) ? rc.mucosal_ph_buffered
-                                                : c.mucosal_ph_buffered)
-              : rc.ph;
-      const Real block_m = metabolic_mode::acid_inhibition(
-          rc.background_scfa_mol_m3, ph_muc, cfg.fixes.metabolism.acetate_pKa,
-          cfg.fixes.metabolism.acid_inhibition_Ki,
-          cfg.fixes.metabolism.acid_inhibition_max);
-      mucosal_acid_fac_[idx] = 1.0 - block_m;
+      if (apply_mucosal_acid) {
+        const Real ph_muc =
+            (c.mucosal_ph_mode ==
+             interfaces_v2::MucosalPhMode::JuxtamucosalHco3Buffered)
+                ? ((rc.mucosal_ph_buffered > 0.0) ? rc.mucosal_ph_buffered
+                                                  : c.mucosal_ph_buffered)
+                : rc.ph;
+        const Real block_m = metabolic_mode::acid_inhibition(
+            rc.background_scfa_mol_m3, ph_muc, cfg.fixes.metabolism.acetate_pKa,
+            cfg.fixes.metabolism.acid_inhibition_Ki,
+            cfg.fixes.metabolism.acid_inhibition_max);
+        mucosal_acid_fac_[idx] = 1.0 - block_m;
+      } else {
+        mucosal_acid_fac_[idx] = 1.0;
+      }
     } else {
       acid_fac_[idx] = 1.0;
       mucosal_acid_fac_[idx] = 1.0;
@@ -634,7 +894,11 @@ void ColicinEcologyEngine::init(
     for (Int k = 0; k < n_occ; ++k) {
       const size_t p = static_cast<size_t>(patch_indices[static_cast<size_t>(k)]);
       const size_t founder = draw_categorical(rng_r, founder_w);
-      patches_[idx][p * n_s + founder] = init_cells_per_patch;
+      const Real init_cells_p =
+          patch_table_v2_coupled_
+              ? std::round(0.65 * stratum_cache_[idx][patch_stratum_[p]].K_cells)
+              : init_cells_per_patch;
+      patches_[idx][p * n_s + founder] = init_cells_p;
     }
 
     lumen_toxin_[idx].fill(0.0);
@@ -1021,15 +1285,33 @@ ColicinEcologyEngine::compute_region_step(
   out.d_strain_sos.assign(n_s, 0.0);
   out.d_strain_prophage.assign(n_s, 0.0);
 
-  // Precompute strain-level patch growth rates.
+  // Precompute strain-level patch growth rates (scalar ladder or 3-stratum cache).
   std::vector<Real> mu_patch_s(n_s, 0.0);
-  for (size_t g = 0; g < n_s; ++g) {
-    const auto gid = static_cast<size_t>(guild_ids_[g]);
-    mu_patch_s[g] =
-        patch_mu_[idx] * mucosal_acid_fac_[idx] *
-        std::exp(registry_.at(g).regional_mu_bias[idx] +
-                 0.25 * env_shared_[idx] + 0.22 * env_guild_[idx][gid]) *
-        cost_mult_[g];
+  std::array<std::vector<Real>, kPatchStratumCount> mu_patch_st_s;
+  if (patch_table_v2_coupled_) {
+    for (size_t st = 0; st < kPatchStratumCount; ++st) {
+      mu_patch_st_s[st].assign(n_s, 0.0);
+    }
+    for (size_t g = 0; g < n_s; ++g) {
+      const auto gid = static_cast<size_t>(guild_ids_[g]);
+      const Real env_cost =
+          mucosal_acid_fac_[idx] *
+          std::exp(registry_.at(g).regional_mu_bias[idx] +
+                   0.25 * env_shared_[idx] + 0.22 * env_guild_[idx][gid]) *
+          cost_mult_[g];
+      for (size_t st = 0; st < kPatchStratumCount; ++st) {
+        mu_patch_st_s[st][g] = stratum_cache_[idx][st].mu_gross_per_s * env_cost;
+      }
+    }
+  } else {
+    for (size_t g = 0; g < n_s; ++g) {
+      const auto gid = static_cast<size_t>(guild_ids_[g]);
+      mu_patch_s[g] =
+          patch_mu_[idx] * mucosal_acid_fac_[idx] *
+          std::exp(registry_.at(g).regional_mu_bias[idx] +
+                   0.25 * env_shared_[idx] + 0.22 * env_guild_[idx][gid]) *
+          cost_mult_[g];
+    }
   }
 
   // (C1) Mucosal patches (active subset [0, active_p)): births -> decoupled
@@ -1038,13 +1320,19 @@ ColicinEcologyEngine::compute_region_step(
   std::vector<Real> p_cur(out.patches_flat.size(), 0.0);
   std::vector<Real> eff_mu_p(out.patches_flat.size(), 0.0);
   for (Int p = 0; p < active_p; ++p) {
-    const size_t base = static_cast<size_t>(p) * n_s;
+    const auto up = static_cast<size_t>(p);
+    const size_t base = up * n_s;
     Real p_tot = 0.0;
     for (size_t g = 0; g < n_s; ++g) p_tot += out.patches_flat[base + g];
-    const Real crowd = std::max<Real>(0.0, 1.0 - p_tot / patch_K_[idx]);
+    const size_t st = patch_table_v2_coupled_ ? patch_stratum_[up] : 0;
+    const Real K_p =
+        patch_table_v2_coupled_ ? stratum_cache_[idx][st].K_cells : patch_K_[idx];
+    const Real crowd = std::max<Real>(0.0, 1.0 - p_tot / K_p);
     for (size_t g = 0; g < n_s; ++g) {
       const Real cur = out.patches_flat[base + g];
-      const Real mu_pg = crowd * mu_patch_s[g];
+      const Real mu_base =
+          patch_table_v2_coupled_ ? mu_patch_st_s[st][g] : mu_patch_s[g];
+      const Real mu_pg = crowd * mu_base;
       eff_mu_p[base + g] = mu_pg;
       const Real mean_b =
           cur * std::max<Real>(std::expm1(mu_pg * dt), 0.0);
@@ -1125,9 +1413,17 @@ ColicinEcologyEngine::compute_region_step(
             prod_cells += p_cur[base + g];
           }
         }
-        const Real prod_occ = prod_cells / std::max<Real>(patch_K_[idx], 1.0);
+        const size_t st =
+            patch_table_v2_coupled_ ? patch_stratum_[static_cast<size_t>(p)] : 0;
+        const Real K_p = patch_table_v2_coupled_
+                             ? stratum_cache_[idx][st].K_cells
+                             : patch_K_[idx];
+        const Real t_unit_p = patch_table_v2_coupled_
+                                  ? stratum_cache_[idx][st].t_unit_patch_mol_m3
+                                  : c.t_unit_patch_mol_m3;
+        const Real prod_occ = prod_cells / std::max<Real>(K_p, 1.0);
         const Real t_loc = prev_lumen_toxin[idx][static_cast<size_t>(k)] +
-                           c.t_unit_patch_mol_m3 * prod_occ * clearance_atten;
+                           t_unit_p * prod_occ * clearance_atten;
         if (t_loc > 0.0) {
           const auto uk = static_cast<size_t>(k);
           for (size_t g = 0; g < n_s; ++g) {
@@ -1154,12 +1450,25 @@ ColicinEcologyEngine::compute_region_step(
   }
 
   // C1.3: Mucosal shedding to lumen (with optional CoordinatedMucosalFlush shear).
-  const Real k_shed = (c.eco_patch_shed_base_per_h / 3600.0) *
-                      shed_mult_r_[idx] * hapc_boost * purge_shear_mult;
-  const Real p_shed = 1.0 - std::exp(-k_shed * dt);
+  // Branch C additive shedding law: preserve Layer-3 mucosal turnover shedding
+  // and add Layer-1 single-cell passive shedding (0.0 in locked v2 table).
+  const Real k_shed_turnover = (c.eco_patch_shed_base_per_h / 3600.0) *
+                               shed_mult_r_[idx] * hapc_boost * purge_shear_mult;
+  const Real p_shed_legacy = 1.0 - std::exp(-k_shed_turnover * dt);
+  std::array<Real, kPatchStratumCount> p_shed_st{};
+  if (patch_table_v2_coupled_) {
+    for (size_t st = 0; st < kPatchStratumCount; ++st) {
+      const Real k_shed_st =
+          k_shed_turnover + stratum_cache_[idx][st].shed_passive_per_s;
+      p_shed_st[st] = 1.0 - std::exp(-k_shed_st * dt);
+    }
+  }
   std::vector<Real> shed_s(n_s, 0.0);
   for (Int p = 0; p < active_p; ++p) {
-    const size_t base = static_cast<size_t>(p) * n_s;
+    const auto up = static_cast<size_t>(p);
+    const size_t base = up * n_s;
+    const Real p_shed =
+        patch_table_v2_coupled_ ? p_shed_st[patch_stratum_[up]] : p_shed_legacy;
     for (size_t g = 0; g < n_s; ++g) {
       if (p_cur[base + g] <= 0.5) continue;
       const Real d =
@@ -1299,9 +1608,12 @@ ColicinEcologyEngine::compute_region_step(
       if (has_prod || new_tox > 0.0) {
         const Real prod_f =
             has_prod ? (prod_cells_l / std::max<Real>(l_tot, 1.0)) : 0.0;
+        const Real t_unit_lum = patch_table_v2_coupled_
+                                    ? region_lumen_t_unit_[idx]
+                                    : c.t_unit_patch_mol_m3;
         const Real t_eff =
             new_tox +
-            0.55 * c.t_unit_patch_mol_m3 * prod_f * dens_fac * lum_wash_atten;
+            0.55 * t_unit_lum * prod_f * dens_fac * lum_wash_atten;
         for (size_t g = 0; g < n_s; ++g) {
           const Real occ = t_eff / (app_kd_[idx][uk][g] + t_eff);
           tot_khaz_l[g] += kill_rates_[uk] * occ * imm_mask_[uk][g] * dt;
@@ -1365,14 +1677,18 @@ ColicinEcologyEngine::compute_region_step(
   std::vector<Real> recept(static_cast<size_t>(active_p), 0.0);
   Real tot_recept = 0.0;
   for (Int p = 0; p < active_p; ++p) {
-    const size_t base = static_cast<size_t>(p) * n_s;
+    const auto up = static_cast<size_t>(p);
+    const size_t base = up * n_s;
     Real p_tot = 0.0;
     for (size_t g = 0; g < n_s; ++g) p_tot += p_cur[base + g];
-    if (p_tot < patch_K_[idx]) {
-      const Real occ = std::clamp(p_tot / patch_K_[idx], 0.0, 1.0);
+    const Real K_p = patch_table_v2_coupled_
+                         ? stratum_cache_[idx][patch_stratum_[up]].K_cells
+                         : patch_K_[idx];
+    if (p_tot < K_p) {
+      const Real occ = std::clamp(p_tot / K_p, 0.0, 1.0);
       const Real r_val =
           std::max<Real>(0.0, 1.0 - c.eco_patch_priority_strength * occ);
-      recept[static_cast<size_t>(p)] = r_val;
+      recept[up] = r_val;
       tot_recept += r_val;
     }
   }
@@ -1739,6 +2055,21 @@ uint64_t ColicinEcologyEngine::fingerprint() const noexcept {
     h = hash_real(h, ledger_.coprophagy_ingested_cells);
     h = hash_real(h, ledger_.coprophagy_exported_cells);
   }
+  if (patch_table_v2_coupled_) {
+    h = splitmix64_step(h ^ 0x50545632434F5550ULL);
+    h = splitmix64_step(h ^ patch_table_v2_mc_seed_);
+    for (Int r = 0; r < kRegionCount; ++r) {
+      const auto idx = static_cast<size_t>(r);
+      for (size_t st = 0; st < kPatchStratumCount; ++st) {
+        const auto& sp = stratum_cache_[idx][st];
+        h = hash_real(h, sp.K_cells);
+        h = hash_real(h, sp.mu_gross_per_s);
+        h = hash_real(h, sp.shed_passive_per_s);
+        h = hash_real(h, sp.t_unit_patch_mol_m3);
+        h = hash_real(h, sp.supply_mult_effective);
+      }
+    }
+  }
   return h;
 }
 
@@ -1995,6 +2326,60 @@ void read_registry_table(hid_t fid, const std::string& grp, Int next_strain_id,
 
 }  // namespace
 
+namespace {
+
+std::pair<std::vector<double>, std::vector<int64_t>> flatten_stratum_cache(
+    const std::array<std::array<PatchStratumParamsV2, kPatchStratumCount>,
+                     kRegionCount>& cache) {
+  std::vector<double> flat;
+  flat.reserve(kRegionCount * kPatchStratumCount * 5);
+  std::vector<int64_t> measured;
+  measured.reserve(kRegionCount * kPatchStratumCount);
+  for (size_t idx = 0; idx < kRegionCount; ++idx) {
+    for (size_t st = 0; st < kPatchStratumCount; ++st) {
+      const auto& sp = cache[idx][st];
+      flat.push_back(sp.K_cells);
+      flat.push_back(sp.mu_gross_per_s);
+      flat.push_back(sp.shed_passive_per_s);
+      flat.push_back(sp.t_unit_patch_mol_m3);
+      flat.push_back(sp.supply_mult_effective);
+      measured.push_back(sp.t_unit_from_measured_knot ? 1 : 0);
+    }
+  }
+  return {std::move(flat), std::move(measured)};
+}
+
+void verify_stratum_cache_close(const std::vector<double>& actual,
+                                const std::vector<double>& expected) {
+  if (actual.size() != expected.size()) {
+    throw HDF5Error("ecology checkpoint stratum_cache_flat size mismatch");
+  }
+  for (size_t i = 0; i < expected.size(); ++i) {
+    const Real tol = 1.0e-12 * std::max<Real>(1.0, std::abs(expected[i]));
+    if (std::abs(actual[i] - expected[i]) > tol) {
+      throw HDF5Error(
+          "ecology checkpoint stratum_cache_flat mismatch against active "
+          "PatchTableV2 configuration");
+    }
+  }
+}
+
+void verify_stratum_ids_equal(const std::vector<int64_t>& actual,
+                              const std::vector<uint8_t>& expected) {
+  if (actual.size() != expected.size()) {
+    throw HDF5Error("ecology checkpoint patch_stratum_ids size mismatch");
+  }
+  for (size_t i = 0; i < actual.size(); ++i) {
+    if (actual[i] != static_cast<int64_t>(expected[i])) {
+      throw HDF5Error(
+          "ecology checkpoint patch_stratum_ids mismatch against "
+          "deterministic prefix-balanced schedule");
+    }
+  }
+}
+
+}  // namespace
+
 void ColicinEcologyEngine::write_state(hid_t fid,
                                        const std::string& prefix) const {
   h5::make_group(fid, prefix);
@@ -2116,6 +2501,30 @@ void ColicinEcologyEngine::write_state(hid_t fid,
                            strain_sos_deaths_[idx]);
     write_strain_death_map(fid, prefix + "/strain_prophage_deaths_r" + rs,
                            strain_prophage_deaths_[idx]);
+  }
+
+  h5::write_scalar_i64(fid, p("patch_table_v2_coupled").c_str(),
+                       patch_table_v2_coupled_ ? 1 : 0);
+  h5::write_scalar_i64(fid, p("patch_table_v2_mc_seed").c_str(),
+                       static_cast<int64_t>(patch_table_v2_mc_seed_));
+  h5::write_scalar_i64(fid, p("patch_table_v2_stratum_supply_mode").c_str(),
+                       static_cast<int64_t>(patch_table_v2_supply_mode_));
+  h5::write_scalar_f64(fid, p("patch_table_v2_t_unit_scale").c_str(),
+                       patch_table_v2_t_unit_scale_);
+  if (patch_table_v2_coupled_) {
+    const auto [cache_flat, measured_flags] =
+        flatten_stratum_cache(stratum_cache_);
+    h5::write_vec(fid, p("stratum_cache_flat").c_str(), H5T_NATIVE_DOUBLE,
+                  cache_flat);
+    h5::write_vec(fid, p("stratum_cache_measured_t_unit").c_str(),
+                  H5T_NATIVE_INT64, measured_flags);
+    std::vector<int64_t> stratum_ids;
+    stratum_ids.reserve(patch_stratum_.size());
+    for (const uint8_t s : patch_stratum_) {
+      stratum_ids.push_back(static_cast<int64_t>(s));
+    }
+    h5::write_vec(fid, p("patch_stratum_ids").c_str(), H5T_NATIVE_INT64,
+                  stratum_ids);
   }
 }
 
@@ -2269,8 +2678,77 @@ void ColicinEcologyEngine::read_state(hid_t fid, const std::string& prefix) {
     strain_prophage_deaths_[idx] =
         read_strain_death_map(fid, prefix + "/strain_prophage_deaths_r" + rs);
   }
+  verify_patch_table_v2_checkpoint(fid, prefix);
   last_step_stool_by_strain_.clear();
   rebuild_traits();
+}
+
+void ColicinEcologyEngine::verify_patch_table_v2_checkpoint(
+    hid_t fid, const std::string& prefix) const {
+  auto p = [&](const char* leaf) { return prefix + "/" + leaf; };
+  if (const bool ckpt_pt_v2_coupled =
+          h5::read_scalar_i64_opt(fid, p("patch_table_v2_coupled"), 0) != 0;
+      ckpt_pt_v2_coupled != patch_table_v2_coupled_) {
+    throw HDF5Error(
+        "ecology checkpoint patch_table_v2_coupled mismatch: checkpoint "
+        "coupling mode (" +
+        std::string(ckpt_pt_v2_coupled ? "true" : "false") +
+        ") disagrees with active config layer3.use_patch_table_v2 (" +
+        std::string(patch_table_v2_coupled_ ? "true" : "false") + ")");
+  }
+  if (!patch_table_v2_coupled_) {
+    return;
+  }
+
+  if (const auto ckpt_mc_seed = static_cast<uint64_t>(
+          h5::read_scalar_i64_opt(fid, p("patch_table_v2_mc_seed"), 0));
+      ckpt_mc_seed != patch_table_v2_mc_seed_) {
+    throw HDF5Error(
+        "ecology checkpoint patch_table_v2_mc_seed mismatch against active "
+        "config layer3.patch_table_v2_mc_replicate_seed");
+  }
+
+  if (const std::string mode_path = p("patch_table_v2_stratum_supply_mode");
+      H5Lexists(fid, mode_path.c_str(), H5P_DEFAULT) > 0 &&
+      h5::read_scalar_i64(fid, mode_path.c_str()) !=
+          static_cast<int64_t>(patch_table_v2_supply_mode_)) {
+    throw HDF5Error(
+        "ecology checkpoint patch_table_v2_stratum_supply_mode mismatch "
+        "against active config");
+  }
+
+  if (const std::string scale_path = p("patch_table_v2_t_unit_scale");
+      H5Lexists(fid, scale_path.c_str(), H5P_DEFAULT) > 0) {
+    const Real ckpt_scale = h5::read_scalar_f64(fid, scale_path.c_str());
+    const Real tol =
+        1.0e-12 * std::max<Real>(1.0, std::abs(patch_table_v2_t_unit_scale_));
+    if (std::abs(ckpt_scale - patch_table_v2_t_unit_scale_) > tol) {
+      throw HDF5Error(
+          "ecology checkpoint patch_table_v2_t_unit_scale mismatch against "
+          "active config");
+    }
+  }
+
+  verify_stratum_ids_equal(
+      h5::read_vec<int64_t>(fid, p("patch_stratum_ids").c_str(),
+                            H5T_NATIVE_INT64),
+      patch_stratum_);
+
+  const auto [expected_flat, expected_measured] =
+      flatten_stratum_cache(stratum_cache_);
+  verify_stratum_cache_close(
+      h5::read_vec<double>(fid, p("stratum_cache_flat").c_str(),
+                           H5T_NATIVE_DOUBLE),
+      expected_flat);
+
+  if (const std::string meas_path = p("stratum_cache_measured_t_unit");
+      H5Lexists(fid, meas_path.c_str(), H5P_DEFAULT) > 0 &&
+      h5::read_vec<int64_t>(fid, meas_path.c_str(), H5T_NATIVE_INT64) !=
+          expected_measured) {
+    throw HDF5Error(
+        "ecology checkpoint stratum_cache_measured_t_unit mismatch against "
+        "active PatchTableV2 configuration");
+  }
 }
 #endif  // GUTIBM_HDF5
 

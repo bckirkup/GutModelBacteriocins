@@ -315,7 +315,10 @@ def test_locked_f4b_and_f4a_handoffs_populate_exact_f3d_hazards_and_pass_prelaun
     assert resolved["D4_f4b_ci95_low"]["hazard_per_s"] == pytest.approx(1.72319e-7, rel=1.0e-4)
     assert resolved["D4_f4b_ci95_high"]["hazard_per_s"] == pytest.approx(1.93950e-7, rel=1.0e-4)
 
-    mock_ecr = _MockEcrClient(tags=["campaign-wave-f3d-deadbeef-20270101"], mutability="IMMUTABLE")
+    mock_ecr = _MockEcrClient(
+        tags=["release-v2.2.0-9131015a", "campaign-wave-f3d-deadbeef-20270101"],
+        mutability="IMMUTABLE",
+    )
     out_dir = tmp_path / "manifests_cal"
     index = write_wave_f3_manifests(
         out_dir,

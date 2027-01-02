@@ -201,6 +201,101 @@ void test_track_c_spatial_only_mechanics_fail_closed() {
   }
 }
 
+
+void test_branch_c_patch_table_v2_whitelist_and_dead_knob_fail_closed() {
+  // 1. Coupled Branch C (ecology_v2_enabled + use_patch_table_v2) whitelists
+  //    all 3 Branch C keys and initializes cleanly.
+  {
+    SimulationConfig ok = make_track_c_cfg();
+    ok.layer3.use_patch_table_v2 = true;
+    ok.layer3.allow_reference_patch_table_v2 = true;
+    ok.layer3.patch_table_v2_stratum_supply_mode =
+        PatchTableV2StratumSupplyMode::UniformRegional;
+    ok.layer3.has_patch_table_v2_stratum_supply_mode = true;
+    ok.layer3.patch_table_v2_mc_replicate_seed = 4242;
+    ok.layer3.has_patch_table_v2_mc_replicate_seed = true;
+    ok.layer3.patch_table_v2_t_unit_scale = 1.15;
+    ok.layer3.has_patch_table_v2_t_unit_scale = true;
+    const auto dead = unexecuted_mechanism_params(
+        ok, CapabilityContext::TrackCEcologyLayer3);
+    check(dead.empty(),
+          "Branch C coupled mode whitelists all layer3.patch_table_v2_* keys");
+    bool init_ok = true;
+    try {
+      ColonicChain ch;
+      ch.init(ok);
+    } catch (const ConfigError&) {
+      init_ok = false;
+    }
+    check(init_ok, "Branch C coupled config initializes ColonicChain cleanly");
+  }
+
+  // 2. Inactive mode (use_patch_table_v2 = false) flags Branch C keys as dead.
+  {
+    SimulationConfig bad = make_track_c_cfg();
+    bad.layer3.use_patch_table_v2 = false;
+    bad.layer3.has_patch_table_v2_stratum_supply_mode = true;
+    bad.layer3.patch_table_v2_mc_replicate_seed = 99;
+    bad.layer3.has_patch_table_v2_mc_replicate_seed = true;
+    bad.layer3.patch_table_v2_t_unit_scale = 1.5;
+    bad.layer3.has_patch_table_v2_t_unit_scale = true;
+    const auto dead = unexecuted_mechanism_params(
+        bad, CapabilityContext::TrackCEcologyLayer3);
+    check(contains(dead, "layer3.patch_table_v2_stratum_supply_mode") &&
+              contains(dead, "layer3.patch_table_v2_mc_replicate_seed") &&
+              contains(dead, "layer3.patch_table_v2_t_unit_scale"),
+          "Uncoupled Track C rejects all 3 layer3.patch_table_v2_* keys");
+    bool threw = false;
+    try {
+      ColonicChain ch;
+      ch.init(bad);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    check(threw,
+          "ColonicChain::init fails closed on Branch C keys when use_patch_table_v2=false");
+  }
+
+  // 3. Conflicting manual k_micro_per_mm2 override fails closed in coupled mode.
+  for (int which = 0; which < 2; ++which) {
+    SimulationConfig bad = make_track_c_cfg();
+    bad.layer3.use_patch_table_v2 = true;
+    bad.layer3.allow_reference_patch_table_v2 = true;
+    if (which == 0) {
+      bad.layer3.has_k_micro_per_mm2 = true;
+    } else {
+      bad.layer3.cecum.has_k_micro_per_mm2 = true;
+      bad.layer3.cecum.k_micro_per_mm2 = {1.0e4, 1.0e4, 1.0e4};
+    }
+    const auto dead = unexecuted_mechanism_params(
+        bad, CapabilityContext::TrackCEcologyLayer3);
+    check(contains(dead, which == 0 ? "layer3.k_micro_per_mm2"
+                                    : "layer3.cecum.k_micro_per_mm2"),
+          "Branch C coupled mode flags conflicting k_micro_per_mm2 override");
+    bool threw = false;
+    try {
+      ColonicChain ch;
+      ch.init(bad);
+    } catch (const ConfigError&) {
+      threw = true;
+    }
+    check(threw,
+          "ColonicChain::init fails closed on conflicting k_micro_per_mm2 in Branch C");
+  }
+
+  // 4. Spatial-only Layer-1 knobs remain fail-closed in Branch C coupled mode.
+  {
+    SimulationConfig bad = make_track_c_cfg();
+    bad.layer3.use_patch_table_v2 = true;
+    bad.layer3.allow_reference_patch_table_v2 = true;
+    bad.enabled_fixes.emplace_back("fix_mechanics");
+    const auto dead = unexecuted_mechanism_params(
+        bad, CapabilityContext::TrackCEcologyLayer3);
+    check(contains(dead, "enabled_fixes"),
+          "Branch C coupled mode still rejects spatial-only enabled_fixes");
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -209,6 +304,7 @@ int main() {
   test_track_c_whitelisted_keys_pass();
   test_track_c_prophage_conditional_whitelist();
   test_track_c_spatial_only_mechanics_fail_closed();
+  test_branch_c_patch_table_v2_whitelist_and_dead_knob_fail_closed();
   {
     SimulationConfig pt_only = InputParser::default_config();
     pt_only.layer3.enabled = true;

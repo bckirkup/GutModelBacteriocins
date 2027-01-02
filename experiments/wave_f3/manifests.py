@@ -38,6 +38,7 @@ from wave_f3 import (
 from wave_f3.configs import (
     BENCHMARK_PARTITION_SPECS,
     DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
+    DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
     F4A_MURINE_H_1PM_UNSHIELDED_PER_S,
     F4A_MURINE_H_1UM_SHIELDED_PER_S,
     LOCKED_F4A_EVALUATION_PATH,
@@ -64,6 +65,10 @@ ESTIMATED_HOURS_PER_180D_ARM = 0.14  # conservative Layer-3 Track C CPU-Spot upp
 VALID_T_UNIT_CALIBRATED_STATUSES: frozenset[str] = frozenset({"CALIBRATED_POST_WAVE_F1"})
 VALID_PROPHAGE_CALIBRATED_STATUSES: frozenset[str] = frozenset({"CALIBRATED_POST_WAVE_F4"})
 PROPHAGE_HAZARD_HANDOFF_SCHEMA = "wave_f4b_prophage_hazard_handoff.v1"
+BRANCH_C_MIN_RELEASE_VERSION: tuple[int, int, int] = (2, 2, 0)
+_RELEASE_SEMVER_TAG_RE = re.compile(
+    r"^release-v(?P<major>[0-9]+)\.(?P<minor>[0-9]+)\.(?P<patch>[0-9]+)-[0-9a-f]{8}$"
+)
 
 _Q_T_HEAD, _Q_T_TAIL = "3", "139272"
 _Q_P_HEAD, _Q_P_TAIL = "1", "9"
@@ -625,11 +630,25 @@ def _estimate_cpu_hours(arms: list[WaveF3ArmSpec], bio_dt_s: float) -> float:
     return round(total_180d_equiv * ESTIMATED_HOURS_PER_180D_ARM * dt_factor, 3)
 
 
+def _extract_branch_c_release_tags(tags: list[str]) -> list[str]:
+    """Return archival ``release-vX.Y.Z-<sha>`` tags supporting Branch C (>= v2.2.0)."""
+    compatible: list[str] = []
+    for tag in tags:
+        m = _RELEASE_SEMVER_TAG_RE.fullmatch(tag)
+        if m is None:
+            continue
+        ver = (int(m.group("major")), int(m.group("minor")), int(m.group("patch")))
+        if ver >= BRANCH_C_MIN_RELEASE_VERSION:
+            compatible.append(tag)
+    return compatible
+
+
 def verify_manifest_ecr_image(
     image: str | None,
     *,
     ecr: Any | None = None,
     skip_aws: bool = False,
+    require_branch_c: bool = False,
 ) -> dict[str, Any]:
     """Validate ECR image references fail-closed via ``gut_ibm_tools.ecr_guard``."""
     if skip_aws and image is None:
@@ -638,19 +657,33 @@ def verify_manifest_ecr_image(
             "mode": "skipped_aws_no_image",
             "image": None,
             "archival_tags": [],
+            "branch_c_compatible": False,
+            "branch_c_release_tags": [],
         }
     if not image:
         raise ValueError("Non-dry-run Wave F3 manifest requires a canonical ECR image@sha256 URI")
 
     if ecr is not None:
         info = verify_archival_ecr_image(ecr, image)
+        archival_tags = list(info["archival_tags"])
+        branch_c_tags = _extract_branch_c_release_tags(archival_tags)
+        branch_c_ok = bool(branch_c_tags)
+        if require_branch_c and not branch_c_ok:
+            min_ver = ".".join(str(x) for x in BRANCH_C_MIN_RELEASE_VERSION)
+            raise ValueError(
+                f"ECR image {info['image']} is archival (tags={archival_tags!r}) but lacks a "
+                f"Branch C release tag (>= release-v{min_ver}-<sha>) required to parse "
+                "layer3.patch_table_v2_* keys"
+            )
         return {
             "verified": True,
             "mode": "live_ecr_verified",
             "image": info["image"],
             "repository": info["repository"],
             "digest": info["digest"],
-            "archival_tags": list(info["archival_tags"]),
+            "archival_tags": archival_tags,
+            "branch_c_compatible": branch_c_ok,
+            "branch_c_release_tags": branch_c_tags,
         }
 
     if not skip_aws:
@@ -666,6 +699,8 @@ def verify_manifest_ecr_image(
         "repository": repository,
         "digest": digest,
         "archival_tags": [],
+        "branch_c_compatible": False,
+        "branch_c_release_tags": [],
     }
 
 
@@ -758,6 +793,7 @@ def build_sub_wave_manifest(
     n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
     upstream_git_sha: str | None = None,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> tuple[dict[str, Any], list[WaveF3ArmSpec]]:
     """Build and fail-closed validate one bounded Wave F3 sub-wave manifest."""
     dt_s = validate_bio_dt(bio_dt_s)
@@ -768,6 +804,7 @@ def build_sub_wave_manifest(
         n_lhs_draws=n_lhs_draws,
         n_cohousing_draws=n_cohousing_draws,
         lhs_seed=lhs_seed,
+        patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
     )
     if len(arms) > MAX_ARMS_PER_SUB_WAVE:
         raise ValueError(
@@ -847,6 +884,7 @@ def build_sub_wave_manifest(
         and provenance.t_unit_recalibration_status in VALID_T_UNIT_CALIBRATED_STATUSES
         and provenance.prophage_recalibration_status in VALID_PROPHAGE_CALIBRATED_STATUSES
         and ecr_record["verified"]
+        and ecr_record["branch_c_compatible"]
     )
     launch_blockers: list[str] = []
     if provenance.dry_run_fixture:
@@ -865,6 +903,12 @@ def build_sub_wave_manifest(
         )
     if not ecr_record["verified"]:
         launch_blockers.append(f"ECR archival image not live-verified (mode={ecr_record['mode']})")
+    elif not ecr_record["branch_c_compatible"]:
+        min_ver = ".".join(str(x) for x in BRANCH_C_MIN_RELEASE_VERSION)
+        launch_blockers.append(
+            f"ECR archival image lacks Branch C release tag (>= release-v{min_ver}-<sha>); "
+            f"found archival_tags={ecr_record['archival_tags']!r}"
+        )
 
     manifest: dict[str, Any] = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
@@ -876,6 +920,7 @@ def build_sub_wave_manifest(
         "partition_arm_counts": partition_counts,
         "train_benchmarks_excluded_from_heldout": list(TRAIN_CALIBRATION_BENCHMARKS),
         "per_benchmark_cost_override_prohibited": True,
+        "patch_table_v2_stratum_supply_mode": patch_table_v2_stratum_supply_mode,
         "bio_dt_s": dt_s,
         "ready_for_launch": ready_for_launch,
         "launch_blockers": launch_blockers,
@@ -914,6 +959,7 @@ def write_wave_f3_manifests(
     n_cohousing_draws: int = DEFAULT_COHOUSING_SENSITIVITY_DRAWS,
     lhs_seed: int = 20280301,
     upstream_git_sha: str | None = None,
+    patch_table_v2_stratum_supply_mode: str = DEFAULT_PATCH_TABLE_V2_STRATUM_SUPPLY_MODE,
 ) -> dict[str, Any]:
     """Write per-arm Layer-3 JSON configs and bounded Wave F3 sub-wave manifests."""
     base = Path(output_dir)
@@ -935,6 +981,7 @@ def write_wave_f3_manifests(
             n_cohousing_draws=n_cohousing_draws,
             lhs_seed=lhs_seed,
             upstream_git_sha=upstream_git_sha,
+            patch_table_v2_stratum_supply_mode=patch_table_v2_stratum_supply_mode,
         )
         for arm, entry in zip(arms, manifest["arms"], strict=True):
             cfg_text = dumps_strict_json(arm.config)

@@ -328,6 +328,8 @@ class ColonicChain {
   void step_luminal_phase(Real dt);
   void refresh_mucosal_ledger();
   void sync_from_ecology_v2();
+  [[nodiscard]] std::shared_ptr<const layer2::PatchTableV2>
+  load_shared_patch_table_v2(const SimulationConfig& cfg) const;
   [[nodiscard]] HapcEvent draw_hapc(Real dt, Int step_index) const;
   [[nodiscard]] Real hapc_rate_per_s(Real time_s) const;
   void write_provenance(const std::string& path) const;

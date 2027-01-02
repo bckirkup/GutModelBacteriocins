@@ -1348,6 +1348,14 @@ std::vector<Probe> build_probes() {
                 },
                 "auto_slab"));
 
+  // ── Branch C (v2.2.0) exact 64-bit JSON seed key ─────────────────────────
+  v.push_back(I("layer3.patch_table_v2_mc_replicate_seed",
+                [](const SimulationConfig& c) {
+                  return static_cast<long long>(
+                      c.layer3.patch_table_v2_mc_replicate_seed);
+                },
+                777123LL));
+
   return v;
 }
 

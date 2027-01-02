@@ -134,9 +134,9 @@ class JsonCursor {
     append_utf8(out, first);
   }
 
-  Real parse_number() {
+  std::string parse_raw_number_token() {
     skip_ws();
-    size_t start = pos_;
+    const size_t start = pos_;
     if (pos_ < text_.size() && (text_[pos_] == '-' || text_[pos_] == '+')) ++pos_;
     while (pos_ < text_.size() &&
            (std::isdigit(static_cast<unsigned char>(text_[pos_])) || text_[pos_] == '.' ||
@@ -145,11 +145,15 @@ class JsonCursor {
       ++pos_;
     }
     if (start == pos_) throw ConfigError("expected JSON number");
+    return text_.substr(start, pos_ - start);
+  }
+
+  Real parse_number() {
+    const std::string token = parse_raw_number_token();
     try {
       size_t consumed = 0;
-      const Real value = std::stod(
-          text_.substr(start, pos_ - start), &consumed);
-      if (consumed != pos_ - start) {
+      const Real value = std::stod(token, &consumed);
+      if (consumed != token.size()) {
         throw ConfigError("invalid JSON number");
       }
       return value;
@@ -978,11 +982,16 @@ void apply_json_scalar(SimulationConfig& cfg, const std::string& key, JsonCursor
   } else if (c == 't' || c == 'f') {
     handled = InputParser::apply_flat_key(cfg, key, cursor.parse_bool() ? "true" : "false");
   } else if (std::isdigit(static_cast<unsigned char>(c)) || c == '-' || c == '+') {
-    const Real value = cursor.parse_number();
-    std::ostringstream oss;
-    oss << std::setprecision(17);
-    oss << value;
-    handled = InputParser::apply_flat_key(cfg, key, oss.str());
+    if (key == "layer3.patch_table_v2_mc_replicate_seed") {
+      handled = InputParser::apply_flat_key(
+          cfg, key, cursor.parse_raw_number_token());
+    } else {
+      const Real value = cursor.parse_number();
+      std::ostringstream oss;
+      oss << std::setprecision(17);
+      oss << value;
+      handled = InputParser::apply_flat_key(cfg, key, oss.str());
+    }
   } else {
     cursor.skip_value();
     if (key == "disabled_fixes" || key == "disabled_mechanisms") {
