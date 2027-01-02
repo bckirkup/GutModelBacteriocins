@@ -14,6 +14,7 @@
   "excluded_positive_controls": [
     "WS2A-ColB-FepA"
   ],
+  "execution_git_sha": "fceb08b1b818569da6914d32d70d4367e1845837",
   "execution_independence": {
     "expected_record_count": 388,
     "failures": [],
@@ -1547,4 +1548,3 @@
     }
   }
 }
-

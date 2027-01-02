@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Collate collected v2.2.0 Wave F3/F3d artifacts into evaluator input JSON.
 
 Extraction contract (explicit, deterministic):
@@ -29,8 +28,9 @@ import json
 import math
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import h5py
 import numpy as np
@@ -278,7 +278,7 @@ def strain_total_matrix(arm: Arm) -> np.ndarray:
 def registry_arrays(arm: Arm) -> dict[str, np.ndarray]:
     with h5py.File(arm.checkpoint_path, "r") as handle:
         grp = handle["ecology/strain_registry_table"]
-        return {key: np.asarray(grp[key]) for key in grp.keys()}
+        return {key: np.asarray(grp[key]) for key in grp}
 
 
 def nonresident_abundance_fraction(arm: Arm) -> float:
@@ -323,7 +323,7 @@ def regional_structure_maxdiff(arm: Arm) -> float:
 def stool_csr_series(arm: Arm) -> tuple[list[float], list[float], list[float], list[float]]:
     rows_by_step = group_by_step(arm.timeseries())
     time_days, cvals, svals, rvals = [], [], [], []
-    for step, rows in rows_by_step.items():
+    for rows in rows_by_step.values():
         descending = next((r for r in rows if r["region"] == "descending"), rows[-1])
         time_days.append(float(descending["time_s"]) / 86400.0)
         cvals.append(float(descending["stool_window_c_cells"]))

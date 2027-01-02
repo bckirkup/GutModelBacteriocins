@@ -1,9 +1,0 @@
-{
-  "dry_run": true,
-  "launch_id": "release-v2.2.0-fceb08b1-canary",
-  "sub_waves": {
-    "F3a_primary_heldout": null
-  },
-  "total_arms": 20,
-  "wave": "f3"
-}

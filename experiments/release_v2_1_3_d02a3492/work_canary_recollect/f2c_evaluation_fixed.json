@@ -44,6 +44,7 @@
     },
     "wilcoxon_p_two_sided": 1.9073486328125e-06
   },
+  "execution_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa",
   "execution_independence": {
     "expected_record_count": null,
     "failures": [],
