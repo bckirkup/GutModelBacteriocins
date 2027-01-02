@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reduce the 90 verified v2.1.3 F2a colicin-robustness seed records.
 
 This is a descriptive robustness reduction, not a hidden gate amendment: it preserves
@@ -12,9 +11,20 @@ import argparse
 import json
 import math
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import (
+    validate_input_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 INJECTED_T_UNIT_REF_MOL_M3 = 1.4370106621732902e-08
 MIN_SEEDS_PER_KNOT = 10
@@ -54,11 +64,12 @@ def main() -> int:
     args = parser.parse_args()
 
     records = []
-    for path in sorted(Path(args.records_dir).glob("*.json")):
-        records.append(json.loads(path.read_text(encoding="utf-8")))
+    records_dir = validate_input_directory(args.records_dir)
+    for path in sorted(records_dir.glob("*.json")):
+        records.append(json.loads(validate_input_path(path).read_text(encoding="utf-8")))
     if len(records) != 90:
         raise ValueError(f"expected 90 extraction records, got {len(records)}")
-    ledger = json.loads(Path(args.extraction_ledger).read_text(encoding="utf-8"))
+    ledger = json.loads(validate_input_path(args.extraction_ledger).read_text(encoding="utf-8"))
 
     groups: dict[tuple[str, str, float], list[dict[str, Any]]] = defaultdict(list)
     for rec in records:
@@ -106,12 +117,12 @@ def main() -> int:
     healthy_low = [
         float(k["implied_t_unit_mol_m3"]["mean"])
         for k in knots
-        if k["oxygen_regime"] == "tissue_robin_healthy_dtn" and float(k["supply_mult"]) == 0.25
+        if k["oxygen_regime"] == "tissue_robin_healthy_dtn" and math.isclose(float(k["supply_mult"]), 0.25, rel_tol=0.0, abs_tol=1e-12)
     ]
     healthy_high = [
         float(k["implied_t_unit_mol_m3"]["mean"])
         for k in knots
-        if k["oxygen_regime"] == "tissue_robin_healthy_dtn" and float(k["supply_mult"]) == 4.0
+        if k["oxygen_regime"] == "tissue_robin_healthy_dtn" and math.isclose(float(k["supply_mult"]), 4.0, rel_tol=0.0, abs_tol=1e-12)
     ]
     ratio_high_over_low = statistics.mean(healthy_high) / statistics.mean(healthy_low)
 
@@ -134,8 +145,7 @@ def main() -> int:
         },
     }
     out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(strict_json(payload), encoding="utf-8")
+    write_text_file(out, strict_json(payload))
     print(json.dumps({"written": str(out), "knots": len(knots), "ratio_high_over_low": ratio_high_over_low}, indent=2))
     return 0
 

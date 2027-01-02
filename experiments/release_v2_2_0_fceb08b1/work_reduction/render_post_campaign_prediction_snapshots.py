@@ -11,8 +11,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 
 def strict_json(payload: Any) -> str:
@@ -118,19 +130,18 @@ def main() -> int:
     parser.add_argument("--output-dir", required=True)
     args = parser.parse_args()
 
-    template_dir = Path(args.template_dir)
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    f3_eval = json.loads(Path(args.wave_f3_evaluation).read_text(encoding="utf-8"))
-    f3d_eval = json.loads(Path(args.wave_f3d_evaluation).read_text(encoding="utf-8"))
+    template_dir = validate_input_directory(args.template_dir)
+    output_dir = prepare_output_directory(args.output_dir)
+    f3_eval = json.loads(validate_input_path(args.wave_f3_evaluation).read_text(encoding="utf-8"))
+    f3d_eval = json.loads(validate_input_path(args.wave_f3d_evaluation).read_text(encoding="utf-8"))
     written = []
     for template in sorted(template_dir.glob("*_prospective_prediction_v2_template.json")):
         payload = adjudicate(template, f3_eval, f3d_eval)
         stem = template.name.removesuffix("_template.json")
         json_path = output_dir / f"{stem}_post_campaign_snapshot.json"
         md_path = output_dir / f"{stem}_post_campaign_snapshot.md"
-        json_path.write_text(strict_json(payload), encoding="utf-8")
-        md_path.write_text(render_markdown(payload), encoding="utf-8")
+        write_text_file(json_path, strict_json(payload))
+        write_text_file(md_path, render_markdown(payload))
         written.extend([str(json_path), str(md_path)])
     print(json.dumps({"written": written}, indent=2))
     return 0

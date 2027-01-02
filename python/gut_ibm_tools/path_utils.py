@@ -115,6 +115,21 @@ def validate_input_path(path: str | Path) -> Path:
     return _validate_rebuilt_input_path(trusted)
 
 
+def validate_input_directory(path: str | Path) -> Path:
+    """Validate a readable directory path and return its canonical form."""
+    candidate = validate_path_syntax(path)
+    trusted = _rebuild_trusted_input_path(candidate)
+    if not trusted.exists():
+        raise PathValidationError(f"input directory not found: {trusted}")
+
+    _reject_symlink_in_world_writable_parent(trusted, "read")
+
+    if not trusted.is_dir():
+        raise PathValidationError(f"input path is not a directory: {trusted}")
+
+    return trusted.resolve()
+
+
 def validate_input_path_within(root: str | Path, path: str | Path) -> Path:
     """Validate declared data against a trusted root by containment rebuild.
 

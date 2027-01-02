@@ -1,13 +1,24 @@
-#!/usr/bin/env python3
 """Geometry/seed gate for the split v2.2.0 Wave F3 launch package."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import (
+    validate_input_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 EXPECTED_TOTALS = {
     "manifest_f3a_primary_heldout_canary20.json": 20,
@@ -30,7 +41,7 @@ REQUIRED_L3 = {
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
 
 
 def gate(package: Path, full_dir: Path) -> dict[str, Any]:
@@ -63,7 +74,7 @@ def gate(package: Path, full_dir: Path) -> dict[str, Any]:
             for key, expected in REQUIRED_L3.items():
                 if l3.get(key) != expected:
                     problems.append(f"{arm['arm_id']}: layer3.{key}={l3.get(key)!r} != {expected!r}")
-            if float(cfg.get("bio_dt", 0.0)) != 60.0:
+            if not math.isclose(float(cfg.get("bio_dt", 0.0)), 60.0, rel_tol=0.0, abs_tol=1e-12):
                 problems.append(f"{arm['arm_id']}: bio_dt != 60")
             if "layer2" in cfg:
                 problems.append(f"{arm['arm_id']}: unexpected layer2 object")
@@ -169,8 +180,8 @@ def main() -> int:
     parser.add_argument("--full-dir", required=True)
     parser.add_argument("--report", required=True)
     args = parser.parse_args()
-    report = gate(Path(args.package), Path(args.full_dir))
-    Path(args.report).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report = gate(validate_input_directory(args.package), validate_input_directory(args.full_dir))
+    write_text_file(args.report, json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps({"passed": report["passed"], "failure_count": len(report["failures"])}))
     return 0 if report["passed"] else 1
 

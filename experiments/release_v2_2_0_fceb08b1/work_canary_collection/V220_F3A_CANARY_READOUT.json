@@ -1979,7 +1979,8 @@
     "execution_sha_bound": true,
     "image_digest_bound": true,
     "job_definition_timeout_21600": true,
-    "launch_manifest_bound": true,
+    "launch_manifest_arm_census_bound": true,
+    "launch_manifest_sha256_bound": true,
     "no_host_scale_warning": true,
     "queue_cpu_spot": true,
     "seed_census_exact": true

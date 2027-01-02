@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail-closed operational readout for the v2.2.0 F3a LONG-01 canary.
 
 This is not a benchmark evaluation. It validates that the 20-arm canary is the
@@ -10,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import statistics
@@ -17,6 +17,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
 EXPECTED_IMAGE_DIGEST = (
     "sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7"
@@ -84,7 +90,7 @@ NONNEGATIVE_COLUMNS = [c for c in NUMERIC_COLUMNS if c != "lumen_mu_per_s"]
 
 
 def load_json(path: Path) -> Any:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(validate_input_path(path).read_text(encoding="utf-8"))
 
 
 def artifact(record: dict[str, Any], config_key: str) -> dict[str, Any] | None:
@@ -403,10 +409,10 @@ def main(argv: list[str] | None = None) -> int:
     checks["collection_readout_valid_20"] = int(collection.get("readout_valid_arm_count", -1)) == 20
     checks["collection_recovery_candidates_zero"] = int(collection.get("recovery_candidate_count", -1)) == 0
     checks["collection_record_count_20"] = len(records) == 20
-    checks["launch_manifest_bound"] = str(sub_record.get("manifest_sha256")) == str(manifest.get("sha256") or "")
-    # The generated manifest does not carry its own canonical digest as a field;
-    # the launch record already underwent prelaunch/input validation. Bind the arm census instead.
-    checks["launch_manifest_bound"] = sorted(a.get("arm_id") for a in manifest.get("arms", [])) == sorted(expected_arm_ids)
+    trusted_manifest = validate_input_path(args.manifest)
+    manifest_sha256 = hashlib.sha256(trusted_manifest.read_bytes()).hexdigest()
+    checks["launch_manifest_sha256_bound"] = str(sub_record.get("manifest_sha256")) == manifest_sha256
+    checks["launch_manifest_arm_census_bound"] = sorted(a.get("arm_id") for a in manifest.get("arms", [])) == sorted(expected_arm_ids)
     checks["execution_sha_bound"] = str(launch.get("execution_sha")) == EXPECTED_EXECUTION_SHA
     checks["image_digest_bound"] = str(launch.get("ecr_image", "")).endswith("@" + EXPECTED_IMAGE_DIGEST)
     checks["job_definition_timeout_21600"] = int(
@@ -607,16 +613,17 @@ def main(argv: list[str] | None = None) -> int:
         "telemetry": telemetry,
         "arms": arm_rows,
     }
-    args.report_json.parent.mkdir(parents=True, exist_ok=True)
-    args.report_json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_text_file(args.report_json, json.dumps(report, indent=2, sort_keys=True) + "\n")
 
     lines = [
         "# v2.2.0 F3a LONG-01 canary readout",
         "",
         f"Result: **{'PASS' if passed else 'FAIL'}**",
         "",
-        f"Strict collection checks: {sum(bool(x) for x in checks.values())}/{len(checks)} passed; "
-        f"arm-level failure entries: {len(failures)}.",
+        (
+            f"Strict collection checks: {sum(bool(x) for x in checks.values())}/{len(checks)} passed; "
+            f"arm-level failure entries: {len(failures)}."
+        ),
         "",
         "## Aggregate telemetry",
         "",
@@ -635,8 +642,10 @@ def main(argv: list[str] | None = None) -> int:
     lines.extend(
         [
             "",
-            f"Host-scale warnings: {host_scale_warning_count}/20. "
-            f"Unique terminal total-mucosa values: {telemetry['unique_terminal_total_mucosa_count']}/20.",
+            (
+                f"Host-scale warnings: {host_scale_warning_count}/20. "
+                f"Unique terminal total-mucosa values: {telemetry['unique_terminal_total_mucosa_count']}/20."
+            ),
             "",
             "## Per-arm terminal telemetry",
             "",
@@ -666,7 +675,7 @@ def main(argv: list[str] | None = None) -> int:
             lines.append(f"- {item}")
         if len(failures) > 200:
             lines.append(f"- ... {len(failures) - 200} additional failures omitted; see JSON")
-    args.report_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_text_file(args.report_md, "\n".join(lines) + "\n")
 
     print(json.dumps({"passed": passed, "failure_count": report["failure_count"], "report_json": str(args.report_json)}, indent=2))
     return 0 if passed else 1

@@ -2,7 +2,7 @@
 
 Result: **PASS**
 
-Strict collection checks: 20/20 passed; arm-level failure entries: 0.
+Strict collection checks: 21/21 passed; arm-level failure entries: 0.
 
 ## Aggregate telemetry
 

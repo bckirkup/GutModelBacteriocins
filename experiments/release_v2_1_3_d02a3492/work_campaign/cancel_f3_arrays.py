@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Cancel the six bug-affected release-v2.1.3 Wave F3/F3d arrays only."""
 
 from __future__ import annotations
@@ -10,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import boto3
+from botocore.exceptions import BotoCoreError
 
 REPO = Path(__file__).resolve().parents[4]
 LAUNCH_RECORD = Path(__file__).with_name("f3_launch_record.json")
@@ -57,6 +57,8 @@ def describe_jobs(batch: Any, job_ids: list[str]) -> dict[str, dict[str, Any]]:
 
 
 def status_counts(jobs: dict[str, dict[str, Any]], expected_size: int, parent: str) -> dict[str, int]:
+    if not 0 < expected_size <= 150:
+        raise ValueError(f"{parent}: invalid array size {expected_size}")
     counts = dict.fromkeys(STATUS_ORDER, 0)
     for index in range(expected_size):
         job = jobs.get(f"{parent}:{index}")
@@ -89,7 +91,7 @@ def main() -> None:
         try:
             batch.cancel_job(jobId=parent, reason=REASON)
             entry["parent_cancel_requested"] = True
-        except Exception as exc:  # record and continue with child-level cancellation
+        except BotoCoreError as exc:  # record and continue with child-level cancellation
             entry["errors"].append(f"parent cancel_job: {type(exc).__name__}: {exc}")
 
         deadline = time.time() + 600
@@ -115,7 +117,7 @@ def main() -> None:
                     elif status in TERMINATABLE and job_id not in entry["child_terminate_requests"]:
                         batch.terminate_job(jobId=job_id, reason=REASON)
                         entry["child_terminate_requests"].append(job_id)
-                except Exception as exc:
+                except BotoCoreError as exc:
                     message = f"{job_id} {status}: {type(exc).__name__}: {exc}"
                     if message not in entry["errors"]:
                         entry["errors"].append(message)

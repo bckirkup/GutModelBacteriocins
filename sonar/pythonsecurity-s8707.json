@@ -38,6 +38,10 @@
         "args": [1]
       },
       {
+        "methodId": "gut_ibm_tools.path_utils.validate_input_directory",
+        "args": [1]
+      },
+      {
         "methodId": "gut_ibm_tools.path_utils.validate_input_path_within",
         "args": [2]
       }
@@ -75,6 +79,10 @@
       },
       {
         "methodId": "gut_ibm_tools.path_utils.validate_input_path",
+        "args": [1]
+      },
+      {
+        "methodId": "gut_ibm_tools.path_utils.validate_input_directory",
         "args": [1]
       },
       {

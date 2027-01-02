@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Prepare the bounded v2.2.0 Wave F3 canary/remainder launch package.
 
 The generator writes the exact six production sub-wave manifests.  This script
@@ -15,9 +14,21 @@ import copy
 import hashlib
 import json
 import shutil
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 F3A = "F3a_primary_heldout"
 CANARY_BENCHMARK = "LONG-01"
@@ -81,13 +92,14 @@ def rewrite_subset(
 
 def write_json(path: Path, payload: dict[str, Any]) -> str:
     text = strict_json(payload)
-    path.write_text(text, encoding="utf-8")
+    write_text_file(path, text)
     return sha256_text(text)
 
 
 def prepare(input_dir: Path, output_dir: Path) -> dict[str, Any]:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    source_path = input_dir / "manifest_f3a_primary_heldout.json"
+    input_dir = validate_input_directory(input_dir)
+    output_dir = prepare_output_directory(output_dir)
+    source_path = validate_input_path(input_dir / "manifest_f3a_primary_heldout.json")
     source_text = source_path.read_text(encoding="utf-8")
     source = json.loads(source_text)
     source_sha = sha256_text(strict_json(source))
@@ -129,7 +141,7 @@ def prepare(input_dir: Path, output_dir: Path) -> dict[str, Any]:
     for name in OTHER_MANIFESTS:
         src = input_dir / name
         dst = output_dir / name
-        shutil.copyfile(src, dst)
+        shutil.copyfile(validate_input_path(src), dst)
         copied[name] = sha256_text(dst.read_text(encoding="utf-8"))
         copied_counts[name] = int(json.loads(dst.read_text(encoding="utf-8"))["total_arms"])
 
@@ -175,7 +187,7 @@ def main() -> int:
     parser.add_argument("--input-dir", required=True)
     parser.add_argument("--output-dir", required=True)
     args = parser.parse_args()
-    index = prepare(Path(args.input_dir), Path(args.output_dir))
+    index = prepare(validate_input_directory(args.input_dir), Path(args.output_dir))
     print(json.dumps(index, indent=2, sort_keys=True))
     return 0
 
