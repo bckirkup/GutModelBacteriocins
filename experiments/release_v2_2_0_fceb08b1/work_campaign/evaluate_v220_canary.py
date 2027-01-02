@@ -24,6 +24,10 @@ if str(REPO_ROOT / "python") not in sys.path:
 
 from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 
+
+def strict_json(payload: Any) -> str:
+    return json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+
 EXPECTED_IMAGE_DIGEST = (
     "sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7"
 )
@@ -409,8 +413,8 @@ def main(argv: list[str] | None = None) -> int:
     checks["collection_readout_valid_20"] = int(collection.get("readout_valid_arm_count", -1)) == 20
     checks["collection_recovery_candidates_zero"] = int(collection.get("recovery_candidate_count", -1)) == 0
     checks["collection_record_count_20"] = len(records) == 20
-    trusted_manifest = validate_input_path(args.manifest)
-    manifest_sha256 = hashlib.sha256(trusted_manifest.read_bytes()).hexdigest()
+    validate_input_path(args.manifest)
+    manifest_sha256 = hashlib.sha256(strict_json(manifest).encode("utf-8")).hexdigest()
     checks["launch_manifest_sha256_bound"] = str(sub_record.get("manifest_sha256")) == manifest_sha256
     checks["launch_manifest_arm_census_bound"] = sorted(a.get("arm_id") for a in manifest.get("arms", [])) == sorted(expected_arm_ids)
     checks["execution_sha_bound"] = str(launch.get("execution_sha")) == EXPECTED_EXECUTION_SHA
