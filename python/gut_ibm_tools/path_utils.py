@@ -117,7 +117,10 @@ def validate_input_path(path: str | Path) -> Path:
 
 def validate_input_directory(path: str | Path) -> Path:
     """Validate a readable directory path and return its canonical form."""
-    candidate = validate_path_syntax(path)
+    if str(path) == "." and not Path(path).parts:
+        candidate = Path.cwd()
+    else:
+        candidate = validate_path_syntax(path)
     trusted = _rebuild_trusted_input_path(candidate)
     if not trusted.exists():
         raise PathValidationError(f"input directory not found: {trusted}")

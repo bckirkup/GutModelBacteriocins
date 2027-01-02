@@ -51,6 +51,10 @@ def test_validate_input_directory_requires_existing_directory(tmp_path: Path) ->
         validate_input_directory(tmp_path / ".." / "escape")
 
 
+def test_validate_input_directory_accepts_current_directory() -> None:
+    assert validate_input_directory(".") == Path.cwd().resolve()
+
+
 def test_validate_input_path_within_accepts_nested_file(tmp_path: Path) -> None:
     root = tmp_path / "root"
     target = root / "nested" / "input.json"
