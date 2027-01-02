@@ -1,0 +1,186 @@
+{
+  "created_at_utc": "2027-01-02T01:11:57Z",
+  "launch_id": "release-v2.2.0-fceb08b1-canary",
+  "schema": "cycle8_batch_scan.v1",
+  "sub_waves": {
+    "F3a_primary_heldout": {
+      "array_size": 20,
+      "child_count": 20,
+      "jobs": [
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 0,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:0",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 1,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:1",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 2,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:2",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 3,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:3",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 4,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:4",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 5,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:5",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 6,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:6",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 7,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:7",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 8,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:8",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 9,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:9",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 10,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:10",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 11,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:11",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 12,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:12",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 13,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:13",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 14,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:14",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 15,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:15",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 16,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:16",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 17,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:17",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 18,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:18",
+          "status": "RUNNING",
+          "status_reason": null
+        },
+        {
+          "attempt_count": 0,
+          "batch_run_ms": null,
+          "index": 19,
+          "job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:19",
+          "status": "RUNNING",
+          "status_reason": null
+        }
+      ],
+      "parent_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518",
+      "status_counts": {
+        "FAILED": 0,
+        "PENDING": 0,
+        "RUNNABLE": 0,
+        "RUNNING": 20,
+        "STARTING": 0,
+        "SUBMITTED": 0,
+        "SUCCEEDED": 0
+      }
+    }
+  },
+  "terminal_failure_count": 0,
+  "terminal_failures": [],
+  "wave": "f3"
+}
