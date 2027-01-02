@@ -32,6 +32,7 @@ from gut_ibm_tools.forward_ops.units import (
     convert_depth_resolved_mucus_16s,
     convert_whole_microbiome_relative_abundance,
 )
+from gut_ibm_tools.path_utils import validate_input_path, write_text_file
 from scipy.stats import t as student_t
 
 V220_SHA = "fceb08b1b818569da6914d32d70d4367e1845837"
@@ -114,15 +115,14 @@ def longitudinal_metrics(canary_collection: Path) -> dict[str, Any]:
 
 
 def build(args: argparse.Namespace) -> dict[str, Any]:
-    suite_inputs = json.loads(Path(args.suite_inputs).read_text(encoding="utf-8"))
-    f3_eval = json.loads(Path(args.wave_f3_evaluation).read_text(encoding="utf-8"))
-    long = longitudinal_metrics(Path(args.canary_collection))
+    suite_inputs = json.loads(validate_input_path(args.suite_inputs).read_text(encoding="utf-8"))
+    f3_eval = json.loads(validate_input_path(args.wave_f3_evaluation).read_text(encoding="utf-8"))
+    long = longitudinal_metrics(validate_input_path(args.canary_collection))
 
     p2in = suite_inputs["pillar2"]
     p3 = f3_eval["pillar3_hosts"]
     p4 = f3_eval["pillar4_longitudinal_and_kin"]
 
-    focal_groups = grouped([float(x) for x in p2in["MUC-16S-01"]["focal_cells_per_ml"]], 3)
     rel_conv = convert_whole_microbiome_relative_abundance(
         AssayQuantity(
             p2in["MUC-16S-01"]["focal_cells_per_ml"],
@@ -143,12 +143,17 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     rel_by_arm = [statistics.mean(vals) for vals in grouped([float(x) for x in rel_conv.value], 3)]
     rel_mean, rel_lo, rel_hi, rel_n = mean_ci95(rel_by_arm)
 
-    qpcr_by_arm = []
-    for vals in focal_groups:
-        # Provenance macro CFU/ml is converted to genomes/g under the explicit
-        # 1 ml wet mucosa ~= 1 g biopsy-density approximation.
-        qpcr_by_arm.append(statistics.mean(math.log10(max(v, 1.0) * 1000.0) for v in vals))
-    q_mean, q_lo, q_hi, q_n = mean_ci95(qpcr_by_arm)
+    def qpcr_summary(target_id: str, expected_region: str) -> tuple[float, float, float, int]:
+        rec = p2in[target_id]
+        if rec.get("region") != expected_region:
+            raise ValueError(f"{target_id}: expected region {expected_region!r}, got {rec.get('region')!r}")
+        # Provenance macro CFU/ml is numerically genomes/g under the explicit
+        # 1 ml wet mucosa ~= 1 g biopsy-density approximation; no mg scaling applies.
+        values = [math.log10(max(float(v), 1.0)) for v in rec["cells_per_ml"]]
+        return mean_ci95(values)
+
+    q02_mean, q02_lo, q02_hi, q02_n = qpcr_summary("MUC-QPCR-02", "cecum")
+    q03_mean, q03_lo, q03_hi, q03_n = qpcr_summary("MUC-QPCR-03", "descending")
 
     conv = convert_depth_resolved_mucus_16s(
         p2in["MUC-16S-05"]["inner_cells"],
@@ -188,21 +193,21 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             qualitative_target="superficial enrichment over deep mucosa",
         ),
         "MUC-QPCR-02": target(
-            "pass" if (4.68 - 1.21) <= q_mean <= (4.68 + 1.21) else "fail",
-            q_mean,
+            "pass" if (4.68 - 1.21) <= q02_mean <= (4.68 + 1.21) else "fail",
+            q02_mean,
             "log10_genomes_per_g_wet_mucosa",
-            q_n,
-            q_lo,
-            q_hi,
+            q02_n,
+            q02_lo,
+            q02_hi,
             target_center_width=[4.68, 1.21],
         ),
         "MUC-QPCR-03": target(
-            "pass" if (4.71 - 0.83) <= q_mean <= (4.71 + 0.83) else "fail",
-            q_mean,
+            "pass" if (4.71 - 0.83) <= q03_mean <= (4.71 + 0.83) else "fail",
+            q03_mean,
             "log10_genomes_per_g_wet_mucosa",
-            q_n,
-            q_lo,
-            q_hi,
+            q03_n,
+            q03_lo,
+            q03_hi,
             target_center_width=[4.71, 0.83],
         ),
         "TR-12": target(
@@ -292,7 +297,10 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "verdict_mapping_disclosure": (
             "Pass/fail uses explicit frozen target bands where measurable. LONG-01/02/08 "
             "are operational final-provenance reductions disclosed in the collation contract; "
-            "KIN-COL-09 is inconclusive because the artifact supports only an SOS-lysis proxy."
+            "KIN-COL-09 is inconclusive because the artifact supports only an SOS-lysis proxy. "
+            "MUC-QPCR-02/03 are site-resolved cecum/descending proxies for right/left colon; "
+            "under the 1 ml wet mucosa ~= 1 g approximation, cells/ml is numerically genomes/g "
+            "and is not multiplied by 1000."
         ),
         "longitudinal_operational_details": long,
         "targets": targets,
@@ -308,8 +316,7 @@ def main() -> int:
     args = parser.parse_args()
     payload = build(args)
     out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(strict_json(payload), encoding="utf-8")
+    write_text_file(out, strict_json(payload))
     print(json.dumps({"written": str(out), "targets": len(payload["targets"])}, indent=2))
     return 0
 

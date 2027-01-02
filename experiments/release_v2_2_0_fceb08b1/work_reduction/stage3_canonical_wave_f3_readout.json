@@ -322,28 +322,28 @@
       "verdict": "pass"
     },
     "MUC-QPCR-02": {
-      "ci95_high": 8.503045202078937,
-      "ci95_low": 8.490406746838005,
+      "ci95_high": 5.503892779562163,
+      "ci95_low": 5.4945267494121826,
       "n_replicates": 10,
       "observed_unit": "log10_genomes_per_g_wet_mucosa",
-      "observed_value": 8.49672597445847,
+      "observed_value": 5.499209764487173,
       "target_center_width": [
         4.68,
         1.21
       ],
-      "verdict": "fail"
+      "verdict": "pass"
     },
     "MUC-QPCR-03": {
-      "ci95_high": 8.503045202078937,
-      "ci95_low": 8.490406746838005,
+      "ci95_high": 5.50273319562675,
+      "ci95_low": 5.489497502705586,
       "n_replicates": 10,
       "observed_unit": "log10_genomes_per_g_wet_mucosa",
-      "observed_value": 8.49672597445847,
+      "observed_value": 5.496115349166168,
       "target_center_width": [
         4.71,
         0.83
       ],
-      "verdict": "fail"
+      "verdict": "pass"
     },
     "TR-12": {
       "ci95_high": "",
@@ -357,6 +357,6 @@
       "verdict": "fail"
     }
   },
-  "verdict_mapping_disclosure": "Pass/fail uses explicit frozen target bands where measurable. LONG-01/02/08 are operational final-provenance reductions disclosed in the collation contract; KIN-COL-09 is inconclusive because the artifact supports only an SOS-lysis proxy.",
+  "verdict_mapping_disclosure": "Pass/fail uses explicit frozen target bands where measurable. LONG-01/02/08 are operational final-provenance reductions disclosed in the collation contract; KIN-COL-09 is inconclusive because the artifact supports only an SOS-lysis proxy. MUC-QPCR-02/03 are site-resolved cecum/descending proxies for right/left colon; under the 1 ml wet mucosa ~= 1 g approximation, cells/ml is numerically genomes/g and is not multiplied by 1000.",
   "wave_source": "Wave F3 v2.2.0 canonical target reduction"
 }

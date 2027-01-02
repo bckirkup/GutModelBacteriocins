@@ -65,8 +65,8 @@ Execution independence passes for all 388 suite records. Nevertheless, the locke
 |---|---|---:|
 | MUC-16S-01 | fail | copy-weighted relative abundance `0.0618%`, below `0.68–3.81%` target band |
 | MUC-16S-05 | pass | superficial/deep ratio `11.784` |
-| MUC-QPCR-02 | fail | `8.497 log10 genomes/g` vs `4.68 ± 1.21` target |
-| MUC-QPCR-03 | fail | `8.497 log10 genomes/g` vs `4.71 ± 0.83` target |
+| MUC-QPCR-02 | pass | right-colon/cecum-site `5.499 log10 genomes/g` within `4.68 ± 1.21` target (95% CI `[5.495, 5.504]`) |
+| MUC-QPCR-03 | pass | left-colon/descending-site `5.496 log10 genomes/g` within `4.71 ± 0.83` target (95% CI `[5.489, 5.503]`) |
 | TR-12 | fail | producer frequency vs turnover `rho=-0.3` (from measured `rho=+0.3` vs transit time), `p=0.624`; target strong negative scaling |
 | HOST-ECO-01 | fail | regional AMOVA `58.14%` vs `15–40%`; proximal-to-distal producer gradient reversed (`delta=-0.291`) |
 | KIN-COL-09 | inconclusive | SOS-lysis proxy fold above basal `0.481`; artifact is not single-cell GFP operon fluorescence |
@@ -136,8 +136,8 @@ No Sobol indices are available because the executed design did not supply indepe
 
 The post-campaign scorecard validates with zero hygiene violations. Among 32 total rows:
 
-- `pass`: **5** (`COL-04`, `MUC-16S-05`, `LONG-01`, `LONG-02`, `LONG-08`);
-- `fail`: **7** (`MUC-QPCR-02`, `MUC-QPCR-03`, `MUC-16S-01`, `TR-12`, `HOST-ECO-01`, `COL-07`, `KIN-COL-10`);
+- `pass`: **7** (`COL-04`, `MUC-16S-05`, `MUC-QPCR-02`, `MUC-QPCR-03`, `LONG-01`, `LONG-02`, `LONG-08`);
+- `fail`: **5** (`MUC-16S-01`, `TR-12`, `HOST-ECO-01`, `COL-07`, `KIN-COL-10`);
 - `inconclusive`: **1** (`KIN-COL-09`);
 - `PENDING_CYCLE8_WAVES`: **19**, including 12 protocol-capped rows and unexecuted/non-ingested surfaces.
 
@@ -157,11 +157,11 @@ These are explicit limitations of the current evidence, not hidden implementatio
 2. KIN-COL-11 cannot be exactly scored because checkpoints expose only final toxin scalars, not a luminal-toxin trajectory.
 3. LONG-01/02/08 are operational final-census/provenance reductions rather than full literature assay replications.
 4. MUC-16S background reconstruction is approximate and depth-homogeneous where forced by artifact scope.
-5. MUC-QPCR values use the documented wet-mucosa density conversion (`1 ml ~= 1 g`) and fixed 16S copy-number assumptions.
+5. MUC-QPCR values use the documented wet-mucosa density conversion (`1 ml ~= 1 g`, so cells/ml is numerically genomes/g after the one-cell/one-genome and fixed 16S copy-number assumptions). MUC-QPCR-02 uses the cecum region as the model right-colon proxy; MUC-QPCR-03 uses the descending region as the model left-colon proxy.
 6. Purge rebound uses the disclosed `>=50%` terminal/pre-purge mucosal endpoint and is non-discriminating in the negative control.
 7. F2b uniform-z is an artificial negative control and was not ingested as canonical physiological SPAT evidence.
 8. No Wave F4a/F4b confirmatory evidence was executed or imputed.
 
 ## 8. Bottom line
 
-The campaign execution is clean and fully receipt-valid, and the PR-674 PatchTableV2 wiring is confirmed in the replacement v2.2.0 evidence. The science outcome is predominantly negative: the locked Wave F3 exit gate fails, most quantitative held-out targets fail, purge is non-discriminating, and the mechanistic model beats the demographic null on only one operational longitudinal target. The strongest positive results are the F2c paired producer advantage, superficial mucosal enrichment, and the operational LONG-01/02/08 target concordances; these do not compensate for the failed exit gate.
+The campaign execution is clean and fully receipt-valid, and the PR-674 PatchTableV2 wiring is confirmed in the replacement v2.2.0 evidence. The science outcome is still predominantly negative at the locked decision level: the Wave F3 exit gate fails, purge is non-discriminating, and the mechanistic model beats the demographic null on only one operational longitudinal target. The strongest positive results are the F2c paired producer advantage, superficial mucosal enrichment, both site-resolved mucosal qPCR targets, and the operational LONG-01/02/08 target concordances; these do not compensate for the failed exit gate.

@@ -4,7 +4,9 @@ Extraction contract (explicit, deterministic):
 * Current-abundance endpoints sum mucosal and luminal cells across the three regions.
 * Fecal C/S/R endpoints use the descending-region stool-window columns; cecum and
   transverse rows carry zeros because the stool window is a terminal compartment.
-* MUC-QPCR inputs use provenance ``macro_mucosal_cfu_ml``. MUC-16S-01 uses the
+* MUC-QPCR inputs use provenance ``macro_mucosal_cfu_ml`` restricted to the target
+  anatomical stratum: cecum as the model right-colon proxy for MUC-QPCR-02 and
+  descending as the model left-colon proxy for MUC-QPCR-03. MUC-16S-01 uses the
   provenance focal macro density and ``enterobacteriaceae_fraction`` to infer a
   background density. MUC-16S-05 uses focal inner/outer mucosal cells with a
   depth-homogeneous background offset; the background cancels in the superficial/deep
@@ -27,6 +29,7 @@ import csv
 import json
 import math
 import re
+import sys
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -34,6 +37,16 @@ from typing import Any
 
 import h5py
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "python"))
+
+from gut_ibm_tools.path_utils import (
+    prepare_output_directory,
+    validate_input_path,
+    write_text_file,
+)
 
 CORE_TOTAL = 388
 F3D_TOTAL = 220
@@ -65,8 +78,7 @@ def strict_json(payload: Any) -> str:
 
 
 def write_json(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(strict_json(payload), encoding="utf-8")
+    write_text_file(path, strict_json(payload))
 
 
 class Arm:
@@ -163,7 +175,7 @@ class Arm:
 def load_records(collection_paths: Iterable[Path]) -> dict[str, Arm]:
     arms: dict[str, Arm] = {}
     for path in collection_paths:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(validate_input_path(path).read_text(encoding="utf-8"))
         for rec in payload.get("records", []):
             arm_id = str(rec["arm_id"])
             if arm_id in arms:
@@ -362,7 +374,7 @@ def read_cage_final_cfrac(path: str) -> float:
 def extract_pillar2(arms: dict[str, Arm]) -> dict[str, Any]:
     cohort = arms_matching(arms, r"muc_strata_human_mech_r\d\d")
     inner, outer, flora_inner, flora_outer = [], [], [], []
-    qpcr_regional, focal_rel, bg_rel = [], [], []
+    qpcr_right, qpcr_left, focal_rel, bg_rel = [], [], [], []
     for arm in cohort:
         regions = arm.provenance["observables"]["regions"]
         finals = arm.final_rows_by_region()
@@ -376,7 +388,10 @@ def extract_pillar2(arms: dict[str, Arm]) -> dict[str, Any]:
             outer.append(float(row["mucosa_outer_cells"]))
             flora_inner.append(background * 0.5)
             flora_outer.append(background * 0.5)
-            qpcr_regional.append(focal_macro)
+            if name == "cecum":
+                qpcr_right.append(focal_macro)
+            elif name == "descending":
+                qpcr_left.append(focal_macro)
             focal_rel.append(focal_macro)
             bg_rel.append(background)
         arm.clear_table_caches()
@@ -387,8 +402,16 @@ def extract_pillar2(arms: dict[str, Arm]) -> dict[str, Any]:
             "flora_inner": flora_inner,
             "flora_outer": flora_outer,
         },
-        "MUC-QPCR-02": {"cells_per_ml": qpcr_regional},
-        "MUC-QPCR-03": {"cells_per_ml": qpcr_regional},
+        "MUC-QPCR-02": {
+            "cells_per_ml": qpcr_right,
+            "region": "cecum",
+            "site_label": "human_right_colon_mucosa_biopsy_normal",
+        },
+        "MUC-QPCR-03": {
+            "cells_per_ml": qpcr_left,
+            "region": "descending",
+            "site_label": "human_left_colon_mucosa_biopsy_normal",
+        },
         "MUC-16S-01": {"focal_cells_per_ml": focal_rel, "background_cells_per_ml": bg_rel},
     }
 
@@ -441,7 +464,9 @@ def extract_kin_col09(arms: dict[str, Arm]) -> dict[str, Any]:
             times.append(float(rows[0]["time_s"]))
             producer_cells.append(sum(csr_current(row, "c") for row in rows))
         if len(times) >= 2:
-            exposures.append(float(np.trapezoid(np.asarray(producer_cells), np.asarray(times))))
+            y = np.asarray(producer_cells)
+            x = np.asarray(times)
+            exposures.append(float(np.sum((y[1:] + y[:-1]) * 0.5 * np.diff(x))))
         else:
             exposures.append(0.0)
         arm.clear_table_caches()
@@ -777,8 +802,8 @@ def main() -> int:
     parser.add_argument("--allow-incomplete", action="store_true")
     args = parser.parse_args()
 
-    outdir = Path(args.output_dir)
-    arms = load_records([Path(args.canary_collection), Path(args.main_collection)])
+    outdir = prepare_output_directory(args.output_dir)
+    arms = load_records([validate_input_path(args.canary_collection), validate_input_path(args.main_collection)])
     completeness = validate_completeness(arms, allow_incomplete=bool(args.allow_incomplete))
 
     suite_inputs = build_suite_inputs(arms)

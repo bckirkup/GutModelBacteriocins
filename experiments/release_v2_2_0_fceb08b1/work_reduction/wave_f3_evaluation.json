@@ -603,13 +603,13 @@
     "MUC-QPCR-02": {
       "forward_operator": "convert_16s_operon_copies",
       "partition": "held_out_frozen_validation",
-      "qpcr_copies_per_mg_mean": 2197.4243666666666,
+      "qpcr_copies_per_mg_mean": 2209.7943,
       "scored_valid": true
     },
     "MUC-QPCR-03": {
       "forward_operator": "convert_16s_operon_copies",
       "partition": "held_out_frozen_validation",
-      "qpcr_copies_per_mg_mean": 2197.4243666666666,
+      "qpcr_copies_per_mg_mean": 2194.3278,
       "scored_valid": true
     }
   },
