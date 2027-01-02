@@ -1,0 +1,258 @@
+{
+  "advisory_gate_id": "ADV-016",
+  "amr_durc_stewardship_boundaries": {
+    "amr_selection_modeled": false,
+    "durc_wet_lab_protocol_excluded": true,
+    "stewardship_scope": "Purely computational simulation of commensal/model bacteriocin-prophage ecology; antimicrobial resistance (AMR) gene transfer, plasmid mobilization, and wet-lab or dual-use research of concern (DURC) optimization protocols are explicitly excluded from computational scope.",
+    "wet_lab_gain_of_function_prohibited": true
+  },
+  "anchored_model_parameters": [
+    {
+      "anchor": "Post-redesign human Wave F4b handoff (F4B_PROPHAGE_HAZARD_HANDOFF.json); human basal h_spont (1.2e-7 s^-1) is 16.7x lower than murine (2.0e-6 s^-1), placing human F4b ~10x below the De Paepe 2016 murine band by host physiology",
+      "parameter": "human_f4b_baseline_hazard (susceptible:cole2:1pM, n=20)",
+      "value": "h_total_1pM = 1.833e-7 s^-1 (0.0158 /bact/day; h_spont = 1.200e-7 s^-1, h_nuclease = 6.330e-8 s^-1, h_ros = 0.0)"
+    },
+    {
+      "anchor": "Host-matched Wave F3d / murine Wave F4a scale reconciling directly inside the De Paepe et al. 2016 murine prophage induction band (0.151 to 0.864 /bact/day)",
+      "parameter": "host_matched_murine_f4a_wave_f3d_scale (phase_screen:murine:cole2:1pM, n=10)",
+      "value": "h_total_1pM = 2.166e-6 s^-1 (0.1872 /bact/day; h_spont = 2.000e-6 s^-1, h_nuclease = 1.662e-7 s^-1)"
+    },
+    {
+      "anchor": "De Paepe et al. 2016 (DOI: 10.1371/journal.pgen.1005861); murine reference band applies to host-matched murine F4a / Wave F3d scale (2.166e-6 s^-1 = 0.1872 /bact/day), distinct from human F4b baseline (0.0158 /bact/day)",
+      "parameter": "empirical_murine_prophage_band",
+      "value": "0.151 to 0.864 /bact/day (0.0063 to 0.036 /h; 95% CI)"
+    },
+    {
+      "anchor": "Confirmatory Tier 2 bounded cross-induction biosafety gate",
+      "parameter": "tost_biosafety_equivalence_margin",
+      "value": "+/- 2.5x (+/- 0.398 log10), one-sided alpha = 0.05 per bound (90% CI)"
+    },
+    {
+      "anchor": "Post hoc amendment (PR #645) replacing the repealed unadjusted per-arm/pooled gate; all unadjusted diagnostic warnings are archived verbatim in WAVE_F4B_PR645_DISCLOSURE_SUPPLEMENT.md",
+      "parameter": "amended_poisson_reconciliation_gate (PR #645)",
+      "value": "wave_f4_poisson_reconciliation_gate.v2: grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, Holm-Bonferroni FWER = 0.01"
+    },
+    {
+      "anchor": "Wave F3 Layer-3 integrated suite exit criteria with explicit calibration_set vs held_out_falsification split",
+      "parameter": "wave_f3_exit_gate",
+      "value": ">= 16/32 scored targets (out of honest 20/32 Evaluable ceiling: 16 Evaluable held_out_falsification + 4 calibration_set) and >= 4 paired demographic-null wins"
+    },
+    {
+      "anchor": "Frozen solver scope boundaries; HGT/transduction explicitly unmodeled",
+      "parameter": "biosafety_scope_boundaries",
+      "value": "conjugation_modeled=0, transduction_modeled=false, orthogonal_kill_switch_required=true"
+    },
+    {
+      "anchor": "Purely computational ecology scope; AMR selection and DURC wet-lab protocols excluded",
+      "parameter": "amr_durc_stewardship_boundaries",
+      "value": "amr_selection_modeled=false, durc_wet_lab_protocol_excluded=true, wet_lab_gain_of_function_prohibited=true"
+    }
+  ],
+  "biosafety_scope_boundaries": {
+    "conjugation_modeled": 0,
+    "orthogonal_kill_switch_required": true,
+    "transduction_modeled": false
+  },
+  "execution_status": "post_campaign_partial_adjudication",
+  "falsification_decision_rules": [
+    "Purely computational falsification: no wet-lab or animal arm is planned or assumed; prospective claims are evaluated solely on locked Cycle 8 Wave F1-F4 paired-seed computational runs.",
+    "Mandatory biosafety and AMR/DURC stewardship disclaimer: conjugation_modeled = 0, transduction_modeled = false, orthogonal_kill_switch_required = true, amr_selection_modeled = false, and durc_wet_lab_protocol_excluded = true must be preserved verbatim in every manuscript table and summary JSON.",
+    "Mandatory 4-endpoint prophage stratification: primary_prophage_induction, lysogen_normalized_hazard, secondary_lytic_kills, and lysogenic_conversions must all be reported; unstratified suppression claims are programmatically barred.",
+    "Post hoc Poisson gate amendment transparency (PR #645): wave_f4_poisson_reconciliation_gate.v2 (Holm-Bonferroni FWER = 0.01 across active per-arm and pooled-cell tests plus grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, and exact integral consistency) supersedes the repealed unadjusted gate; all unadjusted diagnostic warnings are disclosed verbatim.",
+    "Tier 1 (EXPLORATORY_TIER1) outputs are strictly segregated from Tier 2 (CONFIRMATORY_TIER2) Holm-Bonferroni and TOST inference."
+  ],
+  "mechanistic_equations": [
+    "h_total(t) = h_spont + h_ros(t) + h_nuclease(t)   [lysogen-normalized hazard, /s]",
+    "R_PL = log10(PFU_free / CFU_lysogen)   [denominator-controlled phage-to-lysogen ratio]",
+    "lambda_ind = (dP/dt + (delta_P + 1/tau) * P) / (B * L)   [De Paepe et al. 2016 mass balance]",
+    "4-endpoint stratification = {primary_prophage_induction, lysogen_normalized_hazard, secondary_lytic_kills, lysogenic_conversions}"
+  ],
+  "peer_reviewed_anchors": [
+    {
+      "citation": "De Paepe et al. (2016), PLoS Genetics 12(2):e1005861",
+      "doi": "10.1371/journal.pgen.1005861",
+      "role": "Murine gut lambda prophage induction rate (0.151-0.864 /bact/day)"
+    },
+    {
+      "citation": "Majeed, Gillor, Kerr & Riley (2010), ISME J 5:71-81",
+      "doi": "10.1038/ismej.2010.90",
+      "role": "Sub-lethal DNase colicin SOS cross-induction and mutual exclusion"
+    },
+    {
+      "citation": "Kirkup & Riley (2004), Nature 428:412-414",
+      "doi": "10.1038/nature02429",
+      "role": "In vivo murine colicin competition dynamics (calibration_set COL-07)"
+    },
+    {
+      "citation": "Bosak et al. (2018), Scientific Reports 8:12244",
+      "doi": "10.1038/s41598-018-30729-7",
+      "role": "Spatial niche segregation and murine bacteriocin competition"
+    },
+    {
+      "citation": "Ghazaryan et al. (2019), Microorganisms 7(11):564",
+      "doi": "10.3390/microorganisms7110564",
+      "role": "ColE2 24 h M9 relative fitness w = 1.94 +/- 0.38"
+    },
+    {
+      "citation": "Barnes, Sidhu & Gordon (2007), Microbiology 153(Pt 9):2823-2827",
+      "doi": "10.1099/mic.0.2007/007120-0",
+      "role": "Host transit turnover scaling of colicinogeny (Table 1 N = 497, F = 5.05, tau = 3.96 h; PMID:17768227)"
+    },
+    {
+      "citation": "Yilmaz et al. (2026), Gut Microbes",
+      "doi": "10.1080/19490976.2026.2635866",
+      "role": "Post-bowel-cleansing superficial mucus Enterobacteriaceae enrichment"
+    },
+    {
+      "citation": "Stirling et al. (2017), Molecular Cell 68(4):686-697.e3",
+      "doi": "PMID:29149596",
+      "role": "SOS-orthogonal thermal Cryodeath kill-switch context (orthogonal_kill_switch_required = true)"
+    },
+    {
+      "citation": "Rottinghaus et al. (2022), Nature Communications 13:672",
+      "doi": "10.1038/s41467-022-28163-5",
+      "role": "EcN biocontainment and RecA/SOS incompatibility of chromosomal CRISPR cleavage"
+    },
+    {
+      "citation": "Nguyen, Wang, Li & Chan (2025), iScience",
+      "doi": "10.1016/j.isci.2025.113027",
+      "role": "Cellobiose-regulated plasmid clearance in EcN (non-chromosomal biocontainment context)"
+    }
+  ],
+  "post_campaign_basis": {
+    "unexecuted_scope": "Wave F4a/F4b confirmatory arms were not part of this campaign and are not imputed.",
+    "wave_f2_execution_git_sha": "d02a34923687a4f6242db8274d37f66fa8b740fa",
+    "wave_f3_collection": "608/608 valid v2.2.0 Wave F3/F3d completion receipts (20 canary + 588 main)",
+    "wave_f3_execution_git_sha": "fceb08b1b818569da6914d32d70d4367e1845837"
+  },
+  "post_campaign_measured_components": {
+    "ADV016-P2": {
+      "measured_f3d_human_hazard_per_day": 0.01583752610824036,
+      "measured_f3d_human_hazard_per_s": 1.8330470032685602e-07,
+      "measured_f3d_murine_hazard_per_day": 0.18716110137326322,
+      "measured_f3d_murine_hazard_per_s": 2.1662164510794354e-06,
+      "note": "Host-scale components measured; locked human F4b TOST contrast not executed."
+    },
+    "ADV016-P3": {
+      "heldout_null_win_ids": [
+        "LONG-01"
+      ],
+      "heldout_null_wins_count": 1,
+      "scored_valid_heldout_count": 14,
+      "scored_valid_heldout_ids": [
+        "COL-07",
+        "HOST-ECO-01",
+        "KIN-COL-09",
+        "KIN-COL-10",
+        "LONG-01",
+        "LONG-02",
+        "LONG-08",
+        "MUC-16S-01",
+        "MUC-16S-05",
+        "MUC-QPCR-02",
+        "MUC-QPCR-03",
+        "TR-12",
+        "coordinated_mucosal_flush",
+        "lumen_only"
+      ]
+    }
+  },
+  "prediction_id": "adv016",
+  "predictions": [
+    {
+      "falsification_threshold": "Missing any of the 4 stratified endpoints, reservoir_depletion_stratified != True, or failure of sublethal DNase arm to elevate h_nuclease over cole2_kill_null",
+      "hypothesis": "Denominator decoupling across coupled Layer 1-2-3 dynamics: active ColE2 reduces surviving lysogen count while elevating lysogen-normalized nuclease hazard (h_nuclease) relative to carriage-matched cole2_kill_null; all four stratified prophage endpoints are reported separately and unstratified raw-count suppression claims are barred.",
+      "id": "ADV016-P1",
+      "metric_unit": "hazard (/s and /bact/day) plus stratified event counts",
+      "post_cycle8_ci95": "PENDING_UNEXECUTED_LOCKED_WAVES",
+      "post_cycle8_result": "PENDING_UNEXECUTED_LOCKED_WAVES",
+      "post_cycle8_verdict": "PENDING_INCOMPLETE_LOCKED_EVIDENCE_CHAIN",
+      "primary_metric": "paired_delta_h_nuclease_and_4endpoint_profile",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "wave_source": "Wave F4a / F4b"
+    },
+    {
+      "falsification_threshold": "TOST 90% CI exits [-0.398, +0.398] log10 on human F4b contrast or host-matched murine F4a / Wave F3d scale exits the De Paepe 2016 murine band (0.151-0.864 /bact/day)",
+      "hypothesis": "Bounded host-reconciled in vivo prophage cross-induction: coupled 10-day human Wave F4b lysogen-normalized hazard under ColE2 (human F4b baseline h_total_1pM = 0.0158 /bact/day, reflecting ~16.7x lower human h_spont = 1.2e-7 s^-1) remains statistically equivalent to cole2_kill_null within the +/- 2.5x (+/- 0.398 log10) TOST biosafety margin, while the host-matched Wave F3d / murine F4a scale (2.166e-6 s^-1 = 0.1872 /bact/day) falls squarely within the De Paepe et al. 2016 murine band (0.151-0.864 /bact/day).",
+      "id": "ADV016-P2",
+      "metric_unit": "log10 ratio (dimensionless) and /bact/day (s^-1)",
+      "post_cycle8_ci95": "PENDING_UNEXECUTED_WAVE_F4B_HUMAN_TOST",
+      "post_cycle8_result": "PENDING_UNEXECUTED_WAVE_F4B_HUMAN_TOST",
+      "post_cycle8_verdict": "PENDING_INCOMPLETE_LOCKED_EVIDENCE_CHAIN",
+      "primary_metric": "tost_90pct_ci_log10_hazard_contrast_and_host_reconciled_scale",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "wave_source": "Wave F4a / F4b / F3d"
+    },
+    {
+      "falsification_threshold": "scored_valid_count < 16, null_wins_count < 4, calibration_set leakage into held_out_falsification totals, or any proportion CI outside [0, 1]",
+      "hypothesis": "Longitudinal invasion, clonal turnover, and purge recovery: across the honest 20/32 Evaluable ceiling (partitioned into 4 calibration_set targets LONG-04, LONG-06, LONG-07, COL-07 and 16 Evaluable held_out_falsification targets), the coupled mechanistic Layer 1-2-3 suite beats the matched genotype-blind demographic null on >= 4 benchmarks while achieving >= 16/32 validly scored targets, including LONG-07 dual absolute+simplex reporting and transparent COL-07 Day-84 reporting.",
+      "id": "ADV016-P3",
+      "metric_unit": "count of scored targets (honest ceiling 20/32)",
+      "post_cycle8_ci95": "not_applicable_deterministic_exit_gate_count",
+      "post_cycle8_result": "scored_valid_count=14/32 (required >=16); demographic_null_wins=1/4 (required >=4); LONG-07 dual reporting=True; COL-07 transparent Day-84 reporting=True",
+      "post_cycle8_verdict": "FALSIFIED",
+      "primary_metric": "wave_f3_exit_gate_scored_targets_and_null_wins",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "wave_source": "Wave F3a / F3b / F2c"
+    },
+    {
+      "falsification_threshold": "Post-purge superficial/deep ratio <= 1.0, inverse transit scaling, conservation failure, or failure of PR #645 amended Poisson reconciliation gate (wave_f4_poisson_reconciliation_gate.v2, Holm-Bonferroni FWER = 0.01, grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, integral consistency; post hoc amendment replacing repealed unadjusted gate with verbatim unadjusted warning disclosure)",
+      "hypothesis": "Post-cleansing mucosal superficial enrichment and transit scaling: introducing bowel-cleansing purge dynamics (MUC-16S-05) and comparative host transit sweeps (TR-12) reproduces directional superficial mucus enrichment and high-turnover selection against colicinogeny without violating particle conservation or the PR #645 amended Holm-Bonferroni Poisson reconciliation gate (wave_f4_poisson_reconciliation_gate.v2, FWER = 0.01).",
+      "id": "ADV016-P4",
+      "metric_unit": "superficial/deep ratio, producer slope, and Holm FWER = 0.01 gate",
+      "post_cycle8_ci95": "PENDING_UNEXECUTED_LOCKED_WAVES",
+      "post_cycle8_result": "PENDING_UNEXECUTED_LOCKED_WAVES",
+      "post_cycle8_verdict": "PENDING_INCOMPLETE_LOCKED_EVIDENCE_CHAIN",
+      "primary_metric": "purge_superficial_enrichment_transit_scaling_and_pr645_poisson_gate",
+      "statistical_tier": "CONFIRMATORY_TIER2",
+      "wave_source": "Wave F2b / F3a / F3b / F4b"
+    }
+  ],
+  "related_held_out_targets": [
+    "COL-04",
+    "COL-07",
+    "KIN-COL-09",
+    "KIN-COL-11",
+    "LONG-01",
+    "LONG-05",
+    "LONG-07",
+    "MUC-16S-05",
+    "TR-12"
+  ],
+  "schema_version": "stage3_prospective_v2.1.0.post_campaign_snapshot",
+  "statistical_reporting_standards": {
+    "tier1_exploratory": {
+      "barred_from_manuscript_null_or_interaction_claims": true,
+      "label": "EXPLORATORY_TIER1",
+      "role": "In vitro calibration, comparator decomposition, and phase-boundary mapping (Wave F4a / F1); explicitly barred from manuscript null or interaction claims."
+    },
+    "tier2_confirmatory": {
+      "equivalence_framework": "Two One-Sided Tests (TOST, one-sided alpha = 0.05 per bound; 90% CI) against pre-registered +/- 2.5x (+/- 0.398 log10) biosafety margin",
+      "label": "CONFIRMATORY_TIER2",
+      "multiplicity_correction": "Holm-Bonferroni FWER step-down across primary contrasts",
+      "poisson_reconciliation_gate": "wave_f4_poisson_reconciliation_gate.v2 (PR #645 post hoc amendment): grand-total abs(z) <= 3.0, cell chi-square GOF p >= 0.01, exact integral consistency, and Holm-Bonferroni FWER = 0.01 outlier detection across active per-arm and pooled-cell tests with verbatim unadjusted warnings archived",
+      "prophage_stratified_endpoints": [
+        "primary_prophage_induction",
+        "lysogen_normalized_hazard",
+        "secondary_lytic_kills",
+        "lysogenic_conversions"
+      ],
+      "proportion_ci_domain": "[0, 1]",
+      "proportion_ci_methods": [
+        "Wilson score interval",
+        "Clopper-Pearson exact interval",
+        "Logit-transformed bootstrap CI"
+      ],
+      "reservoir_depletion_stratified": true,
+      "role": "Locked paired-seed confirmatory Wave F2c, F3, and F4b evaluations supporting prospective manuscript claims.",
+      "unstratified_suppression_claim_barred": true
+    }
+  },
+  "study_modality": "purely_computational_prospective_falsifiable_prediction",
+  "target_venue": "ASM mSystems",
+  "title": "ADV-016 v2.1 Purely Computational Prospective Falsifiable Predictions: Coupled Layer 1-2-3 Bacteriocin-Prophage Perturbation and Longitudinal Invasion/Purge Dynamics",
+  "upstream_baseline_commit": "0201dd88",
+  "upstream_baseline_full_sha": "0201dd885d9acea44bcba41ee7dbeee598c25a2b",
+  "wet_lab_arm_assumed": false,
+  "wet_lab_arm_planned": false
+}

@@ -1,0 +1,362 @@
+{
+  "execution_git_sha": "fceb08b1b818569da6914d32d70d4367e1845837",
+  "longitudinal_operational_details": {
+    "arms_with_extant_mutant": 5,
+    "newcomer_immigrant_fraction_all": [
+      0.8095238095238095,
+      0.6528918918896532,
+      0.9661557271579658,
+      20
+    ],
+    "newcomer_immigrant_fraction_conditional": [
+      0.8994708994708994,
+      0.8006123973315533,
+      0.9983294016102455,
+      18
+    ],
+    "nonresident_abundance_fraction": [
+      0.027097420989818075,
+      -0.0037603039518772016,
+      0.05795514593151335,
+      20
+    ],
+    "richness": [
+      6.35,
+      5.542581444385283,
+      7.157418555614716,
+      20
+    ],
+    "rows": [
+      {
+        "arm_id": "human_longitudinal_mech_r00",
+        "extant_strain_richness": 5,
+        "has_extant_mutant": false,
+        "newcomer_count": 1,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 0.00032840170100948324,
+        "regional_structure_maxdiff": 0.4283729778842611,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r01",
+        "extant_strain_richness": 5,
+        "has_extant_mutant": false,
+        "newcomer_count": 1,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 2.4437234087808054e-07,
+        "regional_structure_maxdiff": 0.24864913471522027,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r02",
+        "extant_strain_richness": 10,
+        "has_extant_mutant": true,
+        "newcomer_count": 6,
+        "newcomer_immigrant_fraction": 0.8333333333333334,
+        "nonresident_abundance_fraction": 0.002363251287945497,
+        "regional_structure_maxdiff": 0.4315868225853847,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r03",
+        "extant_strain_richness": 6,
+        "has_extant_mutant": false,
+        "newcomer_count": 2,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 1.0969674009771327e-06,
+        "regional_structure_maxdiff": 0.27677585183101755,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r04",
+        "extant_strain_richness": 4,
+        "has_extant_mutant": false,
+        "newcomer_count": 0,
+        "newcomer_immigrant_fraction": 0.0,
+        "nonresident_abundance_fraction": 0.0,
+        "regional_structure_maxdiff": 0.2820558587938995,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r05",
+        "extant_strain_richness": 4,
+        "has_extant_mutant": false,
+        "newcomer_count": 0,
+        "newcomer_immigrant_fraction": 0.0,
+        "nonresident_abundance_fraction": 0.0,
+        "regional_structure_maxdiff": 0.2632490926680964,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r06",
+        "extant_strain_richness": 6,
+        "has_extant_mutant": false,
+        "newcomer_count": 2,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 0.012300367739014554,
+        "regional_structure_maxdiff": 0.24317276319481715,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r07",
+        "extant_strain_richness": 7,
+        "has_extant_mutant": false,
+        "newcomer_count": 3,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 7.362695316713646e-06,
+        "regional_structure_maxdiff": 0.4027577599469723,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r08",
+        "extant_strain_richness": 5,
+        "has_extant_mutant": false,
+        "newcomer_count": 1,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 4.4378918757003105e-06,
+        "regional_structure_maxdiff": 0.4225065554923092,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r09",
+        "extant_strain_richness": 7,
+        "has_extant_mutant": true,
+        "newcomer_count": 3,
+        "newcomer_immigrant_fraction": 0.3333333333333333,
+        "nonresident_abundance_fraction": 0.27560832835339694,
+        "regional_structure_maxdiff": 0.2815625496316709,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r10",
+        "extant_strain_richness": 7,
+        "has_extant_mutant": false,
+        "newcomer_count": 3,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 0.0011936363824725368,
+        "regional_structure_maxdiff": 0.3770483559273794,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r11",
+        "extant_strain_richness": 7,
+        "has_extant_mutant": false,
+        "newcomer_count": 3,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 0.037721974801030726,
+        "regional_structure_maxdiff": 0.2932418594392783,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r12",
+        "extant_strain_richness": 11,
+        "has_extant_mutant": true,
+        "newcomer_count": 7,
+        "newcomer_immigrant_fraction": 0.8571428571428571,
+        "nonresident_abundance_fraction": 0.006479560475173165,
+        "regional_structure_maxdiff": 0.283214277545197,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r13",
+        "extant_strain_richness": 6,
+        "has_extant_mutant": false,
+        "newcomer_count": 2,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 3.814633996358193e-05,
+        "regional_structure_maxdiff": 0.4442566950396947,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r14",
+        "extant_strain_richness": 5,
+        "has_extant_mutant": false,
+        "newcomer_count": 1,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 1.4829529360501011e-06,
+        "regional_structure_maxdiff": 0.34760686253622897,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r15",
+        "extant_strain_richness": 6,
+        "has_extant_mutant": false,
+        "newcomer_count": 2,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 5.3095883472451316e-05,
+        "regional_structure_maxdiff": 0.4456819184122822,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r16",
+        "extant_strain_richness": 7,
+        "has_extant_mutant": false,
+        "newcomer_count": 3,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 8.76730618260282e-05,
+        "regional_structure_maxdiff": 0.41518220901302016,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r17",
+        "extant_strain_richness": 6,
+        "has_extant_mutant": true,
+        "newcomer_count": 2,
+        "newcomer_immigrant_fraction": 0.5,
+        "nonresident_abundance_fraction": 0.03604463059494367,
+        "regional_structure_maxdiff": 0.2438691496694473,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r18",
+        "extant_strain_richness": 7,
+        "has_extant_mutant": true,
+        "newcomer_count": 3,
+        "newcomer_immigrant_fraction": 0.6666666666666666,
+        "nonresident_abundance_fraction": 0.12956801287283307,
+        "regional_structure_maxdiff": 0.34177487183811855,
+        "regionally_structured": true
+      },
+      {
+        "arm_id": "human_longitudinal_mech_r19",
+        "extant_strain_richness": 6,
+        "has_extant_mutant": false,
+        "newcomer_count": 2,
+        "newcomer_immigrant_fraction": 1.0,
+        "nonresident_abundance_fraction": 0.04014671542340951,
+        "regional_structure_maxdiff": 0.4035643519739626,
+        "regionally_structured": true
+      }
+    ],
+    "structured_fraction": 1.0
+  },
+  "schema": "stage3_canonical_wave_f3_readout.v1",
+  "targets": {
+    "COL-07": {
+      "cage_csr_coexistence_count": 0,
+      "ci95_high": 0.8123836935173494,
+      "ci95_low": 0.18761630648265054,
+      "n_replicates": 6,
+      "observed_unit": "cages_with_day84_c_persistence_out_of_6",
+      "observed_value": 3,
+      "target": "C persistence >=3/6 cages and multi-strain coexistence >=3/6 cages with cyclic dominance",
+      "verdict": "fail"
+    },
+    "HOST-ECO-01": {
+      "ci95_high": "",
+      "ci95_low": "",
+      "n_replicates": 10,
+      "observed_unit": "regional_amova_variance_percent",
+      "observed_value": 58.138587895314544,
+      "proximal_to_distal_producer_delta": -0.29061825343557224,
+      "target": "AMOVA 15-40% and monotonic proximal-to-distal ColE2 increase",
+      "verdict": "fail"
+    },
+    "KIN-COL-09": {
+      "ci95_high": "",
+      "ci95_low": "",
+      "n_replicates": 10,
+      "observed_unit": "fold_above_basal_sos_lysis_proxy",
+      "observed_value": 0.48081147225489607,
+      "reason": "Layer-3 output is an SOS-lysis-rate proxy, not single-cell GFP operon fluorescence; positive deaths occur but fold_above_basal < 1",
+      "verdict": "inconclusive"
+    },
+    "KIN-COL-10": {
+      "ci95_high": "",
+      "ci95_low": "",
+      "n_replicates": 10,
+      "observed_unit": "terminal_producer_fraction",
+      "observed_value": 0.0005437467842559654,
+      "target": "C fraction 0.15-0.65 and R/(R+S) >= 0.65",
+      "terminal_r_over_rs": 0.09866176865825983,
+      "verdict": "fail"
+    },
+    "LONG-01": {
+      "ci95_high": 7.157418555614716,
+      "ci95_low": 5.542581444385283,
+      "measurement_scope": "operational final-chain strain census and regional max-difference reduction, not direct biopsy sampling",
+      "n_replicates": 20,
+      "observed_unit": "final_extant_strain_richness_per_host_operational",
+      "observed_value": 6.35,
+      "regionally_structured_host_fraction": 1.0,
+      "verdict": "pass"
+    },
+    "LONG-02": {
+      "arms_with_extant_mutant": 5,
+      "ci95_high": 0.9983294016102455,
+      "ci95_low": 0.8006123973315533,
+      "measurement_scope": "operational final extant-newcomer origin reduction",
+      "n_replicates": 18,
+      "observed_unit": "immigrant_fraction_of_extant_newcomers_conditional",
+      "observed_value": 0.8994708994708994,
+      "verdict": "pass"
+    },
+    "LONG-08": {
+      "ci95_high": 0.05795514593151335,
+      "ci95_low": -0.0037603039518772016,
+      "measurement_scope": "operational final nonresident-abundance proxy for 6-month strain replacement",
+      "n_replicates": 20,
+      "observed_unit": "nonresident_abundance_fraction_operational",
+      "observed_value": 0.027097420989818075,
+      "verdict": "pass"
+    },
+    "MUC-16S-01": {
+      "ci95_high": 0.0660293746022019,
+      "ci95_low": 0.057530912600177064,
+      "n_replicates": 10,
+      "observed_unit": "relative_abundance_percent",
+      "observed_value": 0.06178014360118948,
+      "target_band_percent": [
+        0.68,
+        3.81
+      ],
+      "verdict": "fail"
+    },
+    "MUC-16S-05": {
+      "ci95_high": 11.786196954219667,
+      "ci95_low": 11.780956953073934,
+      "n_replicates": 10,
+      "observed_unit": "superficial_to_deep_relative_abundance_ratio",
+      "observed_value": 11.7835769536468,
+      "qualitative_target": "superficial enrichment over deep mucosa",
+      "verdict": "pass"
+    },
+    "MUC-QPCR-02": {
+      "ci95_high": 5.503892779562163,
+      "ci95_low": 5.4945267494121826,
+      "n_replicates": 10,
+      "observed_unit": "log10_genomes_per_g_wet_mucosa",
+      "observed_value": 5.499209764487173,
+      "target_center_width": [
+        4.68,
+        1.21
+      ],
+      "verdict": "pass"
+    },
+    "MUC-QPCR-03": {
+      "ci95_high": 5.50273319562675,
+      "ci95_low": 5.489497502705586,
+      "n_replicates": 10,
+      "observed_unit": "log10_genomes_per_g_wet_mucosa",
+      "observed_value": 5.496115349166168,
+      "target_center_width": [
+        4.71,
+        0.83
+      ],
+      "verdict": "pass"
+    },
+    "TR-12": {
+      "ci95_high": "",
+      "ci95_low": "",
+      "measured_vs_transit_time_rho": 0.3,
+      "n_replicates": 5,
+      "observed_unit": "spearman_rho_producer_frequency_vs_turnover_rate",
+      "observed_value": -0.3,
+      "spearman_p_value": 0.623837664781073,
+      "target": "rho <= -0.80, pooled p < 0.01",
+      "verdict": "fail"
+    }
+  },
+  "verdict_mapping_disclosure": "Pass/fail uses explicit frozen target bands where measurable. LONG-01/02/08 are operational final-provenance reductions disclosed in the collation contract; KIN-COL-09 is inconclusive because the artifact supports only an SOS-lysis proxy. MUC-QPCR-02/03 are site-resolved cecum/descending proxies for right/left colon; under the 1 ml wet mucosa ~= 1 g approximation, cells/ml is numerically genomes/g and is not multiplied by 1000.",
+  "wave_source": "Wave F3 v2.2.0 canonical target reduction"
+}

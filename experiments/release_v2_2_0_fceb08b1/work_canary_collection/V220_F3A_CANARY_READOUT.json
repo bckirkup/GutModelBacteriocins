@@ -1,0 +1,2035 @@
+{
+  "arms": [
+    {
+      "arm_id": "human_longitudinal_mech_r00",
+      "artifact_sha256": {
+        "final_manifest": "8d84ea6f089a8c7d0f7066f3f1625d985020d680b0b446caaa56b70885d107c2",
+        "provenance": "9c5461a3055c67b61e5d65f9b99f7caf4fbaf701a1e0c695837725055bd4f103",
+        "timeseries": "82956a0a12cdb6a30f6bdc00143acd4729900264c24fe9b896bd427799d88262"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:0",
+      "hard_failures": [],
+      "index": 0,
+      "provenance": {
+        "final_stool_cfu_per_g": 5390080.0,
+        "final_whole_mucosa_cfu_ml": 313155,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830100,
+      "timeseries": {
+        "max_abs_ledger_error": 2.002716064453125e-05,
+        "max_rel_ledger_error": 2.0017377925817396e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 349536.1992784385,
+          "lumen_cells": 1030517336.576572,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 512032.0,
+          "mucosa_r_cells": 382943.0,
+          "mucosa_s_cells": 796863.0,
+          "outer_mucosa_cells": 1342301.800721562,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 213775.875,
+              "local_occ_density_per_mm2": 15835.25,
+              "lumen_cells": 399278268.081675,
+              "mean_cfu_ml": 105568333.333333,
+              "occ_frac": 1.0,
+              "outer_cells": 356293.125,
+              "patch_cells": 570069.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18167.9032258065,
+              "local_occ_density_per_mm2": 15644.5833333333,
+              "lumen_cells": 324163390.942517,
+              "mean_cfu_ml": 104297222.222222,
+              "occ_frac": 1.0,
+              "outer_cells": 545037.096774194,
+              "patch_cells": 563205.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 117592.421052632,
+              "local_occ_density_per_mm2": 15515.6666666667,
+              "lumen_cells": 307075677.55238,
+              "mean_cfu_ml": 103437777.777778,
+              "occ_frac": 1.0,
+              "outer_cells": 440971.578947368,
+              "patch_cells": 558564.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 124187425227.387,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1691838.0
+        }
+      },
+      "wall_elapsed_s": 279.882
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r01",
+      "artifact_sha256": {
+        "final_manifest": "eae52b0406124c04fb12b55112b473e01ff885d0a9ff558dfb0841c4bf43f3a8",
+        "provenance": "82fc461089f43cd1b3bb733419897a452e31c3282490e53fa4500f184beb3393",
+        "timeseries": "d6110652dc45c6e253153654fcfee1e91030df7e920a90c15d54a9e962304ae9"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:1",
+      "hard_failures": [],
+      "index": 1,
+      "provenance": {
+        "final_stool_cfu_per_g": 2107410.0,
+        "final_whole_mucosa_cfu_ml": 299496,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830101,
+      "timeseries": {
+        "max_abs_ledger_error": 6.020069122314453e-06,
+        "max_rel_ledger_error": 1.6870844506235486e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 333655.3616298808,
+          "lumen_cells": 369832588.890518,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 478108.0,
+          "mucosa_r_cells": 351318.0,
+          "mucosa_s_cells": 788161.0,
+          "outer_mucosa_cells": 1283931.638370119,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 203919.0,
+              "local_occ_density_per_mm2": 15105.1111111111,
+              "lumen_cells": 126277767.650366,
+              "mean_cfu_ml": 100700740.740741,
+              "occ_frac": 1.0,
+              "outer_cells": 339865.0,
+              "patch_cells": 543784.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17430.6774193548,
+              "local_occ_density_per_mm2": 15009.75,
+              "lumen_cells": 120525848.568281,
+              "mean_cfu_ml": 100065000.0,
+              "occ_frac": 1.0,
+              "outer_cells": 522920.322580645,
+              "patch_cells": 540351.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 112305.684210526,
+              "local_occ_density_per_mm2": 14818.1111111111,
+              "lumen_cells": 123028972.671871,
+              "mean_cfu_ml": 98787407.4074074,
+              "occ_frac": 1.0,
+              "outer_cells": 421146.315789474,
+              "patch_cells": 533452.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 48554652825.5882,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1617587.0
+        }
+      },
+      "wall_elapsed_s": 229.616
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r02",
+      "artifact_sha256": {
+        "final_manifest": "770d96c4a8c7db093e2058c92938d2c4e32ada7f384da1fc46a418514c995d7f",
+        "provenance": "20fe9c470afe00c808e2c51ae3a790667c048486a23c7848caefdd3ad625ea84",
+        "timeseries": "f78df0c7d357628d8b81b38e705e6cfec70122da6870f89c596f64ef190865e7"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:2",
+      "hard_failures": [],
+      "index": 2,
+      "provenance": {
+        "final_stool_cfu_per_g": 6996340.0,
+        "final_whole_mucosa_cfu_ml": 315398,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830102,
+      "timeseries": {
+        "max_abs_ledger_error": 2.002716064453125e-05,
+        "max_rel_ledger_error": 1.9933762436849612e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 351374.34231748723,
+          "lumen_cells": 1221016003.916071,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 531283.0,
+          "mucosa_r_cells": 528498.0,
+          "mucosa_s_cells": 643742.0,
+          "outer_mucosa_cells": 1352148.657682513,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214291.125,
+              "local_occ_density_per_mm2": 15873.4166666667,
+              "lumen_cells": 433065586.471576,
+              "mean_cfu_ml": 105822777.777778,
+              "occ_frac": 1.0,
+              "outer_cells": 357151.875,
+              "patch_cells": 571443.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18321.3225806452,
+              "local_occ_density_per_mm2": 15776.6944444444,
+              "lumen_cells": 411223444.899901,
+              "mean_cfu_ml": 105177962.962963,
+              "occ_frac": 1.0,
+              "outer_cells": 549639.677419355,
+              "patch_cells": 567961.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 118761.894736842,
+              "local_occ_density_per_mm2": 15669.9722222222,
+              "lumen_cells": 376726972.544594,
+              "mean_cfu_ml": 104466481.481481,
+              "occ_frac": 1.0,
+              "outer_cells": 445357.105263158,
+              "patch_cells": 564119.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 161195708257.49,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1703523.0
+        }
+      },
+      "wall_elapsed_s": 310.387
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r03",
+      "artifact_sha256": {
+        "final_manifest": "cd2d65ece1c005430c7fad716307d60bbab3d1f8d0ba3ccc1d8d218fda361608",
+        "provenance": "6d3b810e5a0ea0694c15c2931f57e0a585d3ea7928036839ca7bb674e5759fef",
+        "timeseries": "6fb9ab48a4f81378d919e471e0a32c4a9701e4fff2349319d2536aae481471c7"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:3",
+      "hard_failures": [],
+      "index": 3,
+      "provenance": {
+        "final_stool_cfu_per_g": 9794570.0,
+        "final_whole_mucosa_cfu_ml": 317657,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830103,
+      "timeseries": {
+        "max_abs_ledger_error": 3.0040740966796875e-05,
+        "max_rel_ledger_error": 2.0071457192632357e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 353663.7045840405,
+          "lumen_cells": 1938143546.2931461,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 540456.0,
+          "mucosa_r_cells": 298940.0,
+          "mucosa_s_cells": 876252.0,
+          "outer_mucosa_cells": 1361984.295415959,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214833.0,
+              "local_occ_density_per_mm2": 15913.5555555556,
+              "lumen_cells": 783211116.67174,
+              "mean_cfu_ml": 106090370.37037,
+              "occ_frac": 1.0,
+              "outer_cells": 358055.0,
+              "patch_cells": 572888.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18411.9677419355,
+              "local_occ_density_per_mm2": 15854.75,
+              "lumen_cells": 517093596.482845,
+              "mean_cfu_ml": 105698333.333333,
+              "occ_frac": 1.0,
+              "outer_cells": 552359.032258064,
+              "patch_cells": 570771.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120418.736842105,
+              "local_occ_density_per_mm2": 15888.5833333333,
+              "lumen_cells": 637838833.138561,
+              "mean_cfu_ml": 105923888.888889,
+              "occ_frac": 1.0,
+              "outer_cells": 451570.263157895,
+              "patch_cells": 571989.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 225666861840.206,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1715648.0
+        }
+      },
+      "wall_elapsed_s": 281.896
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r04",
+      "artifact_sha256": {
+        "final_manifest": "f6e2b017e1d08048367001ff63e684751d476ef989d5b5cdb82112414a5ca972",
+        "provenance": "c0afe52fd59e3c3f5d45c714ad051c1bf77f7ca9951a57c4e3344bc6e5ea3a9e",
+        "timeseries": "89f2f681aaa409cc7b5ba195e2a63a71169e46b1189fdeb98cc2b20966f22477"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:4",
+      "hard_failures": [],
+      "index": 4,
+      "provenance": {
+        "final_stool_cfu_per_g": 2799510.0,
+        "final_whole_mucosa_cfu_ml": 302752,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830104,
+      "timeseries": {
+        "max_abs_ledger_error": 1.0013580322265625e-05,
+        "max_rel_ledger_error": 2.3799027827198824e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 337401.5420203739,
+          "lumen_cells": 490353336.389717,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 475377.0,
+          "mucosa_r_cells": 386221.0,
+          "mucosa_s_cells": 773665.0,
+          "outer_mucosa_cells": 1297861.457979626,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 206183.25,
+              "local_occ_density_per_mm2": 15272.8333333333,
+              "lumen_cells": 157825677.220199,
+              "mean_cfu_ml": 101818888.888889,
+              "occ_frac": 1.0,
+              "outer_cells": 343638.75,
+              "patch_cells": 549822.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17605.8709677419,
+              "local_occ_density_per_mm2": 15160.6111111111,
+              "lumen_cells": 166143510.283221,
+              "mean_cfu_ml": 101070740.740741,
+              "occ_frac": 1.0,
+              "outer_cells": 528176.129032258,
+              "patch_cells": 545782.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 113612.421052632,
+              "local_occ_density_per_mm2": 14990.5277777778,
+              "lumen_cells": 166384148.886297,
+              "mean_cfu_ml": 99936851.8518519,
+              "occ_frac": 1.0,
+              "outer_cells": 426046.578947368,
+              "patch_cells": 539659.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 64500749950.6024,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1635263.0
+        }
+      },
+      "wall_elapsed_s": 262.398
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r05",
+      "artifact_sha256": {
+        "final_manifest": "6785d2752379fded51187cb0cb352699785db23155ba5fdc03184e7d603ce504",
+        "provenance": "9115e09a3138d7c9dc80fe47d8f63c550b3844687fa46b79855e60efb8661a4f",
+        "timeseries": "70e5ac240bd28821ba8499675d39eb9e0a5856764c12572e90f582e6ca8a7b1f"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:5",
+      "hard_failures": [],
+      "index": 5,
+      "provenance": {
+        "final_stool_cfu_per_g": 9891170.0,
+        "final_whole_mucosa_cfu_ml": 317730,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830105,
+      "timeseries": {
+        "max_abs_ledger_error": 3.0040740966796875e-05,
+        "max_rel_ledger_error": 2.1831506936767182e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 353299.2436332772,
+          "lumen_cells": 1749123955.299824,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 543593.0,
+          "mucosa_r_cells": 385666.0,
+          "mucosa_s_cells": 786474.0,
+          "outer_mucosa_cells": 1362433.756366723,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214381.5,
+              "local_occ_density_per_mm2": 15880.1111111111,
+              "lumen_cells": 476587322.847059,
+              "mean_cfu_ml": 105867407.407407,
+              "occ_frac": 1.0,
+              "outer_cells": 357302.5,
+              "patch_cells": 571684.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18445.3225806452,
+              "local_occ_density_per_mm2": 15883.4722222222,
+              "lumen_cells": 580554029.658641,
+              "mean_cfu_ml": 105889814.814815,
+              "occ_frac": 1.0,
+              "outer_cells": 553359.677419355,
+              "patch_cells": 571805.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120472.421052632,
+              "local_occ_density_per_mm2": 15895.6666666667,
+              "lumen_cells": 691982602.794124,
+              "mean_cfu_ml": 105971111.111111,
+              "occ_frac": 1.0,
+              "outer_cells": 451771.578947368,
+              "patch_cells": 572244.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 227892658055.531,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1715733.0
+        }
+      },
+      "wall_elapsed_s": 265.003
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r06",
+      "artifact_sha256": {
+        "final_manifest": "7c1742710641f962938e79365323e1c955d3a0fc683e5f9e8aa4872a2e98e717",
+        "provenance": "52f8ce96fcccec0ae0b6651162cb6450763aa4cc6d264aabac7d629e02632b24",
+        "timeseries": "20388bf78630565fc793db1fdc462f87f19232cf133f774487fa0e7065e8be89"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:6",
+      "hard_failures": [],
+      "index": 6,
+      "provenance": {
+        "final_stool_cfu_per_g": 1271360.0,
+        "final_whole_mucosa_cfu_ml": 297419,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830106,
+      "timeseries": {
+        "max_abs_ledger_error": 9.000301361083984e-06,
+        "max_rel_ledger_error": 4.8533890164819753e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 332565.7410865872,
+          "lumen_cells": 286244140.3064298,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 318811.0,
+          "mucosa_r_cells": 533704.0,
+          "mucosa_s_cells": 754856.0,
+          "outer_mucosa_cells": 1274805.2589134132,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 202366.5,
+              "local_occ_density_per_mm2": 14990.1111111111,
+              "lumen_cells": 89126866.527097,
+              "mean_cfu_ml": 99934074.0740741,
+              "occ_frac": 1.0,
+              "outer_cells": 337277.5,
+              "patch_cells": 539644.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17115.4516129032,
+              "local_occ_density_per_mm2": 14738.3055555556,
+              "lumen_cells": 79152200.1481968,
+              "mean_cfu_ml": 98255370.3703704,
+              "occ_frac": 1.0,
+              "outer_cells": 513463.548387097,
+              "patch_cells": 530579.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 113083.789473684,
+              "local_occ_density_per_mm2": 14920.7777777778,
+              "lumen_cells": 117965073.631136,
+              "mean_cfu_ml": 99471851.8518519,
+              "occ_frac": 1.0,
+              "outer_cells": 424064.210526316,
+              "patch_cells": 537148.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 29292246754.6239,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1607371.0
+        }
+      },
+      "wall_elapsed_s": 237.407
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r07",
+      "artifact_sha256": {
+        "final_manifest": "b6291c98012c45127022ea0a4e40144b91f74f94bfc4895ac3c9752b03098f67",
+        "provenance": "a7e4c742ab39071f535501a2083e4db356fdf63d1254485642d0abcab1b4bfe6",
+        "timeseries": "03d6589039f4dd5da52c4fcb14be2f3d1b9020c17c587e514db9177722ab5131"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:7",
+      "hard_failures": [],
+      "index": 7,
+      "provenance": {
+        "final_stool_cfu_per_g": 20648900.0,
+        "final_whole_mucosa_cfu_ml": 318397,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830107,
+      "timeseries": {
+        "max_abs_ledger_error": 8.0108642578125e-05,
+        "max_rel_ledger_error": 2.294548041326552e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 354098.1377334467,
+          "lumen_cells": 3670000415.23731,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 552294.0,
+          "mucosa_r_cells": 507535.0,
+          "mucosa_s_cells": 659541.0,
+          "outer_mucosa_cells": 1365271.8622665529,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214961.625,
+              "local_occ_density_per_mm2": 15923.0833333333,
+              "lumen_cells": 1216073939.77364,
+              "mean_cfu_ml": 106153888.888889,
+              "occ_frac": 1.0,
+              "outer_cells": 358269.375,
+              "patch_cells": 573231.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18485.3548387097,
+              "local_occ_density_per_mm2": 15917.9444444444,
+              "lumen_cells": 1206562892.86599,
+              "mean_cfu_ml": 106119629.62963,
+              "occ_frac": 1.0,
+              "outer_cells": 554560.64516129,
+              "patch_cells": 573046.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120651.157894737,
+              "local_occ_density_per_mm2": 15919.25,
+              "lumen_cells": 1247363582.59768,
+              "mean_cfu_ml": 106128333.333333,
+              "occ_frac": 1.0,
+              "outer_cells": 452441.842105263,
+              "patch_cells": 573093.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 475749524016.688,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1719370.0
+        }
+      },
+      "wall_elapsed_s": 271.943
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r08",
+      "artifact_sha256": {
+        "final_manifest": "b8795c0f000564b2f939a056749aab5227f2bea67be1cadfd658130388b2364a",
+        "provenance": "2ad148a935dc6f530a0f40fe2c70317e3dee62bfb13a4985284c4c627cbde5ed",
+        "timeseries": "c13a36d0e68b9dffb4ef8d05a9e498df61591ecf9be313511f08ff5a49388eaa"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:8",
+      "hard_failures": [],
+      "index": 8,
+      "provenance": {
+        "final_stool_cfu_per_g": 31896800.0,
+        "final_whole_mucosa_cfu_ml": 318634,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830108,
+      "timeseries": {
+        "max_abs_ledger_error": 0.00010013580322265625,
+        "max_rel_ledger_error": 1.928981834631299e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 354474.9554329371,
+          "lumen_cells": 7066333734.10696,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 650798.0,
+          "mucosa_r_cells": 297334.0,
+          "mucosa_s_cells": 772593.0,
+          "outer_mucosa_cells": 1366250.044567063,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 215244.75,
+              "local_occ_density_per_mm2": 15944.0555555556,
+              "lumen_cells": 3212181890.96545,
+              "mean_cfu_ml": 106293703.703704,
+              "occ_frac": 1.0,
+              "outer_cells": 358741.25,
+              "patch_cells": 573986.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18491.2580645161,
+              "local_occ_density_per_mm2": 15923.0277777778,
+              "lumen_cells": 1658534991.29621,
+              "mean_cfu_ml": 106153518.518519,
+              "occ_frac": 1.0,
+              "outer_cells": 554737.741935484,
+              "patch_cells": 573229.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120738.947368421,
+              "local_occ_density_per_mm2": 15930.8333333333,
+              "lumen_cells": 2195616851.8453,
+              "mean_cfu_ml": 106205555.555556,
+              "occ_frac": 1.0,
+              "outer_cells": 452771.052631579,
+              "patch_cells": 573510.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 734901917769.607,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1720725.0
+        }
+      },
+      "wall_elapsed_s": 249.792
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r09",
+      "artifact_sha256": {
+        "final_manifest": "45cda21fc35771984f1de02a5b1040a1e6536a315a1f35f86b5a0f6d537add74",
+        "provenance": "f6cd98d7048ed056cde9b588708296a79bec8c06b651338ad34658a06b813444",
+        "timeseries": "1ea72b8d293d63e5cf81e627c111eb2a22241e8f53b98c7a8553c3a46a02d04b"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:9",
+      "hard_failures": [],
+      "index": 9,
+      "provenance": {
+        "final_stool_cfu_per_g": 7489920.0,
+        "final_whole_mucosa_cfu_ml": 316920,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830109,
+      "timeseries": {
+        "max_abs_ledger_error": 5.0067901611328125e-05,
+        "max_rel_ledger_error": 4.3053830389441275e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 353421.0568760612,
+          "lumen_cells": 1573447139.863503,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 1.0,
+          "mucosa_r_cells": 354647.0,
+          "mucosa_s_cells": 1357437.0,
+          "outer_mucosa_cells": 1358663.943123939,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214786.5,
+              "local_occ_density_per_mm2": 15910.1111111111,
+              "lumen_cells": 573241588.718415,
+              "mean_cfu_ml": 106067407.407407,
+              "occ_frac": 1.0,
+              "outer_cells": 357977.5,
+              "patch_cells": 572764.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18316.4516129032,
+              "local_occ_density_per_mm2": 15772.5,
+              "lumen_cells": 433351003.531448,
+              "mean_cfu_ml": 105150000.0,
+              "occ_frac": 1.0,
+              "outer_cells": 549493.548387097,
+              "patch_cells": 567810.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120318.105263158,
+              "local_occ_density_per_mm2": 15875.3055555556,
+              "lumen_cells": 566854547.61364,
+              "mean_cfu_ml": 105835370.37037,
+              "occ_frac": 1.0,
+              "outer_cells": 451192.894736842,
+              "patch_cells": 571511.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 172567722032.763,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1712085.0
+        }
+      },
+      "wall_elapsed_s": 292.541
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r10",
+      "artifact_sha256": {
+        "final_manifest": "7f0f888046379aa70a111ac9ad72b75c1fc40fdb7a17e0caecdbbb7366f84839",
+        "provenance": "67c7bc2a2f620a57171e45594f73369f014d52fe011edda528fbae13b13acefe",
+        "timeseries": "8bbdda87f23852cabbfbeb57b9d8407d42b4d3a826b4c32ece3a5b0f655a2589"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:10",
+      "hard_failures": [],
+      "index": 10,
+      "provenance": {
+        "final_stool_cfu_per_g": 6359300.0,
+        "final_whole_mucosa_cfu_ml": 315876,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830110,
+      "timeseries": {
+        "max_abs_ledger_error": 4.00543212890625e-05,
+        "max_rel_ledger_error": 3.8774389110955666e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 352242.37627334497,
+          "lumen_cells": 1326802741.714087,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 580838.0,
+          "mucosa_r_cells": 306847.0,
+          "mucosa_s_cells": 818711.0,
+          "outer_mucosa_cells": 1354153.623726655,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214420.125,
+              "local_occ_density_per_mm2": 15882.9722222222,
+              "lumen_cells": 471843542.224951,
+              "mean_cfu_ml": 105886481.481481,
+              "occ_frac": 1.0,
+              "outer_cells": 357366.875,
+              "patch_cells": 571787.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18283.935483871,
+              "local_occ_density_per_mm2": 15744.5,
+              "lumen_cells": 388973090.544403,
+              "mean_cfu_ml": 104963333.333333,
+              "occ_frac": 1.0,
+              "outer_cells": 548518.064516129,
+              "patch_cells": 566802.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 119538.315789474,
+              "local_occ_density_per_mm2": 15772.4166666667,
+              "lumen_cells": 465986108.944733,
+              "mean_cfu_ml": 105149444.444444,
+              "occ_frac": 1.0,
+              "outer_cells": 448268.684210526,
+              "patch_cells": 567807.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 146518212513.883,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1706396.0
+        }
+      },
+      "wall_elapsed_s": 281.238
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r11",
+      "artifact_sha256": {
+        "final_manifest": "1b4283fa72a55cc5b8ba7af9378c48088e743e4cf26e2df9de87646e4e0f4a9d",
+        "provenance": "02fba8304ef254a87608ff237f456978d2dc93380c3ca6011377451ac055986b",
+        "timeseries": "db25db95860d11c0b72c24b3d9785b7d4f1b7f81162f6f0edf0ac4ef93d6e4f2"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:11",
+      "hard_failures": [],
+      "index": 11,
+      "provenance": {
+        "final_stool_cfu_per_g": 1911420.0,
+        "final_whole_mucosa_cfu_ml": 297423,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830111,
+      "timeseries": {
+        "max_abs_ledger_error": 5.0067901611328125e-06,
+        "max_rel_ledger_error": 1.6299139230000334e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 331311.0294991514,
+          "lumen_cells": 313416800.837775,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 491607.0,
+          "mucosa_r_cells": 367634.0,
+          "mucosa_s_cells": 747227.0,
+          "outer_mucosa_cells": 1275156.970500849,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 201493.875,
+              "local_occ_density_per_mm2": 14925.4722222222,
+              "lumen_cells": 95313124.3331577,
+              "mean_cfu_ml": 99503148.1481482,
+              "occ_frac": 1.0,
+              "outer_cells": 335823.125,
+              "patch_cells": 537317.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17238.8387096774,
+              "local_occ_density_per_mm2": 14844.5555555556,
+              "lumen_cells": 97262869.7591283,
+              "mean_cfu_ml": 98963703.7037037,
+              "occ_frac": 1.0,
+              "outer_cells": 517165.161290323,
+              "patch_cells": 534404.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 112578.315789474,
+              "local_occ_density_per_mm2": 14854.0833333333,
+              "lumen_cells": 120840806.745489,
+              "mean_cfu_ml": 99027222.2222222,
+              "occ_frac": 1.0,
+              "outer_cells": 422168.684210526,
+              "patch_cells": 534747.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 44039053059.1191,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1606468.0
+        }
+      },
+      "wall_elapsed_s": 249.401
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r12",
+      "artifact_sha256": {
+        "final_manifest": "65724c8317aff5bfa7e53fcf6160c914e753cca3c5c672caf7589a5c5cd8121b",
+        "provenance": "35f9341c4b9510bd79b57604ef8892ec2ddd963ea3a3a126b42e924108bdc0ed",
+        "timeseries": "1b86c1f66398579a28a2da858a646e853f5c1c992f437bb1d6f8b7a6f92ce415"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:12",
+      "hard_failures": [],
+      "index": 12,
+      "provenance": {
+        "final_stool_cfu_per_g": 760165,
+        "final_whole_mucosa_cfu_ml": 290833,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830112,
+      "timeseries": {
+        "max_abs_ledger_error": 2.0265579223632812e-06,
+        "max_rel_ledger_error": 1.6674398831471773e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 324931.5097623094,
+          "lumen_cells": 136806464.8010608,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 691243.0,
+          "mucosa_r_cells": 460342.0,
+          "mucosa_s_cells": 419857.0,
+          "outer_mucosa_cells": 1246510.490237691,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 198998.25,
+              "local_occ_density_per_mm2": 14740.6111111111,
+              "lumen_cells": 51971322.6404641,
+              "mean_cfu_ml": 98270740.7407407,
+              "occ_frac": 1.0,
+              "outer_cells": 331663.75,
+              "patch_cells": 530662.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 16860.8387096774,
+              "local_occ_density_per_mm2": 14519.0555555556,
+              "lumen_cells": 40967273.6772075,
+              "mean_cfu_ml": 96793703.7037037,
+              "occ_frac": 1.0,
+              "outer_cells": 505825.161290323,
+              "patch_cells": 522686.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 109072.421052632,
+              "local_occ_density_per_mm2": 14391.5,
+              "lumen_cells": 43867868.4833892,
+              "mean_cfu_ml": 95943333.3333333,
+              "occ_frac": 1.0,
+              "outer_cells": 409021.578947368,
+              "patch_cells": 518094.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 17514190334.4138,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1571442.0
+        }
+      },
+      "wall_elapsed_s": 251.574
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r13",
+      "artifact_sha256": {
+        "final_manifest": "833a908c789cbdf5709d89ba8f16c87c6da396a84d2b391008b7fa8fca1bddb6",
+        "provenance": "18924ae3876176cbbc9c4607f2b70b8181a2876942fe4daff19cca153a6908c1",
+        "timeseries": "39da627e8ba311de633eee06316eaa971814343a7c6e4089d6bf7a71d5652c26"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:13",
+      "hard_failures": [],
+      "index": 13,
+      "provenance": {
+        "final_stool_cfu_per_g": 9358050.0,
+        "final_whole_mucosa_cfu_ml": 317763,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830113,
+      "timeseries": {
+        "max_abs_ledger_error": 4.00543212890625e-05,
+        "max_rel_ledger_error": 2.0662081443782368e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 353521.1457979628,
+          "lumen_cells": 1813369707.700982,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 583280.0,
+          "mucosa_r_cells": 386971.0,
+          "mucosa_s_cells": 745776.0,
+          "outer_mucosa_cells": 1362505.854202037,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214737.375,
+              "local_occ_density_per_mm2": 15906.4722222222,
+              "lumen_cells": 632135162.240915,
+              "mean_cfu_ml": 106043148.148148,
+              "occ_frac": 1.0,
+              "outer_cells": 357895.625,
+              "patch_cells": 572633.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18444.6129032258,
+              "local_occ_density_per_mm2": 15882.8611111111,
+              "lumen_cells": 567890035.144788,
+              "mean_cfu_ml": 105885740.740741,
+              "occ_frac": 1.0,
+              "outer_cells": 553338.387096774,
+              "patch_cells": 571783.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120339.157894737,
+              "local_occ_density_per_mm2": 15878.0833333333,
+              "lumen_cells": 613344510.315279,
+              "mean_cfu_ml": 105853888.888889,
+              "occ_frac": 1.0,
+              "outer_cells": 451271.842105263,
+              "patch_cells": 571611.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 215609530392.435,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1716027.0
+        }
+      },
+      "wall_elapsed_s": 273.492
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r14",
+      "artifact_sha256": {
+        "final_manifest": "47d1694efb1a07e4225f74ba68d5ab97c49b84b1a82ecde066bdb19f39a99387",
+        "provenance": "c293d1657d91396257d6835bc8e0039a6266787a51c229874bf4b5092ac9768b",
+        "timeseries": "d7c075287fb2d260adbda87fbbc1a81c8a369d095303f0b6b4f7208dda6a00bd"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:14",
+      "hard_failures": [],
+      "index": 14,
+      "provenance": {
+        "final_stool_cfu_per_g": 3001190.0,
+        "final_whole_mucosa_cfu_ml": 305362,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830114,
+      "timeseries": {
+        "max_abs_ledger_error": 1.3113021850585938e-05,
+        "max_rel_ledger_error": 2.8247931908017486e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 341914.6082342953,
+          "lumen_cells": 575410274.220836,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 523914.0,
+          "mucosa_r_cells": 444247.0,
+          "mucosa_s_cells": 682406.0,
+          "outer_mucosa_cells": 1308652.391765705,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 208820.25,
+              "local_occ_density_per_mm2": 15468.1666666667,
+              "lumen_cells": 209760974.156861,
+              "mean_cfu_ml": 103121111.111111,
+              "occ_frac": 1.0,
+              "outer_cells": 348033.75,
+              "patch_cells": 556854.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17581.5161290323,
+              "local_occ_density_per_mm2": 15139.6388888889,
+              "lumen_cells": 164541915.048,
+              "mean_cfu_ml": 100930925.925926,
+              "occ_frac": 1.0,
+              "outer_cells": 527445.483870968,
+              "patch_cells": 545027.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 115512.842105263,
+              "local_occ_density_per_mm2": 15241.2777777778,
+              "lumen_cells": 201107385.015975,
+              "mean_cfu_ml": 101608518.518519,
+              "occ_frac": 1.0,
+              "outer_cells": 433173.157894737,
+              "patch_cells": 548686.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 69147398009.7785,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1650567.0
+        }
+      },
+      "wall_elapsed_s": 253.84
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r15",
+      "artifact_sha256": {
+        "final_manifest": "98b80762cf4268cdeb05399dc64dc36ed435130e24a9940ae3471a395ad3a7b1",
+        "provenance": "1d6232e742e66564bab17496ed4c94a698a3609917113e4616fbae77cad564dd",
+        "timeseries": "e38629dea0b7a079e30edc35b2340291ba94375481991fb2379369324f9dcde5"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:15",
+      "hard_failures": [],
+      "index": 15,
+      "provenance": {
+        "final_stool_cfu_per_g": 11617100.0,
+        "final_whole_mucosa_cfu_ml": 318167,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830115,
+      "timeseries": {
+        "max_abs_ledger_error": 5.0067901611328125e-05,
+        "max_rel_ledger_error": 2.455837987672774e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 353968.5672750421,
+          "lumen_cells": 2630632788.031765,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 672546.0,
+          "mucosa_r_cells": 375993.0,
+          "mucosa_s_cells": 669678.0,
+          "outer_mucosa_cells": 1364248.432724958,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214928.625,
+              "local_occ_density_per_mm2": 15920.6388888889,
+              "lumen_cells": 1096028613.31791,
+              "mean_cfu_ml": 106137592.592593,
+              "occ_frac": 1.0,
+              "outer_cells": 358214.375,
+              "patch_cells": 573143.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18462.2580645161,
+              "local_occ_density_per_mm2": 15898.0555555556,
+              "lumen_cells": 671093599.927525,
+              "mean_cfu_ml": 105987037.037037,
+              "occ_frac": 1.0,
+              "outer_cells": 553867.741935484,
+              "patch_cells": 572330.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120577.684210526,
+              "local_occ_density_per_mm2": 15909.5555555556,
+              "lumen_cells": 863510574.78633,
+              "mean_cfu_ml": 106063703.703704,
+              "occ_frac": 1.0,
+              "outer_cells": 452166.315789474,
+              "patch_cells": 572744.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 267658660402.01,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1718217.0
+        }
+      },
+      "wall_elapsed_s": 277.283
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r16",
+      "artifact_sha256": {
+        "final_manifest": "a04efa57edf31306b7a828cc8b96f7ba8030e4d9c882e0fb2e45fcc743ae81c7",
+        "provenance": "548b44009b278b264f33b4fa034ccb09a271e3a2ce728a9da530889b57814422",
+        "timeseries": "6655bea75e22e6c096a12f428b0b002deb9d8109e9e2f22d577496a714cf4d32"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:16",
+      "hard_failures": [],
+      "index": 16,
+      "provenance": {
+        "final_stool_cfu_per_g": 4838290.0,
+        "final_whole_mucosa_cfu_ml": 312376,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830116,
+      "timeseries": {
+        "max_abs_ledger_error": 3.0040740966796875e-05,
+        "max_rel_ledger_error": 3.0844161687594774e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 348035.7366298808,
+          "lumen_cells": 912032459.548496,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 749089.0,
+          "mucosa_r_cells": 366710.0,
+          "mucosa_s_cells": 571404.0,
+          "outer_mucosa_cells": 1339167.263370119,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 212463.375,
+              "local_occ_density_per_mm2": 15738.0277777778,
+              "lumen_cells": 294000414.916421,
+              "mean_cfu_ml": 104920185.185185,
+              "occ_frac": 1.0,
+              "outer_cells": 354105.625,
+              "patch_cells": 566569.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18158.6774193548,
+              "local_occ_density_per_mm2": 15636.6388888889,
+              "lumen_cells": 322234480.477173,
+              "mean_cfu_ml": 104244259.259259,
+              "occ_frac": 1.0,
+              "outer_cells": 544760.322580645,
+              "patch_cells": 562919.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 117413.684210526,
+              "local_occ_density_per_mm2": 15492.0833333333,
+              "lumen_cells": 295797564.154902,
+              "mean_cfu_ml": 103280555.555556,
+              "occ_frac": 1.0,
+              "outer_cells": 440301.315789474,
+              "patch_cells": 557715.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 111474207417.88,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1687203.0
+        }
+      },
+      "wall_elapsed_s": 271.713
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r17",
+      "artifact_sha256": {
+        "final_manifest": "ab96a6cb130a437b1c4170f49434da74b49bc332cfb7f6788f2ab6d751497eac",
+        "provenance": "e49827ecea789798f175a6e4a528f7b063b3ce30129bc0e9b78cf0599cb8d0bc",
+        "timeseries": "9827a57f3e1ab327b43adeb26848f6eead68317f9d04d8a973c911d25bf73269"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:17",
+      "hard_failures": [],
+      "index": 17,
+      "provenance": {
+        "final_stool_cfu_per_g": 4180730.0,
+        "final_whole_mucosa_cfu_ml": 308758,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830117,
+      "timeseries": {
+        "max_abs_ledger_error": 1.609325408935547e-05,
+        "max_rel_ledger_error": 2.476340168691339e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 343958.0227079793,
+          "lumen_cells": 719258566.304831,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 340437.0,
+          "mucosa_r_cells": 425354.0,
+          "mucosa_s_cells": 901858.0,
+          "outer_mucosa_cells": 1323690.977292021,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 209752.875,
+              "local_occ_density_per_mm2": 15537.25,
+              "lumen_cells": 230675669.027562,
+              "mean_cfu_ml": 103581666.666667,
+              "occ_frac": 1.0,
+              "outer_cells": 349588.125,
+              "patch_cells": 559341.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17936.5161290323,
+              "local_occ_density_per_mm2": 15445.3333333333,
+              "lumen_cells": 249229368.843811,
+              "mean_cfu_ml": 102968888.888889,
+              "occ_frac": 1.0,
+              "outer_cells": 538095.483870968,
+              "patch_cells": 556032.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 116268.631578947,
+              "local_occ_density_per_mm2": 15341.0,
+              "lumen_cells": 239353528.433458,
+              "mean_cfu_ml": 102273333.333333,
+              "occ_frac": 1.0,
+              "outer_cells": 436007.368421053,
+              "patch_cells": 552276.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 96324073638.6566,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1667649.0
+        }
+      },
+      "wall_elapsed_s": 296.256
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r18",
+      "artifact_sha256": {
+        "final_manifest": "5fb2f219da3dcf455bcb5df8d987d2cd8c762fa3f72a98806e6aeeb34d540ad3",
+        "provenance": "dab21c774b9890ad11eda3e8b883eb9a449e1124b128dfe3b2510c66e1d3aff1",
+        "timeseries": "4d9fbdbd9a9f36257fe8456183550029003326259a09487e9a313438b7477c1c"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:18",
+      "hard_failures": [],
+      "index": 18,
+      "provenance": {
+        "final_stool_cfu_per_g": 9209210.0,
+        "final_whole_mucosa_cfu_ml": 317626,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830118,
+      "timeseries": {
+        "max_abs_ledger_error": 3.0040740966796875e-05,
+        "max_rel_ledger_error": 2.012633722895844e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 353381.0237691001,
+          "lumen_cells": 1660517335.859425,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 442808.0,
+          "mucosa_r_cells": 484102.0,
+          "mucosa_s_cells": 788382.0,
+          "outer_mucosa_cells": 1361910.9762309,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 214689.0,
+              "local_occ_density_per_mm2": 15902.8888888889,
+              "lumen_cells": 569844673.64181,
+              "mean_cfu_ml": 106019259.259259,
+              "occ_frac": 1.0,
+              "outer_cells": 357815.0,
+              "patch_cells": 572504.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 18438.1290322581,
+              "local_occ_density_per_mm2": 15877.2777777778,
+              "lumen_cells": 543326894.727144,
+              "mean_cfu_ml": 105848518.518519,
+              "occ_frac": 1.0,
+              "outer_cells": 553143.870967742,
+              "patch_cells": 571582.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 120253.894736842,
+              "local_occ_density_per_mm2": 15866.8333333333,
+              "lumen_cells": 547345767.490471,
+              "mean_cfu_ml": 105778888.888889,
+              "occ_frac": 1.0,
+              "outer_cells": 450952.105263158,
+              "patch_cells": 571206.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 212180107201.536,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1715292.0
+        }
+      },
+      "wall_elapsed_s": 308.691
+    },
+    {
+      "arm_id": "human_longitudinal_mech_r19",
+      "artifact_sha256": {
+        "final_manifest": "19459fd800bc5819843d64d829a673d9e7b4a6209a8a8c605508ce521cc26e57",
+        "provenance": "0703948802996469ddb6322829dbdf98cf6afc9582c4495cafb7d20fe4709277",
+        "timeseries": "742d6391f08505c488b52e0f4846b7fedc78476a9c120257d8f332ef9e99090f"
+      },
+      "batch_job_id": "a271be72-9ede-4cf0-b1dc-20a9e656c518:19",
+      "hard_failures": [],
+      "index": 19,
+      "provenance": {
+        "final_stool_cfu_per_g": 958644,
+        "final_whole_mucosa_cfu_ml": 294814,
+        "host_scale_warning": false,
+        "hydraulic_to_stool_ratio": 3,
+        "ledger_closed": true,
+        "patch_table_version": "patch_table_v2_coupled_ecology_v2",
+        "regions": {
+          "cecum": {
+            "exit_scale": 7.25,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "descending": {
+            "exit_scale": 9.58333,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          },
+          "transverse": {
+            "exit_scale": 8.16667,
+            "f_ecoli": 0.003,
+            "n_active_patches": 400,
+            "patch_supply_scale": 1
+          }
+        },
+        "stratum_weights": [
+          0.1,
+          0.45,
+          0.45
+        ],
+        "t_unit_source": "measured_knot_monotone_clamped"
+      },
+      "seed": 830119,
+      "timeseries": {
+        "max_abs_ledger_error": 2.0265579223632812e-06,
+        "max_rel_ledger_error": 1.482563605159265e-14,
+        "min_ledger_ok": 1,
+        "row_count": 12960,
+        "terminal": {
+          "inner_mucosa_cells": 330411.0515704582,
+          "lumen_cells": 211224088.1514282,
+          "mean_occupancy_frac": 1.0,
+          "mucosa_c_cells": 479936.0,
+          "mucosa_r_cells": 625047.0,
+          "mucosa_s_cells": 488637.0,
+          "outer_mucosa_cells": 1263208.9484295421,
+          "regions": {
+            "cecum": {
+              "effective_exit_scale": 7.25,
+              "inner_cells": 203284.875,
+              "local_occ_density_per_mm2": 15058.1388888889,
+              "lumen_cells": 89653170.8492592,
+              "mean_cfu_ml": 100387592.592593,
+              "occ_frac": 1.0,
+              "outer_cells": 338808.125,
+              "patch_cells": 542093.0
+            },
+            "descending": {
+              "effective_exit_scale": 9.58333333333334,
+              "inner_cells": 17054.3870967742,
+              "local_occ_density_per_mm2": 14685.7222222222,
+              "lumen_cells": 59511239.1711016,
+              "mean_cfu_ml": 97904814.8148148,
+              "occ_frac": 1.0,
+              "outer_cells": 511631.612903226,
+              "patch_cells": 528686.0
+            },
+            "transverse": {
+              "effective_exit_scale": 8.16666666666667,
+              "inner_cells": 110071.789473684,
+              "local_occ_density_per_mm2": 14523.3611111111,
+              "lumen_cells": 62059678.1310674,
+              "mean_cfu_ml": 96822407.4074074,
+              "occ_frac": 1.0,
+              "outer_cells": 412769.210526316,
+              "patch_cells": 522841.0
+            }
+          },
+          "step": 259200,
+          "stool_cum": 22087151436.8099,
+          "time_s": 15552000.0,
+          "total_mucosa_cells": 1593620.0
+        }
+      },
+      "wall_elapsed_s": 224.075
+    }
+  ],
+  "check_failures": [],
+  "checks": {
+    "array_size_20": true,
+    "collection_complete": true,
+    "collection_failure_count_zero": true,
+    "collection_readout_valid_20": true,
+    "collection_record_count_20": true,
+    "collection_recovery_candidates_zero": true,
+    "collection_verified_complete": true,
+    "distinct_arm_ids": true,
+    "distinct_batch_job_ids": true,
+    "distinct_final_manifest_hashes": true,
+    "distinct_input_hashes": true,
+    "distinct_provenance_hashes": true,
+    "distinct_timeseries_hashes": true,
+    "execution_sha_bound": true,
+    "image_digest_bound": true,
+    "job_definition_timeout_21600": true,
+    "launch_manifest_arm_census_bound": true,
+    "launch_manifest_sha256_bound": true,
+    "no_host_scale_warning": true,
+    "queue_cpu_spot": true,
+    "seed_census_exact": true
+  },
+  "constants": {
+    "expected_base_image": "gutibm-candidate-successor:fceb08b1",
+    "expected_binary_sha256": "56a424289cfaaecb9292c2100151f1a5d40d842ddfa11d8c0c6c2f104e05c0e8",
+    "expected_execution_sha": "fceb08b1b818569da6914d32d70d4367e1845837",
+    "expected_image_digest": "sha256:f2f43cf547f724aab2558fcf3723876fa20693fc6eb4bd8b028b354806d964b7",
+    "expected_patch_table_sha256": "efc610cfe61a3a3e7cfc778c67b29eb2c091d7ea8a276eec34cc0cf38902386d",
+    "expected_steps": 259200,
+    "expected_total_time_s": 15552000.0
+  },
+  "failure_count": 0,
+  "failures": [],
+  "passed": true,
+  "schema": "release_v220_f3a_long01_canary_readout.v1",
+  "telemetry": {
+    "host_scale_warning_count": 0,
+    "terminal_inner_mucosa_cells": {
+      "max": 354474.9554329371,
+      "mean": 345358.26780560275,
+      "median": 350455.2707979629,
+      "min": 324931.5097623094
+    },
+    "terminal_lumen_cells": {
+      "max": 7066333734.10696,
+      "mean": 1484724171.2025368,
+      "median": 1125766670.2463214,
+      "min": 136806464.8010608
+    },
+    "terminal_stool_exports_cells": {
+      "max": 734901917769.607,
+      "mean": 173353102556.8504,
+      "median": 135352818870.635,
+      "min": 17514190334.4138
+    },
+    "terminal_total_mucosa_cells": {
+      "max": 1720725.0,
+      "mean": 1673601.2,
+      "median": 1697680.5,
+      "min": 1571442.0
+    },
+    "unique_terminal_total_mucosa_count": 20,
+    "wall_elapsed_s": {
+      "max": 310.387,
+      "mean": 268.4214,
+      "median": 271.828,
+      "min": 224.075
+    }
+  }
+}

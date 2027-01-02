@@ -1,0 +1,50 @@
+{
+  "arm_content_modified": false,
+  "campaign_gate": "submit canary only after explicit user authorization; stop and report after canary readout before main submission",
+  "canary": {
+    "arms": 20,
+    "benchmark_cell": "LONG-01",
+    "manifest": "manifest_f3a_primary_heldout_canary20.json",
+    "manifest_sha256": "b3d7904c0782fee6e9b17dcb9d355b754785c8651bd567e8d3cb137abc523afb",
+    "sub_wave": "F3a_primary_heldout"
+  },
+  "canary_launch_id": "release-v2.2.0-fceb08b1-canary",
+  "main_after_canary_pass": {
+    "manifests": [
+      {
+        "arms": 71,
+        "file": "manifest_f3a_primary_heldout_remainder71.json",
+        "sha256": "eac6b894140eb242a5b84b78901fc2367d8406039bb7da110c30a9b0dc4800b4"
+      },
+      {
+        "arms": 131,
+        "file": "manifest_f3b_null_and_purge.json",
+        "sha256": "a67532a8513e8a066bc9bc88773b4823d733072c5c51bc61c33daef65404050a"
+      },
+      {
+        "arms": 20,
+        "file": "manifest_f3b_purge_controls.json",
+        "sha256": "c8a738301a9b132b7bb0e1fc8e9d790f41f07e05a6d70c3ab62ca162e05fd508"
+      },
+      {
+        "arms": 146,
+        "file": "manifest_f3c_global_sensitivity.json",
+        "sha256": "945967af6e75bf69902b1568e58cbb8ce663ec31e0a3b2c8294f0fdf53c5c76c"
+      },
+      {
+        "arms": 140,
+        "file": "manifest_f3d_human_lysogen.json",
+        "sha256": "f35c8a3daf2b97e9f8f1a70a62a0c274592877139fec121c8924168a64aa2922"
+      },
+      {
+        "arms": 80,
+        "file": "manifest_f3d_murine_lysogen.json",
+        "sha256": "9f39e840963afb93a84565688b97794380ecd2927c7fa9fe169b0aaeaaa03a81"
+      }
+    ],
+    "total_arms": 588
+  },
+  "main_launch_id": "release-v2.2.0-fceb08b1",
+  "schema": "release_v220_wave_f3_launch_plan.v1",
+  "total_production_f3_arms_including_canary": 608
+}

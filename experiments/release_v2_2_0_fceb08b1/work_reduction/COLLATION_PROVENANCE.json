@@ -1,0 +1,17 @@
+{
+  "artifact_contract": "gutibm_layer2_artifact_manifest.v1",
+  "collection_inputs": [
+    "experiments/release_v2_2_0_fceb08b1/work_canary_collection/CYCLE8_COLLECTION.json",
+    "experiments/release_v2_2_0_fceb08b1/work_main_collection/CYCLE8_COLLECTION.json"
+  ],
+  "completeness": {
+    "core": 388,
+    "f3d": 220,
+    "total": 608
+  },
+  "extraction_contract": "Collate collected v2.2.0 Wave F3/F3d artifacts into evaluator input JSON.\n\nExtraction contract (explicit, deterministic):\n* Current-abundance endpoints sum mucosal and luminal cells across the three regions.\n* Fecal C/S/R endpoints use the descending-region stool-window columns; cecum and\n  transverse rows carry zeros because the stool window is a terminal compartment.\n* MUC-QPCR inputs use provenance ``macro_mucosal_cfu_ml`` restricted to the target\n  anatomical stratum: cecum as the model right-colon proxy for MUC-QPCR-02 and\n  descending as the model left-colon proxy for MUC-QPCR-03. MUC-16S-01 uses the\n  provenance focal macro density and ``enterobacteriaceae_fraction`` to infer a\n  background density. MUC-16S-05 uses focal inner/outer mucosal cells with a\n  depth-homogeneous background offset; the background cancels in the superficial/deep\n  ratio. This is an approximation forced by the artifact contract, not a directly\n  modeled background-flora census.\n* Purge rebound is terminal total mucosal cells >= 50% of the immediate pre-purge\n  (168 h) total mucosal census. The evaluator input format does not define this\n  threshold, so this operational definition is disclosed rather than implicit.\n* KIN-COL-11 is deliberately omitted because v2.2.0 artifacts contain only final\n  checkpoint toxin state, not a luminal-toxin time series.\n* LONG-01/02/08 null residuals are operational reductions from final lineage/strain\n  provenance. They are not claims that the evaluator implements the full literature\n  target definitions.\n",
+  "kin_col11_status": "omitted_observability_gap_no_luminal_toxin_timeseries",
+  "prophage_burst_routing_extraction": "zero by engine contract; v2.2.0 provenance exposes separate mucosal/luminal prophage death ledgers and no burst-routing counter",
+  "purge_rebound_rule": "terminal_total_mucosa >= 0.5 * immediate_prepurge_total_mucosa",
+  "schema": "release_v220_wave_f3_collation.v1"
+}

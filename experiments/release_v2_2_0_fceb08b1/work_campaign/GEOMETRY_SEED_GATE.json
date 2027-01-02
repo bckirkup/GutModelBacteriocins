@@ -1,0 +1,77 @@
+{
+  "f3a_canary_checks": {
+    "all_human_mri_v2": true,
+    "all_long01": true,
+    "canary_remainder_disjoint": true,
+    "remainder_excludes_long01": true,
+    "seeds_exact_830100_830119": true,
+    "split_union_exactly_full_f3a": true
+  },
+  "f3c_col07_coupling_draws_valid": 18,
+  "f3c_paired_mc_draws_valid": 64,
+  "f3d_seed_census": {
+    "manifest_f3d_human_lysogen.json": {
+      "cells": 7,
+      "exact_20_unique_seeds_per_cell": true
+    },
+    "manifest_f3d_murine_lysogen.json": {
+      "cells": 4,
+      "exact_20_unique_seeds_per_cell": true
+    }
+  },
+  "failures": [],
+  "host_preset_counts": {
+    "carnivore_fast": 10,
+    "human_mri_v2": 354,
+    "murine_consistent": 10,
+    "murine_conventional_spf": 84,
+    "murine_strep_spf": 110,
+    "porcine_consistent": 30,
+    "rat_consistent": 10
+  },
+  "manifest_rows": {
+    "manifest_f3a_primary_heldout_canary20.json": {
+      "problems": [],
+      "total_arms": 20
+    },
+    "manifest_f3a_primary_heldout_remainder71.json": {
+      "problems": [],
+      "total_arms": 71
+    },
+    "manifest_f3b_null_and_purge.json": {
+      "problems": [],
+      "total_arms": 131
+    },
+    "manifest_f3b_purge_controls.json": {
+      "problems": [],
+      "total_arms": 20
+    },
+    "manifest_f3c_global_sensitivity.json": {
+      "problems": [],
+      "total_arms": 146
+    },
+    "manifest_f3d_human_lysogen.json": {
+      "problems": [],
+      "total_arms": 140
+    },
+    "manifest_f3d_murine_lysogen.json": {
+      "problems": [],
+      "total_arms": 80
+    }
+  },
+  "passed": true,
+  "required_layer3_geometry": {
+    "ecology_v2_enabled": true,
+    "enabled": true,
+    "interfaces_v2_mode": true,
+    "lumen_seed_cells": 100000000.0,
+    "n_patches_per_region": 400,
+    "patch_table_v2_stratum_supply_mode": "layer2_stratum_defaults",
+    "use_patch_table_v2": true
+  },
+  "schema": "release_v220_geometry_seed_gate.v1",
+  "total_config_count": 608,
+  "total_manifest_arms_including_split": 608,
+  "unique_arm_ids": 608,
+  "unique_config_hashes": 608
+}

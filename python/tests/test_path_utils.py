@@ -11,6 +11,7 @@ from gut_ibm_tools.path_utils import (
     prepare_output_directory,
     prepare_output_file,
     replace_file_atomically,
+    validate_input_directory,
     validate_input_path,
     validate_input_path_within,
     validate_output_path,
@@ -34,6 +35,33 @@ def test_validate_input_path_requires_existing_file(tmp_path: Path) -> None:
     target.write_bytes(b"data")
     resolved = validate_input_path(target)
     assert resolved == target.resolve()
+
+
+def test_validate_input_directory_requires_existing_directory(tmp_path: Path) -> None:
+    root = tmp_path / "records"
+    root.mkdir()
+    assert validate_input_directory(root) == root.resolve()
+
+    target = tmp_path / "file.json"
+    target.write_text("{}", encoding="utf-8")
+    with pytest.raises(PathValidationError, match="not a directory"):
+        validate_input_directory(target)
+
+    with pytest.raises(PathValidationError, match="traversal"):
+        validate_input_directory(tmp_path / ".." / "escape")
+
+
+def test_validate_input_directory_accepts_current_directory() -> None:
+    assert validate_input_directory(".") == Path.cwd().resolve()
+
+
+def test_validate_input_directory_accepts_current_directory_with_ampersand(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "R&D"
+    workspace.mkdir()
+    monkeypatch.chdir(workspace)
+    assert validate_input_directory(".") == workspace.resolve()
 
 
 def test_validate_input_path_within_accepts_nested_file(tmp_path: Path) -> None:
