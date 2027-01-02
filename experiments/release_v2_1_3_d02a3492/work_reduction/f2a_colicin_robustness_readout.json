@@ -1,0 +1,721 @@
+{
+  "extraction_ledger": {
+    "failures": [],
+    "n_failures": 0,
+    "n_written": 90,
+    "rows": [
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s0p25_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_Crypt_healthy_dtn_s4p0_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s0p25_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_healthy_dtn_s4p0_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s0p25_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_healthy_dtn_s4p0_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_Crypt_antibiotic_dtn_s1p0_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_ExposedProximal_antibiotic_dtn_s1p0_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262001",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262001
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262002",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262002
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262003",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262003
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262004",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262004
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262005",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262005
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262006",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262006
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262007",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262007
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262008",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262008
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262009",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262009
+      },
+      {
+        "arm_id": "colicin_ExposedDistal_antibiotic_dtn_s1p0_seed20262010",
+        "block": "colicin_kernel_robustness",
+        "seed": 20262010
+      }
+    ],
+    "schema": "wave_f2a_colicin_record_extraction_v1"
+  },
+  "injected_reference_t_unit_mol_m3": 1.4370106621732902e-08,
+  "kernel_measurement_window_h": [
+    24.0,
+    92.0
+  ],
+  "knots": [
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.102896,
+        "max": 1.275425942e-08,
+        "mean": 1.064575714e-08,
+        "min": 9.072500473e-09,
+        "n": 10,
+        "sd": 1.095400773e-09
+      },
+      "implied_t_unit_over_injected_reference": 0.7408265939,
+      "kills_per_sos": {
+        "cv": 0.707206,
+        "max": 3.091891892,
+        "mean": 1.289925124,
+        "min": 0.3243243243,
+        "n": 10,
+        "sd": 0.9122428875
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "stratum": "Crypt",
+      "supply_mult": 1.0,
+      "window_delta_colicin_kills_total": 2895.0,
+      "window_delta_sos_inductions_total": 2395.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.155621,
+        "max": 3.934246142e-09,
+        "mean": 2.930812418e-09,
+        "min": 2.305106102e-09,
+        "n": 10,
+        "sd": 4.560969348e-10
+      },
+      "implied_t_unit_over_injected_reference": 0.2039520301,
+      "kills_per_sos": {
+        "cv": 0.21247,
+        "max": 2.24137931,
+        "mean": 1.621488101,
+        "min": 1.0,
+        "n": 10,
+        "sd": 0.3445170904
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "stratum": "Crypt",
+      "supply_mult": 0.25,
+      "window_delta_colicin_kills_total": 660.0,
+      "window_delta_sos_inductions_total": 422.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.113213,
+        "max": 2.721724533e-08,
+        "mean": 2.222921829e-08,
+        "min": 1.855766172e-08,
+        "n": 10,
+        "sd": 2.516644634e-09
+      },
+      "implied_t_unit_over_injected_reference": 1.546906984,
+      "kills_per_sos": {
+        "cv": 0.576688,
+        "max": 0.8519924099,
+        "mean": 0.4016956897,
+        "min": 0.1097972973,
+        "n": 10,
+        "sd": 0.2316529527
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "stratum": "Crypt",
+      "supply_mult": 4.0,
+      "window_delta_colicin_kills_total": 2258.0,
+      "window_delta_sos_inductions_total": 5704.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.099344,
+        "max": 1.372306832e-08,
+        "mean": 1.145769091e-08,
+        "min": 9.742808122e-09,
+        "n": 10,
+        "sd": 1.138247649e-09
+      },
+      "implied_t_unit_over_injected_reference": 0.7973281769,
+      "kills_per_sos": {
+        "cv": 0.514942,
+        "max": 2.353680431,
+        "mean": 1.255290678,
+        "min": 0.4979079498,
+        "n": 10,
+        "sd": 0.6464018325
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "stratum": "ExposedDistal",
+      "supply_mult": 1.0,
+      "window_delta_colicin_kills_total": 7622.0,
+      "window_delta_sos_inductions_total": 6365.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.118646,
+        "max": 3.901296261e-09,
+        "mean": 3.337442219e-09,
+        "min": 2.702864373e-09,
+        "n": 10,
+        "sd": 3.959733765e-10
+      },
+      "implied_t_unit_over_injected_reference": 0.2322489531,
+      "kills_per_sos": {
+        "cv": 0.290739,
+        "max": 2.663157895,
+        "mean": 1.805861188,
+        "min": 1.135338346,
+        "n": 10,
+        "sd": 0.5250351176
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "stratum": "ExposedDistal",
+      "supply_mult": 0.25,
+      "window_delta_colicin_kills_total": 1905.0,
+      "window_delta_sos_inductions_total": 1112.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.102495,
+        "max": 1.885549131e-08,
+        "mean": 1.596048974e-08,
+        "min": 1.355144469e-08,
+        "n": 10,
+        "sd": 1.635870626e-09
+      },
+      "implied_t_unit_over_injected_reference": 1.110673021,
+      "kills_per_sos": {
+        "cv": 0.649118,
+        "max": 1.674285714,
+        "mean": 0.7512219928,
+        "min": 0.2276422764,
+        "n": 10,
+        "sd": 0.4876313839
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "stratum": "ExposedDistal",
+      "supply_mult": 4.0,
+      "window_delta_colicin_kills_total": 6952.0,
+      "window_delta_sos_inductions_total": 9475.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.103525,
+        "max": 1.420118803e-08,
+        "mean": 1.188800331e-08,
+        "min": 1.046992756e-08,
+        "n": 10,
+        "sd": 1.230699916e-09
+      },
+      "implied_t_unit_over_injected_reference": 0.8272731456,
+      "kills_per_sos": {
+        "cv": 0.53584,
+        "max": 2.288495575,
+        "mean": 1.284679137,
+        "min": 0.352303523,
+        "n": 10,
+        "sd": 0.6883820091
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "stratum": "ExposedProximal",
+      "supply_mult": 1.0,
+      "window_delta_colicin_kills_total": 8114.0,
+      "window_delta_sos_inductions_total": 6557.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.176492,
+        "max": 4.397416062e-09,
+        "mean": 3.229770056e-09,
+        "min": 2.566128334e-09,
+        "n": 10,
+        "sd": 5.700286328e-10
+      },
+      "implied_t_unit_over_injected_reference": 0.2247561651,
+      "kills_per_sos": {
+        "cv": 0.434117,
+        "max": 2.954022989,
+        "mean": 1.728238765,
+        "min": 0.5569620253,
+        "n": 10,
+        "sd": 0.7502572623
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "stratum": "ExposedProximal",
+      "supply_mult": 0.25,
+      "window_delta_colicin_kills_total": 1774.0,
+      "window_delta_sos_inductions_total": 1130.0
+    },
+    {
+      "implied_t_unit_mol_m3": {
+        "cv": 0.101643,
+        "max": 1.918888453e-08,
+        "mean": 1.660181438e-08,
+        "min": 1.406452616e-08,
+        "n": 10,
+        "sd": 1.68746432e-09
+      },
+      "implied_t_unit_over_injected_reference": 1.155302102,
+      "kills_per_sos": {
+        "cv": 0.647821,
+        "max": 1.690721649,
+        "mean": 0.6395784255,
+        "min": 0.2579001019,
+        "n": 10,
+        "sd": 0.4143320942
+      },
+      "n_seeds": 10,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "stratum": "ExposedProximal",
+      "supply_mult": 4.0,
+      "window_delta_colicin_kills_total": 6004.0,
+      "window_delta_sos_inductions_total": 9596.0
+    }
+  ],
+  "records_extracted": 90,
+  "regime_supply_summary": [
+    {
+      "across_stratum_max_mol_m3": 1.188800331e-08,
+      "across_stratum_mean_implied_t_unit_mol_m3": 1.133048379e-08,
+      "across_stratum_min_mol_m3": 1.064575714e-08,
+      "oxygen_regime": "tissue_robin_antibiotic_dtn",
+      "supply_mult": 1.0
+    },
+    {
+      "across_stratum_max_mol_m3": 3.337442219e-09,
+      "across_stratum_mean_implied_t_unit_mol_m3": 3.166008231e-09,
+      "across_stratum_min_mol_m3": 2.930812418e-09,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 0.25
+    },
+    {
+      "across_stratum_max_mol_m3": 2.222921829e-08,
+      "across_stratum_mean_implied_t_unit_mol_m3": 1.82638408e-08,
+      "across_stratum_min_mol_m3": 1.596048974e-08,
+      "oxygen_regime": "tissue_robin_healthy_dtn",
+      "supply_mult": 4.0
+    }
+  ],
+  "schema": "release_v213_f2a_colicin_robustness_readout.v1",
+  "systematic_supply_dependence": {
+    "healthy_high_over_low_supply_mean_ratio": 5.768728149,
+    "interpretation": "implied t_unit is materially larger at healthy supply_mult=4.0 than at supply_mult=0.25; low cross-seed CVs make this a systematic regime dependence rather than replicate noise. This constrains use of one supply-invariant post-Wave-F1 scalar across the robustness envelope."
+  }
+}
