@@ -1,0 +1,14 @@
+{
+  "dry_run": false,
+  "launch_id": "release-v2.2.0-fceb08b1",
+  "sub_waves": {
+    "F3a_primary_heldout": "85ad17c4-1cdf-479d-94df-90ef203c6c3c",
+    "F3b_null_and_purge": "29e79906-fc3d-4f57-b6f9-11b21e66928a",
+    "F3b_purge_controls": "299670d1-7a7f-4221-a25e-33124c11623a",
+    "F3c_global_sensitivity": "ee08afef-bf38-47a9-8a55-3cb508f7cab1",
+    "F3d_human_lysogen": "4231d493-2754-4d16-90c5-116a502878e3",
+    "F3d_murine_lysogen": "515c961b-8766-46f4-8b6a-e95cfd6c58ab"
+  },
+  "total_arms": 588,
+  "wave": "f3"
+}

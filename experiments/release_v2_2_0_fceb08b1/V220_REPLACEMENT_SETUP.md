@@ -1,6 +1,6 @@
 # Release v2.2.0 Replacement Wave F3/F3d Setup Ledger
 
-State: **20-arm canary passed; 588-arm main package not submitted**. This ledger is the durable handoff for the replacement post-PR-674 campaign line.
+State: **20-arm canary passed; 588-arm main package submitted and running**. This ledger is the durable handoff for the replacement post-PR-674 campaign line.
 
 ## Release image and PatchTableV2 pins
 
@@ -63,6 +63,6 @@ Strict collection passed **20/20 valid completion receipts, zero recovery candid
 
 ## Submission gate
 
-Only the 20-arm canary has been submitted. The 588-arm main package remains unsubmitted. Under the campaign rules, the next mutating step is submission of that six-array main package, and it requires explicit user authorization immediately before execution.
+Following explicit user authorization, the 588-arm main package was submitted under launch `release-v2.2.0-fceb08b1` across six bounded arrays: F3a remainder 71 parent `85ad17c4-1cdf-479d-94df-90ef203c6c3c`, F3b null/purge 131 parent `29e79906-fc3d-4f57-b6f9-11b21e66928a`, F3b purge controls 20 parent `299670d1-7a7f-4221-a25e-33124c11623a`, F3c 146 parent `ee08afef-bf38-47a9-8a55-3cb508f7cab1`, F3d human 140 parent `4231d493-2754-4d16-90c5-116a502878e3`, and F3d murine 80 parent `515c961b-8766-46f4-8b6a-e95cfd6c58ab`. Initial scan: all 588 arms `RUNNABLE`, zero failures (`work_campaign/f3_main_scan_initial.json`). The next operational step is scan/repair/collect to completion-receipt parity; no additional launch widening is authorized.
 
 Canceled v2.1.3 F3/F3d outputs remain quarantined and must not be used as replacement-campaign evidence.
