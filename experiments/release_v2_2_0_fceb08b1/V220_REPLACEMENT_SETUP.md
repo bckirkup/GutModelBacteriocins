@@ -1,6 +1,6 @@
 # Release v2.2.0 Replacement Wave F3/F3d Setup Ledger
 
-State: **prepared, not submitted**. This ledger is the durable handoff for the replacement post-PR-674 campaign line.
+State: **20-arm canary passed; 588-arm main package not submitted**. This ledger is the durable handoff for the replacement post-PR-674 campaign line.
 
 ## Release image and PatchTableV2 pins
 
@@ -55,8 +55,14 @@ Canonical manifest SHA-256 bindings:
 
 Generated config JSONs and generated manifest JSON bodies are intentionally **not committed** to avoid another large generated-manifest PR. They are deterministic outputs of commit `fceb08b1b818569da6914d32d70d4367e1845837` plus the pinned Wave F1c/F4a/F4b/PatchTableV2 artifacts. The committed dry-run records contain every input SHA-256, arm ID, seed, canonical manifest SHA-256, queue, job definition, image digest, and S3 prefix needed for fail-closed regeneration comparison. `work_campaign/regenerate_v220_launch_package.sh` records and executes the exact generation, split, geometry/seed-gate, and prelaunch-validation sequence. Once real submission occurs, the exact submitted input payloads and manifests are immutably stored in the recorded S3 input prefixes.
 
+## Canary execution and readout
+
+The explicitly authorized 20-arm `LONG-01` canary was submitted as Batch array parent `a271be72-9ede-4cf0-b1dc-20a9e656c518` under launch `release-v2.2.0-fceb08b1-canary` (`work_campaign/f3_canary_launch_record.json`). Batch execution completed **20/20 SUCCEEDED with zero terminal failures**.
+
+Strict collection passed **20/20 valid completion receipts, zero recovery candidates, zero collection failures** with the disclosed release-chain base-image override `gutibm-candidate-successor:fceb08b1` (`work_canary_collection/CYCLE8_COLLECTION.json`). The Branch-C operational readout passed **20/20 checks with zero arm-level failures** (`work_canary_collection/V220_F3A_CANARY_READOUT.md`, `work_canary_collection/V220_F3A_CANARY_READOUT.json`). It validated independent jobs/inputs/seeds/artifact hashes, exact execution SHA/binary/image/table provenance, structured `patch_table_v2_coupled_ecology_v2` wiring with measured-knot `t_unit`, correct v2 host/ecology/400-patch configuration, full 180-day horizon completion, ledger closure, finite nonnegative timeseries, and nonzero terminal mucosal/luminal populations. Aggregate terminal total mucosa ranged from 1,571,442 to 1,720,725 cells across the 20 seeds; no host-scale warnings were present.
+
 ## Submission gate
 
-No Batch array has been submitted for v2.2.0. Under the campaign rules, the next mutating step is **only** the 20-arm canary array, and it requires explicit user authorization immediately before execution. After the canary completes, stop and report its receipt/provenance/wiring readout; the user decides whether the 588-arm main package may be submitted.
+Only the 20-arm canary has been submitted. The 588-arm main package remains unsubmitted. Under the campaign rules, the next mutating step is submission of that six-array main package, and it requires explicit user authorization immediately before execution.
 
 Canceled v2.1.3 F3/F3d outputs remain quarantined and must not be used as replacement-campaign evidence.
